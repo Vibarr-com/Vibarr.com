@@ -1,5 +1,5 @@
 # Stage 1: Build Svelte 5 SPA (runs on the build machine's own architecture)
-FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS ui-builder
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS ui-builder
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # Stage 2: Compile static single-binary Go server with embedded UI
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS go-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go-builder
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
@@ -23,7 +23,7 @@ RUN VER=$(cat version.txt | tr -d '\n\r ') && \
       -o /out/vibarr ./cmd/vibarr
 
 # Stage 3: Minimal glibc non-root runtime with Multi-GPU support (NVIDIA NVENC + Intel QSV / AMD VAAPI)
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 ARG TARGETARCH
 # 7zip, unar and par2 are optional fallbacks for archives the built-in unpacker
 # and repair engine cannot handle; lightweight shared libs allow the optional
