@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>vibarr</Name>
+  <Repository>ghcr.io/vibarr-com/vibarr.com:latest</Repository>
+  <Registry>https://ghcr.io/vibarr-com/vibarr.com</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://vibarr.com</Support>
+  <Project>https://vibarr.com</Project>
+  <Overview>Vibarr is a fast, single-binary, privacy-first media automation platform (Movies multi-version slots &amp; plain-English intent profiles, TV &amp; Anime + TMDB sync, Release Calendar, built-in Usenet &amp; BitTorrent downloaders, Queue Guard, Direct-Play Web Player, Hardware Video Optimizer, Live TV / IPTV, Sports &amp; Creator channels, Household RBAC &amp; Kids profiles, and encrypted offsite backups) backed by pure-Go WAL SQLite.</Overview>
+  <Category>MediaApp:Video MediaServer:Video Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:9705]</WebUI>
+  <TemplateURL/>
+  <Icon>https://vibarr.com/icon-512.png</Icon>
+  <ExtraParams>--init --security-opt=no-new-privileges:true</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText>Sponsor Vibarr</DonateText>
+  <DonateLink>https://vibarr.com/sponsor</DonateLink>
+  <Description>All-in-one single-binary media automation platform with built-in Usenet and BitTorrent clients, Queue Guard stall/malware protection, atomic hardlink importer, Direct-Play Web Player, hardware GPU transcoding, Live TV / IPTV, multi-user RBAC with allowlist Kids profiles, VPN kill-switch, and encrypted .vbrbak backups. On Unraid, /config must be a folder on one of your pools (/mnt/cache/appdata/vibarr if your pool is named cache), not /mnt/user.</Description>
+  <Config Name="WebUI Port" Target="9705" Default="9705" Mode="tcp" Description="Vibarr Web UI &amp; API port" Type="Port" Display="always" Required="true" Mask="false">9705</Config>
+  <Config Name="AppData Config" Target="/config" Default="" Mode="rw" Description="Databases, backups and logs. Enter a folder on one of your pools, for example /mnt/cache/appdata/vibarr if your pool is named cache. Vibarr does not start on a /mnt/user path, because its databases can be damaged there." Type="Path" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Data (downloads + media)" Target="/data" Default="/mnt/user/data" Mode="rw" Description="One share holding staging/ (downloads) and media/ (library) so imports are instant hardlinks. Map the same share to /data in your other containers." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data</Config>
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Your time zone for schedules, Quiet Hours and logs, e.g. Europe/London" Type="Variable" Display="always" Required="false" Mask="false">UTC</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID (Unraid default: 99 = nobody)" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID (Unraid default: 100 = users)" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="002" Mode="" Description="File creation mask (002 lets the users group write too)" Type="Variable" Display="advanced" Required="false" Mask="false">002</Config>
+  <Config Name="Intel / AMD GPU (VAAPI / QSV)" Target="/dev/dri" Default="" Mode="" Description="Optional: enter /dev/dri to pass through an Intel Quick Sync or AMD VAAPI GPU for Media Convert. Leave empty on servers without one, or the container will not start. For NVIDIA GPUs, add --runtime=nvidia and NVIDIA_VISIBLE_DEVICES=all." Type="Device" Display="advanced" Required="false" Mask="false"></Config>
+</Container>

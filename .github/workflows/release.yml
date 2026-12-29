@@ -1,0 +1,453 @@
+name: Release
+
+# Pushing a tag such as v1.2.3 builds, tests and publishes that version: downloads and
+# native installers for Windows, macOS, Linux and FreeBSD on the Releases page plus a
+# multi-arch Docker image on ghcr.io (and optionally Docker Hub when credentials exist).
+# "Run workflow" builds and tests everything the same way without publishing anything,
+# also when it is started on a tag. A version that is already published is not published again.
+# Nothing here restores a cache: a release is built from the tagged source alone.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, vet, test and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Public repository audit
+        run: bash scripts/public_repo_audit.sh
+
+      - name: Work out the version
+        id: version
+        run: |
+          file_version="$(tr -d ' \r\n' < version.txt)"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+            if [ "${version%%-*}" != "$file_version" ]; then
+              echo "::error::Tag ${GITHUB_REF_NAME} does not match version.txt (${file_version})"
+              exit 1
+            fi
+          else
+            version="$file_version"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::The version must look like 1.2.3 or 1.2.3-rc.1"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Build the web interface (fails on any warning)
+        working-directory: frontend
+        run: |
+          set -o pipefail
+          npm ci
+          npm run build 2>&1 | tee build.log
+          if grep -Ei '(^|[^a-z])warn(ing)?[: ]|\(!\)' build.log; then
+            echo "::error::The web interface build produced warnings"
+            exit 1
+          fi
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l cmd internal)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go vet (Windows)
+        env:
+          GOOS: windows
+        run: go vet ./...
+
+      - name: go test -race
+        env:
+          CGO_ENABLED: "1"
+        run: go test -race -count=1 -timeout 30m ./...
+
+      - name: Build portable archives and Debian packages
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/build_release.sh "$VERSION"
+
+      - name: Build RPM packages
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! command -v rpmbuild >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y rpm
+          fi
+          OUT_DIR=dist-release bash scripts/build_rpm.sh "$VERSION"
+
+      - name: Generate version.json
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_REPO: ${{ github.repository }}
+        run: bash scripts/generate_version_json.sh "$VERSION" dist-release/version.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-files-base
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 7
+
+  package-macos:
+    name: Build macOS installers (${{ matrix.name }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: macos-apple-silicon }
+          - { os: macos-15-intel, name: macos-intel }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files-base
+          path: dist-release
+      - name: Build .pkg and .dmg
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          APPLE_DEVELOPER_ID_APP: ${{ secrets.APPLE_DEVELOPER_ID_APP }}
+          APPLE_DEVELOPER_ID_INSTALLER: ${{ secrets.APPLE_DEVELOPER_ID_INSTALLER }}
+          APPLE_SIGNING_CERT_P12_BASE64: ${{ secrets.APPLE_SIGNING_CERT_P12_BASE64 }}
+          APPLE_SIGNING_CERT_PASSWORD: ${{ secrets.APPLE_SIGNING_CERT_PASSWORD }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+          APPLE_NOTARY_PRIVATE_KEY: ${{ secrets.APPLE_NOTARY_PRIVATE_KEY }}
+        run: |
+          OUT_DIR=dist-release bash scripts/build_macos_installer.sh "$VERSION" "${{ matrix.name }}"
+          mkdir -p dist-macos-out
+          cp "dist-release/vibarr-${VERSION}-${{ matrix.name }}.pkg" dist-macos-out/
+          cp "dist-release/vibarr-${VERSION}-${{ matrix.name }}.dmg" dist-macos-out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-files-${{ matrix.name }}
+          path: dist-macos-out/
+          if-no-files-found: error
+          retention-days: 7
+
+  package-windows:
+    name: Build Windows .msi installers
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files-base
+          path: dist-release
+      - name: Build x64 and arm64 .msi installers
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          ./scripts/build_windows_installer.ps1 -Version $env:VERSION -OutDir dist-release -Arch all
+          New-Item -ItemType Directory -Force -Path dist-windows-out | Out-Null
+          Copy-Item "dist-release/vibarr-$($env:VERSION)-windows-x64.msi" dist-windows-out/
+          Copy-Item "dist-release/vibarr-$($env:VERSION)-windows-arm64.msi" dist-windows-out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-files-windows
+          path: dist-windows-out/
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: Assemble unified release assets and SHA256SUMS.txt
+    needs: [build, package-macos, package-windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files-base
+          path: dist-release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files-macos-apple-silicon
+          path: dist-release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files-macos-intel
+          path: dist-release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files-windows
+          path: dist-release
+      - name: Compute unified SHA256SUMS.txt covering every asset
+        working-directory: dist-release
+        run: |
+          export LC_ALL=C
+          rm -f SHA256SUMS.txt
+          sha256sum vibarr-* version.json | sort -k2 > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-files
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    name: Starts on ${{ matrix.label }}
+    needs: assemble
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, label: Linux, name: linux-x64 }
+          - { os: macos-latest, label: macOS, name: macos-apple-silicon }
+          - { os: windows-latest, label: Windows, name: windows-x64 }
+          - { os: ubuntu-24.04-arm, label: Linux ARM64, name: linux-arm64 }
+          - { os: macos-15-intel, label: macOS Intel, name: macos-intel }
+          - { os: windows-11-arm, label: Windows ARM64, name: windows-arm64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files
+          path: dist-release
+      - name: Unpack and start the download
+        shell: bash
+        run: |
+          mkdir -p dist-portable
+          cp dist-release/*.tar.gz dist-release/*.zip dist-portable/
+          OUT_DIR=dist-portable bash scripts/smoke_test.sh "${{ matrix.name }}"
+
+  docker:
+    name: Docker image
+    needs: [build, assemble, smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Refuse a version that is already published, and see whether this is the newest
+        id: released
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          releases="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq '.[] | "\(.tag_name) \(any(.assets[]; .name == "SHA256SUMS.txt"))"')"
+          if grep -Fxq "${GITHUB_REF_NAME} true" <<< "$releases"; then
+            echo "::error::${GITHUB_REF_NAME} is already published"
+            exit 1
+          fi
+          newest="$( (cut -d' ' -f1 <<< "$releases"; echo "$GITHUB_REF_NAME") | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)"
+          if [ "$newest" = "$GITHUB_REF_NAME" ]; then latest=true; else latest=false; fi
+          echo "latest=${latest}" >> "$GITHUB_OUTPUT"
+
+      - name: Check optional Docker Hub credentials
+        id: dockerhub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "${DOCKERHUB_USERNAME}" ] && [ -n "${DOCKERHUB_TOKEN}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "images<<EOF"
+              echo "ghcr.io/${GITHUB_REPOSITORY}"
+              echo "${DOCKERHUB_USERNAME}/vibarr"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "images=ghcr.io/${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign in to the GitHub container registry
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sign in to Docker Hub (optional)
+        if: github.event_name == 'push' && github.ref_type == 'tag' && steps.dockerhub.outputs.enabled == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image names and tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ${{ steps.dockerhub.outputs.images }}
+          # Without this the action adds "latest" to every full version by itself.
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ steps.released.outputs.latest == 'true' }}
+
+      - name: Build for x64 to test it
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: vibarr-release-check:ci
+
+      - name: Start the image and check that it answers
+        run: |
+          docker run -d --name vibarr-release-check -p 127.0.0.1:19705:9705 vibarr-release-check:ci
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:19705/api/v1/health >/dev/null 2>&1; then
+              echo "the image answered"
+              docker rm -f vibarr-release-check >/dev/null
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::The image did not answer; its log follows"
+          docker logs vibarr-release-check
+          exit 1
+
+      - name: Build for x64 and ARM64
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  # Signing and publishing are separate jobs so that neither holds the other's rights.
+  attest:
+    name: Attest the downloads and the Docker image
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, assemble, smoke, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files
+          path: dist-release
+
+      - name: Check the downloads against their checksums
+        working-directory: dist-release
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: |
+            dist-release/vibarr-*
+            dist-release/version.json
+            dist-release/SHA256SUMS.txt
+
+      # Image names are always lower case, the repository name may not be.
+      - name: Work out the image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance of the Docker image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ needs.docker.outputs.digest }}
+
+  publish:
+    name: Publish the release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, assemble, smoke, docker, attest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files
+          path: dist-release
+
+      - name: Check the downloads against their checksums
+        working-directory: dist-release
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          listed="$( (awk '{print $2}' SHA256SUMS.txt; echo SHA256SUMS.txt) | LC_ALL=C sort)"
+          if [ "$(LC_ALL=C ls -A)" != "$listed" ] || ls -A | grep -Evx 'vibarr-[0-9A-Za-z.-]+\.(tar\.gz|zip|deb|rpm|pkg|dmg|msi)|version\.json|SHA256SUMS\.txt'; then
+            echo "::error::The release folder holds something other than the downloads and their checksums"
+            ls -la
+            exit 1
+          fi
+
+      - name: Publish on the Releases page
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
+        with:
+          name: Vibarr ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          overwrite_files: false
+          files: |
+            dist-release/vibarr-*
+            dist-release/version.json
+            dist-release/SHA256SUMS.txt

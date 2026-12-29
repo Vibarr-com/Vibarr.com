@@ -1,0 +1,35 @@
+[Unit]
+Description=Vibarr Media Automation Server
+Documentation=https://vibarr.com https://github.com/Vibarr-com/Vibarr.com
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vibarr
+Group=vibarr
+Environment=VIBARR_CONFIG_DIR=/var/lib/vibarr
+Environment=VIBARR_NO_BROWSER=1
+EnvironmentFile=-/etc/default/vibarr
+EnvironmentFile=-/etc/sysconfig/vibarr
+WorkingDirectory=/var/lib/vibarr
+StateDirectory=vibarr
+StateDirectoryMode=0700
+ExecStart=/usr/bin/vibarr --no-browser
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=65536
+
+# Service hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

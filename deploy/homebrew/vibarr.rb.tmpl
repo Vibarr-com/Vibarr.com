@@ -1,0 +1,49 @@
+# Homebrew Formula template for Vibarr (render {{...}} placeholders at release time).
+class Vibarr < Formula
+  desc "Single-binary self-hosted media automation platform"
+  homepage "https://vibarr.com"
+  version "{{VERSION}}"
+  license "GPL-3.0-only"
+
+  on_macos do
+    if Hardware::CPU.arm?
+      url "https://github.com/Vibarr-com/Vibarr.com/releases/download/v{{VERSION}}/vibarr-{{VERSION}}-macos-apple-silicon.tar.gz"
+      sha256 "{{SHA256_MACOS_APPLE_SILICON}}"
+    else
+      url "https://github.com/Vibarr-com/Vibarr.com/releases/download/v{{VERSION}}/vibarr-{{VERSION}}-macos-intel.tar.gz"
+      sha256 "{{SHA256_MACOS_INTEL}}"
+    end
+  end
+
+  on_linux do
+    if Hardware::CPU.arm?
+      url "https://github.com/Vibarr-com/Vibarr.com/releases/download/v{{VERSION}}/vibarr-{{VERSION}}-linux-arm64.tar.gz"
+      sha256 "{{SHA256_LINUX_ARM64}}"
+    else
+      url "https://github.com/Vibarr-com/Vibarr.com/releases/download/v{{VERSION}}/vibarr-{{VERSION}}-linux-x64.tar.gz"
+      sha256 "{{SHA256_LINUX_X64}}"
+    end
+  end
+
+  def install
+    bin.install "vibarr"
+    doc.install "LICENSE", "README.md", "THIRD_PARTY_NOTICES.txt"
+  end
+
+  def post_install
+    (var/"vibarr").mkpath
+    chmod 0700, var/"vibarr"
+  end
+
+  service do
+    run [opt_bin/"vibarr", "--no-browser", "--config-dir", var/"vibarr"]
+    keep_alive crashed: true
+    working_dir var/"vibarr"
+    log_path var/"log/vibarr.log"
+    error_log_path var/"log/vibarr.log"
+  end
+
+  test do
+    assert_match "vibarr #{version}", shell_output("#{bin}/vibarr --version").strip
+  end
+end

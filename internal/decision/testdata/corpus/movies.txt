@@ -1,0 +1,405 @@
+# ---- mainstream scene / P2P movie releases ----
+Dune.Part.Two.2024.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.TrueHD.7.1.Atmos-VXT ## k=m; t=Dune Part Two; y=2024; r=2160p; src=remux; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; g=VXT
+Dune.Part.Two.2024.2160p.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=m; t=Dune Part Two; y=2024; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; g=KLYX
+Dune.Part.Two.2024.1080p.BluRay.x264-KRiVON ## k=m; t=Dune Part Two; y=2024; r=1080p; src=bluray; c=h264; g=KRiVON
+Dune.Part.Two.2024.720p.WEBRip.x264.AAC-OrbitRG ## k=m; t=Dune Part Two; y=2024; r=720p; src=webrip; c=h264; a=AAC; g=OrbitRG
+Oppenheimer.2023.IMAX.2160p.UHD.BluRay.x265.10bit.HDR.DTS-HD.MA.5.1-QWZYBLT ## k=m; t=Oppenheimer; y=2023; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; ed=IMAX; g=QWZYBLT
+Oppenheimer.2023.1080p.AMZN.WEB-DL.DDP5.1.H.264-KLYX ## k=m; t=Oppenheimer; y=2023; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=KLYX
+Oppenheimer.2023.IMAX.1080p.BluRay.DDP5.1.x265.10bit-OrbitRG265 ## k=m; t=Oppenheimer; y=2023; r=1080p; src=bluray; c=hevc; a=DDP5.1; ed=IMAX; g=OrbitRG265
+The.Batman.2022.2160p.MA.WEB-DL.DDP5.1.Atmos.DV.HDR10.H.265-TMRK ## k=m; t=The Batman; y=2022; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Movies Anywhere; g=TMRK
+The.Batman.2022.1080p.HMAX.WEB-DL.DDP5.1.Atmos.x264-TK ## k=m; t=The Batman; y=2022; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Max; g=TK
+Batman.1989.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-VARBO ## k=m; t=Batman; y=1989; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=VARBO
+Blade.Runner.2049.2017.2160p.UHD.BluRay.x265.HDR.Atmos-VERMiNAL ## k=m; t=Blade Runner 2049; y=2017; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=Atmos; g=VERMiNAL
+Blade.Runner.2049.1080p.BluRay.x264-SPURKS ## k=m; t=Blade Runner 2049; r=1080p; src=bluray; c=h264; g=SPURKS
+Blade.Runner.1982.The.Final.Cut.2160p.UHD.BluRay.x265.HDR.TrueHD.7.1.Atmos-DELTH ## k=m; t=Blade Runner; y=1982; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; ed=Final Cut; g=DELTH
+2001.A.Space.Odyssey.1968.2160p.UHD.BluRay.REMUX.HDR.HEVC.DTS-HD.MA.5.1-OMiKRON ## k=m; t=2001 A Space Odyssey; y=1968; r=2160p; src=remux; c=hevc; hdr=HDR10; a=DTS-HD MA; g=OMiKRON
+2001.A.Space.Odyssey.1968.1080p.BluRay.x264-AMIBLUE ## k=m; t=2001 A Space Odyssey; y=1968; r=1080p; src=bluray; c=h264; g=AMIBLUE
+1917.2019.1080p.BluRay.x264.DTS-HD.MA.7.1-VXT ## k=m; t=1917; y=2019; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=VXT
+1917.2019.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-GUZHEK ## k=m; t=1917; y=2019; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=GUZHEK
+1917.1080p.BluRay.x264-SPURKS ## k=m; t=1917; r=1080p; src=bluray; c=h264; g=SPURKS; xi=t
+Furious.7.1080p.BluRay.x264-GRP ## k=m; t=Furious 7; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+2012.2009.720p.BluRay.x264-REFoNED ## k=m; t=2012; y=2009; r=720p; src=bluray; c=h264; g=REFoNED
+1941.1979.1080p.BluRay.x264-PSYKHD ## k=m; t=1941; y=1979; r=1080p; src=bluray; c=h264; g=PSYKHD
+2046.2004.1080p.BluRay.x264-CiNEViLE ## k=m; t=2046; y=2004; r=1080p; src=bluray; c=h264; g=CiNEViLE
+2067.2020.1080p.WEB-DL.DD5.1.H.264-EVQ ## k=m; t=2067; y=2020; r=1080p; src=web-dl; c=h264; g=EVQ
+1984.1984.1080p.BluRay.x264-CiNEViLE ## k=m; t=1984; y=1984; r=1080p; src=bluray; c=h264; g=CiNEViLE
+1922.2017.1080p.NF.WEB-DL.DD5.1.x264-NTK ## k=m; t=1922; y=2017; r=1080p; src=web-dl; c=h264; svc=Netflix; g=NTK
+1408.2007.Directors.Cut.1080p.BluRay.x264-HD4X ## k=m; t=1408; y=2007; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=HD4X
+Wonder.Woman.1984.2020.IMAX.1080p.HMAX.WEB-DL.DDP5.1.Atmos.H.264-TEPOS ## k=m; t=Wonder Woman 1984; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; ed=IMAX; svc=Max; g=TEPOS
+Death.Race.2000.1975.1080p.BluRay.x264-SADOTTER ## k=m; t=Death Race 2000; y=1975; r=1080p; src=bluray; c=h264; g=SADOTTER
+Class.of.1999.1990.1080p.BluRay.x264-SPOOKZ ## k=m; t=Class of 1999; y=1990; r=1080p; src=bluray; c=h264; g=SPOOKZ
+Airport.1975.1974.1080p.BluRay.x264-SiNKERS ## k=m; t=Airport 1975; y=1974; r=1080p; src=bluray; c=h264; g=SiNKERS; xi=t,y
+2010.The.Year.We.Make.Contact.1984.1080p.BluRay.x264-HD4X ## k=m; t=2010 The Year We Make Contact; y=1984; r=1080p; src=bluray; c=h264; g=HD4X
+Summer.of.84.2018.1080p.BluRay.x264-PSYKHD ## k=m; t=Summer of 84; y=2018; r=1080p; src=bluray; c=h264; g=PSYKHD
+2036.Origin.Unknown.2018.1080p.WEB-DL.DD5.1.H264-VXT ## k=m; t=2036 Origin Unknown; y=2018; r=1080p; src=web-dl; c=h264; g=VXT
+Fahrenheit.451.1966.1080p.BluRay.x264-AMIBLUE ## k=m; t=Fahrenheit 451; y=1966; r=1080p; src=bluray; c=h264; g=AMIBLUE
+Apollo.13.1995.2160p.UHD.BluRay.x265.10bit.HDR.DTS-X.7.1-IAMBLUE ## k=m; t=Apollo 13; y=1995; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS:X; g=IAMBLUE
+District.9.2009.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-DELTH ## k=m; t=District 9; y=2009; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=DELTH
+300.2006.1080p.BluRay.x264-REFoNED ## k=m; t=300; y=2006; r=1080p; src=bluray; c=h264; g=REFoNED
+300.Rise.of.an.Empire.2014.1080p.BluRay.x264-SPURKS ## k=m; t=300 Rise of an Empire; y=2014; r=1080p; src=bluray; c=h264; g=SPURKS
+21.2008.1080p.BluRay.x264-REFoNED ## k=m; t=21; y=2008; r=1080p; src=bluray; c=h264; g=REFoNED
+9.2009.1080p.BluRay.x264-CBGX ## k=m; t=9; y=2009; r=1080p; src=bluray; c=h264; g=CBGX
+10.Cloverfield.Lane.2016.1080p.BluRay.x264-SPURKS ## k=m; t=10 Cloverfield Lane; y=2016; r=1080p; src=bluray; c=h264; g=SPURKS
+12.Years.a.Slave.2013.1080p.BluRay.x264-SPURKS ## k=m; t=12 Years a Slave; y=2013; r=1080p; src=bluray; c=h264; g=SPURKS
+13.Hours.The.Secret.Soldiers.of.Benghazi.2016.2160p.UHD.BluRay.x265-VERMiNAL ## k=m; t=13 Hours The Secret Soldiers of Benghazi; y=2016; r=2160p; src=bluray; c=hevc; g=VERMiNAL
+2.Fast.2.Furious.2003.1080p.BluRay.x264-HDOX ## k=m; t=2 Fast 2 Furious; y=2003; r=1080p; src=bluray; c=h264; g=HDOX
+22.Jump.Street.2014.1080p.BluRay.x264-SPURKS ## k=m; t=22 Jump Street; y=2014; r=1080p; src=bluray; c=h264; g=SPURKS
+8.Mile.2002.1080p.BluRay.x264-CtrlHQ ## k=m; t=8 Mile; y=2002; r=1080p; src=bluray; c=h264; g=CtrlHQ
+7500.2019.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTK ## k=m; t=7500; y=2019; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTK
+1492.Conquest.of.Paradise.1992.1080p.BluRay.x264-USURA ## k=m; t=1492 Conquest of Paradise; y=1992; r=1080p; src=bluray; c=h264; g=USURA
+Metropolis.1927.RESTORED.1080p.BluRay.x264-AVKHD ## k=m; t=Metropolis; y=1927; r=1080p; src=bluray; c=h264; g=AVKHD
+Nosferatu.1922.1080p.BluRay.x264-CiNEViLE ## k=m; t=Nosferatu; y=1922; r=1080p; src=bluray; c=h264; g=CiNEViLE
+A.Trip.to.the.Moon.1902.720p.BluRay.x264-BiSOLAR ## k=m; t=A Trip to the Moon; y=1902; r=720p; src=bluray; c=h264; g=BiSOLAR
+Akira.1988.JAPANESE.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.5.1-GRP ## k=m; t=Akira; y=1988; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD; g=GRP
+# ---- sequels, numerals, parts ----
+Toy.Story.3.2010.1080p.BluRay.x264-REFoNED ## k=m; t=Toy Story 3; y=2010; r=1080p; src=bluray; c=h264; g=REFoNED
+Toy.Story.4.2019.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-VERMiNAL ## k=m; t=Toy Story 4; y=2019; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=VERMiNAL
+Cars.2.2011.1080p.BluRay.x264-CBGX ## k=m; t=Cars 2; y=2011; r=1080p; src=bluray; c=h264; g=CBGX
+Iron.Man.3.2013.1080p.BluRay.x264-SPURKS ## k=m; t=Iron Man 3; y=2013; r=1080p; src=bluray; c=h264; g=SPURKS
+Deadpool.2.2018.Super.Duper.Cut.UNRATED.1080p.BluRay.x264-SPURKS ## k=m; t=Deadpool 2; y=2018; r=1080p; src=bluray; c=h264; ed=Unrated; g=SPURKS
+John.Wick.Chapter.4.2023.2160p.UHD.BluRay.x265.10bit.DV.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=John Wick Chapter 4; y=2023; r=2160p; src=bluray; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; g=GRP
+Mission.Impossible.Dead.Reckoning.Part.One.2023.1080p.AMZN.WEB-DL.DDP5.1.Atmos.H.264-KLYX ## k=m; t=Mission Impossible Dead Reckoning Part One; y=2023; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Amazon; g=KLYX
+Harry.Potter.and.the.Deathly.Hallows.Part.2.2011.1080p.BluRay.x264-SPURKS ## k=m; t=Harry Potter and the Deathly Hallows Part 2; y=2011; r=1080p; src=bluray; c=h264; g=SPURKS
+The.Hunger.Games.Mockingjay.Part.1.2014.1080p.BluRay.x264-SPURKS ## k=m; t=The Hunger Games Mockingjay Part 1; y=2014; r=1080p; src=bluray; c=h264; g=SPURKS
+Back.to.the.Future.Part.II.1989.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=Back to the Future Part II; y=1989; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=GRP
+Star.Wars.Episode.IV.A.New.Hope.1977.2160p.DSNP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=m; t=Star Wars Episode IV A New Hope; y=1977; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Disney+; g=GRP
+Star.Wars.Episode.I.The.Phantom.Menace.1999.1080p.BluRay.x264-GRP ## k=m; t=Star Wars Episode I The Phantom Menace; y=1999; r=1080p; src=bluray; c=h264; g=GRP
+Jaws.2.1978.1080p.BluRay.x264-PSYKHD ## k=m; t=Jaws 2; y=1978; r=1080p; src=bluray; c=h264; g=PSYKHD
+Final.Destination.5.2011.1080p.BluRay.x264-Counterfoil ## k=m; t=Final Destination 5; y=2011; r=1080p; src=bluray; c=h264; g=Counterfoil
+Saw.X.2023.1080p.WEB-DL.DDP5.1.Atmos.H.264-KLYX ## k=m; t=Saw X; y=2023; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; g=KLYX
+Rambo.First.Blood.Part.II.1985.1080p.BluRay.x264-CiNEViLE ## k=m; t=Rambo First Blood Part II; y=1985; r=1080p; src=bluray; c=h264; g=CiNEViLE
+Rocky.II.1979.1080p.BluRay.x264-CiNEViLE ## k=m; t=Rocky II; y=1979; r=1080p; src=bluray; c=h264; g=CiNEViLE
+Rocky.IV.1985.Directors.Cut.2160p.WEB-DL.DDP5.1.HDR.H.265-GRP ## k=m; t=Rocky IV; y=1985; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1; ed=Director's Cut; g=GRP
+Creed.III.2023.1080p.AMZN.WEB-DL.DDP5.1.Atmos.H.264-TMRK ## k=m; t=Creed III; y=2023; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Amazon; g=TMRK
+Frozen.II.2019.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-VERMiNAL ## k=m; t=Frozen II; y=2019; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=VERMiNAL
+Ted.2.2015.UNRATED.1080p.BluRay.x264-SPURKS ## k=m; t=Ted 2; y=2015; r=1080p; src=bluray; c=h264; ed=Unrated; g=SPURKS
+Paddington.2.2017.1080p.BluRay.x264-DROMES ## k=m; t=Paddington 2; y=2017; r=1080p; src=bluray; c=h264; g=DROMES
+Shrek.2.2004.1080p.BluRay.x264-CiNEViLE ## k=m; t=Shrek 2; y=2004; r=1080p; src=bluray; c=h264; g=CiNEViLE
+Kung.Fu.Panda.4.2024.1080p.WEBRip.x265.10bit.AAC5.1-GRP ## k=m; t=Kung Fu Panda 4; y=2024; r=1080p; src=webrip; c=hevc; a=AAC; g=GRP
+Inside.Out.2.2024.2160p.WEB-DL.DDP5.1.Atmos.DV.HDR10Plus.H.265-KLYX ## k=m; t=Inside Out 2; y=2024; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10+; a=DDP5.1,Atmos; g=KLYX
+Despicable.Me.4.2024.1080p.WEB.H264-GRP ## k=m; t=Despicable Me 4; y=2024; r=1080p; src=web-dl; c=h264; g=GRP
+Terminator.2.Judgment.Day.1991.REMASTERED.Theatrical.Cut.2160p.UHD.BluRay.x265.HDR.DTS-HD.MA.5.1-GRP ## k=m; t=Terminator 2 Judgment Day; y=1991; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; ed=Theatrical; g=GRP
+Terminator.2.Judgment.Day.1991.Extended.Remastered.1080p.BluRay.x264-GRP ## k=m; t=Terminator 2 Judgment Day; y=1991; r=1080p; src=bluray; c=h264; ed=Extended; g=GRP
+Terminator.3.Rise.of.the.Machines.2003.1080p.BluRay.x264-CtrlHQ ## k=m; t=Terminator 3 Rise of the Machines; y=2003; r=1080p; src=bluray; c=h264; g=CtrlHQ
+Die.Hard.2.1990.2160p.UHD.BluRay.x265.10bit.HDR.DTS-HD.MA.5.1-GRP ## k=m; t=Die Hard 2; y=1990; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; g=GRP
+Lethal.Weapon.4.1998.1080p.BluRay.x264-CiNEViLE ## k=m; t=Lethal Weapon 4; y=1998; r=1080p; src=bluray; c=h264; g=CiNEViLE
+Kill.Bill.Vol.1.2003.1080p.BluRay.x264-SiNKERS ## k=m; t=Kill Bill Vol 1; y=2003; r=1080p; src=bluray; c=h264; g=SiNKERS
+Kill.Bill.Vol.2.2004.1080p.BluRay.x264-SiNKERS ## k=m; t=Kill Bill Vol 2; y=2004; r=1080p; src=bluray; c=h264; g=SiNKERS
+Fast.X.2023.1080p.WEBRip.x264-VARBO ## k=m; t=Fast X; y=2023; r=1080p; src=webrip; c=h264; g=VARBO
+Zombieland.Double.Tap.2019.1080p.BluRay.x264-AAB ## k=m; t=Zombieland Double Tap; y=2019; r=1080p; src=bluray; c=h264; g=AAB
+Open.Season.2.2008.1080p.BluRay.x264-GRP ## k=m; t=Open Season 2; y=2008; r=1080p; src=bluray; c=h264; g=GRP; xi=k,t,y,s,pack
+Open.Season.2006.1080p.BluRay.x264-GRP ## k=m; t=Open Season; y=2006; r=1080p; src=bluray; c=h264; g=GRP; xi=k,t,y,s,pack
+# ---- short / awkward titles that look like tech tokens ----
+X.2022.1080p.BluRay.x264-PiGNOS ## k=m; t=X; y=2022; r=1080p; src=bluray; c=h264; g=PiGNOS
+Us.2019.1080p.BluRay.x264-SPURKS ## k=m; t=Us; y=2019; r=1080p; src=bluray; c=h264; g=SPURKS
+It.2017.2160p.UHD.BluRay.x265-VERMiNAL ## k=m; t=It; y=2017; r=2160p; src=bluray; c=hevc; g=VERMiNAL
+Her.2013.720p.BluRay.x264-SPURKS ## k=m; t=Her; y=2013; r=720p; src=bluray; c=h264; g=SPURKS
+Up.2009.1080p.BluRay.x264-CBGX ## k=m; t=Up; y=2009; r=1080p; src=bluray; c=h264; g=CBGX
+Cam.2018.1080p.NF.WEB-DL.DDP5.1.x264-NTK ## k=m; t=Cam; y=2018; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=NTK
+Real.Steel.2011.1080p.BluRay.x264-REFoNED ## k=m; t=Real Steel; y=2011; r=1080p; src=bluray; c=h264; g=REFoNED
+Uncut.Gems.2019.1080p.NF.WEB-DL.DDP5.1.Atmos.x264-TMRK ## k=m; t=Uncut Gems; y=2019; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Netflix; g=TMRK
+Spy.Kids.3D.Game.Over.2003.1080p.BluRay.x264-GRP ## k=m; t=Spy Kids 3D Game Over; y=2003; r=1080p; src=bluray; c=h264; g=GRP
+Mr.Hollands.Opus.1995.1080p.BluRay.x264-GRP ## k=m; t=Mr Hollands Opus; y=1995; r=1080p; src=bluray; c=h264; g=GRP; xi=t,y
+The.Final.Cut.2004.1080p.BluRay.x264-GRP ## k=m; t=The Final Cut; y=2004; r=1080p; src=bluray; c=h264; g=GRP; xi=t,y
+Remastered.Devil.at.the.Crossroads.2019.1080p.NF.WEB-DL.DDP5.1.x264-NTK ## k=m; t=Remastered Devil at the Crossroads; y=2019; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=NTK
+The.Screener.2018.720p.WEB-DL.x264-GRP ## k=m; t=The Screener; y=2018; r=720p; src=web-dl; c=h264; g=GRP
+Hybrid.2007.720p.BluRay.x264-GRP ## k=m; t=Hybrid; y=2007; r=720p; src=bluray; c=h264; g=GRP
+Atmosphere.2020.1080p.WEB-DL.AAC2.0.H.264-GRP ## k=m; t=Atmosphere; y=2020; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Max.2015.1080p.BluRay.x264-GECKOZ ## k=m; t=Max; y=2015; r=1080p; src=bluray; c=h264; g=GECKOZ
+Mad.Max.Fury.Road.2015.2160p.UHD.BluRay.x265.HDR.Atmos.TrueHD7.1-GRP ## k=m; t=Mad Max Fury Road; y=2015; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=Atmos,TrueHD; g=GRP
+Mad.Max.Fury.Road.2015.Black.and.Chrome.1080p.BluRay.x264-GRP ## k=m; t=Mad Max Fury Road; y=2015; r=1080p; src=bluray; c=h264; g=GRP
+Spider-Man.No.Way.Home.2021.1080p.BluRay.x264-SPURKS ## k=m; t=Spider-Man No Way Home; y=2021; r=1080p; src=bluray; c=h264; g=SPURKS
+X-Men.Days.of.Future.Past.2014.The.Rogue.Cut.1080p.BluRay.x264-SPURKS ## k=m; t=X-Men Days of Future Past; y=2014; r=1080p; src=bluray; c=h264; g=SPURKS
+Ocean's.Eleven.2001.1080p.BluRay.x265-VARBO ## k=m; t=Ocean's Eleven; y=2001; r=1080p; src=bluray; c=hevc; g=VARBO
+Oceans.Eleven.2001.2160p.UHD.BluRay.x265.10bit.HDR.DTS-HD.MA.5.1-GRP ## k=m; t=Oceans Eleven; y=2001; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; g=GRP
+Se7en.1995.REMASTERED.2160p.UHD.BluRay.x265.10bit.HDR.DTS-HD.MA.5.1-VARBO ## k=m; t=Se7en; y=1995; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; ed=Remastered; g=VARBO
+S1m0ne.2002.1080p.WEB-DL.DD5.1.H264-VXT ## k=m; t=S1m0ne; y=2002; r=1080p; src=web-dl; c=h264; g=VXT
+WALL-E.2008.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=WALL-E; y=2008; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=GRP
+Face.Off.1997.1080p.BluRay.x264-CiNEViLE ## k=m; t=Face Off; y=1997; r=1080p; src=bluray; c=h264; g=CiNEViLE
+Mr.and.Mrs.Smith.2005.Directors.Cut.1080p.BluRay.x264-GRP ## k=m; t=Mr and Mrs Smith; y=2005; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=GRP
+Zack.Snyders.Justice.League.2021.2160p.HMAX.WEB-DL.DDP5.1.Atmos.HDR.HEVC-GRP ## k=m; t=Zack Snyders Justice League; y=2021; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1,Atmos; svc=Max; g=GRP
+The.Naked.Gun.2.1.2.The.Smell.of.Fear.1991.1080p.BluRay.x264-GRP ## k=m; t=The Naked Gun 2 1 2 The Smell of Fear; y=1991; r=1080p; src=bluray; c=h264; g=GRP
+# ---- remakes sharing a title ----
+Dune.1984.Extended.1080p.BluRay.x264-GRP ## k=m; t=Dune; y=1984; r=1080p; src=bluray; c=h264; ed=Extended; g=GRP
+Dune.2021.2160p.HMAX.WEB-DL.DDP5.1.Atmos.HDR.HEVC-TMRK ## k=m; t=Dune; y=2021; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1,Atmos; svc=Max; g=TMRK
+The.Thing.1982.2160p.UHD.BluRay.x265.10bit.HDR.DTS-X.7.1-QWZYBLT ## k=m; t=The Thing; y=1982; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS:X; g=QWZYBLT
+The.Thing.2011.1080p.BluRay.x264-SPURKS ## k=m; t=The Thing; y=2011; r=1080p; src=bluray; c=h264; g=SPURKS
+Suspiria.1977.REMASTERED.1080p.BluRay.x264-GRP ## k=m; t=Suspiria; y=1977; r=1080p; src=bluray; c=h264; ed=Remastered; g=GRP
+Suspiria.2018.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTK ## k=m; t=Suspiria; y=2018; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTK
+Ghostbusters.1984.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=Ghostbusters; y=1984; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=GRP
+Ghostbusters.2016.EXTENDED.1080p.BluRay.x264-SPURKS ## k=m; t=Ghostbusters; y=2016; r=1080p; src=bluray; c=h264; ed=Extended; g=SPURKS
+Halloween.1978.Collectors.Edition.1080p.BluRay.x264-GRP ## k=m; t=Halloween; y=1978; r=1080p; src=bluray; c=h264; ed=Collector's Edition; g=GRP
+Halloween.2018.2160p.UHD.BluRay.x265.10bit.HDR.DTS-X.7.1-GRP ## k=m; t=Halloween; y=2018; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS:X; g=GRP
+A.Star.Is.Born.1954.1080p.BluRay.x264-AMIBLUE ## k=m; t=A Star Is Born; y=1954; r=1080p; src=bluray; c=h264; g=AMIBLUE
+A.Star.Is.Born.2018.1080p.BluRay.x264.TrueHD.7.1.Atmos-VXT ## k=m; t=A Star Is Born; y=2018; r=1080p; src=bluray; c=h264; a=TrueHD,Atmos; g=VXT
+King.Kong.1933.1080p.BluRay.x264-CiNEViLE ## k=m; t=King Kong; y=1933; r=1080p; src=bluray; c=h264; g=CiNEViLE
+King.Kong.2005.EXTENDED.2160p.UHD.BluRay.x265.10bit.HDR.DTS-X.7.1-GRP ## k=m; t=King Kong; y=2005; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS:X; ed=Extended; g=GRP
+Scarface.1983.2160p.UHD.BluRay.x265.10bit.HDR.DTS-X.7.1-GRP ## k=m; t=Scarface; y=1983; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS:X; g=GRP
+Oldboy.2003.KOREAN.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-GRP ## k=m; t=Oldboy; y=2003; r=1080p; src=bluray; c=h264; a=DTS-HD MA; ed=Remastered; g=GRP
+Oldboy.2013.1080p.BluRay.x264-SPURKS ## k=m; t=Oldboy; y=2013; r=1080p; src=bluray; c=h264; g=SPURKS
+Total.Recall.1990.2160p.UHD.BluRay.x265.10bit.DV.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=Total Recall; y=1990; r=2160p; src=bluray; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; g=GRP
+Total.Recall.2012.Extended.Directors.Cut.1080p.BluRay.x264-GRP ## k=m; t=Total Recall; y=2012; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=GRP
+RoboCop.1987.Directors.Cut.2160p.UHD.BluRay.x265.10bit.DV.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=RoboCop; y=1987; r=2160p; src=bluray; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; ed=Director's Cut; g=GRP
+RoboCop.2014.1080p.BluRay.x264-SPURKS ## k=m; t=RoboCop; y=2014; r=1080p; src=bluray; c=h264; g=SPURKS
+# ---- editions ----
+Alien.1979.Directors.Cut.1080p.BluRay.x264.DTS-VXT ## k=m; t=Alien; y=1979; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=VXT
+Alien.1979.Theatrical.Cut.2160p.UHD.BluRay.x265.10bit.HDR.DTS-HD.MA.5.1-GRP ## k=m; t=Alien; y=1979; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; ed=Theatrical; g=GRP
+Aliens.1986.Special.Edition.1080p.BluRay.x264-CiNEViLE ## k=m; t=Aliens; y=1986; r=1080p; src=bluray; c=h264; ed=Special Edition; g=CiNEViLE
+The.Lord.of.the.Rings.The.Fellowship.of.the.Ring.2001.EXTENDED.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-NAHUM ## k=m; t=The Lord of the Rings The Fellowship of the Ring; y=2001; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; ed=Extended; g=NAHUM
+The.Lord.of.the.Rings.The.Two.Towers.2002.Extended.Edition.1080p.BluRay.x264.DTS-HD.MA.6.1-GRP ## k=m; t=The Lord of the Rings The Two Towers; y=2002; r=1080p; src=bluray; c=h264; a=DTS-HD MA; ed=Extended; g=GRP
+Apocalypse.Now.1979.Final.Cut.2160p.UHD.BluRay.x265.10bit.DV.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=Apocalypse Now; y=1979; r=2160p; src=bluray; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; ed=Final Cut; g=GRP
+Watchmen.2009.Ultimate.Cut.1080p.BluRay.x264.DTS-HD.MA.5.1-GRP ## k=m; t=Watchmen; y=2009; r=1080p; src=bluray; c=h264; a=DTS-HD MA; ed=Ultimate Cut; g=GRP
+Batman.v.Superman.Dawn.of.Justice.2016.Ultimate.Edition.IMAX.2160p.UHD.BluRay.x265.HDR.Atmos-GRP ## k=m; t=Batman v Superman Dawn of Justice; y=2016; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=Atmos; ed=IMAX; g=GRP
+The.Abyss.1989.Special.Edition.2160p.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=m; t=The Abyss; y=1989; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; ed=Special Edition; g=GRP
+Midsommar.2019.Directors.Cut.1080p.BluRay.x264-GRP ## k=m; t=Midsommar; y=2019; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=GRP
+Bad.Santa.2003.UNRATED.1080p.BluRay.x264-GRP ## k=m; t=Bad Santa; y=2003; r=1080p; src=bluray; c=h264; ed=Unrated; g=GRP
+Team.America.World.Police.2004.UNCUT.1080p.BluRay.x264-GRP ## k=m; t=Team America World Police; y=2004; r=1080p; src=bluray; c=h264; ed=Uncut; g=GRP
+The.Shining.1980.Open.Matte.1080p.WEB-DL.DD5.1.H.264-GRP ## k=m; t=The Shining; y=1980; r=1080p; src=web-dl; c=h264; ed=Open Matte; g=GRP
+Seven.Samurai.1954.JAPANESE.Criterion.Collection.1080p.BluRay.x264.FLAC.1.0-GRP ## k=m; t=Seven Samurai; y=1954; r=1080p; src=bluray; c=h264; a=FLAC; ed=Criterion; g=GRP
+La.Haine.1995.FRENCH.CRITERION.1080p.BluRay.x264-GRP ## k=m; t=La Haine; y=1995; r=1080p; src=bluray; c=h264; ed=Criterion; g=GRP
+Avengers.Endgame.2019.IMAX.Enhanced.2160p.DSNP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=m; t=Avengers Endgame; y=2019; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; ed=IMAX Enhanced; svc=Disney+; g=GRP
+Interstellar.2014.IMAX.2160p.UHD.BluRay.REMUX.HDR.HEVC.DTS-HD.MA.5.1-FraMeHoLD ## k=m; t=Interstellar; y=2014; r=2160p; src=remux; c=hevc; hdr=HDR10; a=DTS-HD MA; ed=IMAX; g=FraMeHoLD
+Top.Gun.Maverick.2022.IMAX.2160p.WEB-DL.DDP5.1.Atmos.DV.HEVC-TMRK ## k=m; t=Top Gun Maverick; y=2022; r=2160p; src=web-dl; c=hevc; hdr=DV; a=DDP5.1,Atmos; ed=IMAX; f=dv_no_fallback; g=TMRK
+Das.Boot.1981.Directors.Cut.GERMAN.1080p.BluRay.x264-HDK ## k=m; t=Das Boot; y=1981; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=HDK
+Superman.II.1980.The.Richard.Donner.Cut.1080p.BluRay.x264-GRP ## k=m; t=Superman II; y=1980; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2015.LIMITED.1080p.BluRay.x264-GECKOZ ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; g=GECKOZ
+Movie.Title.2015.iNTERNAL.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2015.FESTIVAL.DOCU.720p.WEB.h264-GRP ## k=m; t=Movie Title; y=2015; r=720p; src=web-dl; c=h264; g=GRP
+# ---- fix releases ----
+Movie.Title.2015.PROPER.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; f=proper; g=GRP
+Movie.Title.2015.REPACK.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; f=repack; g=GRP
+Movie.Title.2015.REAL.PROPER.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; f=real,proper; g=GRP
+Movie.Title.2015.REPACK2.1080p.WEB.h264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=web-dl; c=h264; f=repack2,repack; g=GRP
+Movie.Title.2015.RERIP.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; f=repack; g=GRP
+Movie.Title.2015.1080p.BluRay.x264.REPACK-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; f=repack; g=GRP
+Movie.Title.2015.READ.NFO.REPACK.720p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=720p; src=bluray; c=h264; f=repack; g=GRP
+Movie.Title.2015.DiRFiX.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2015; r=1080p; src=bluray; c=h264; g=GRP
+# ---- cams, telesyncs, screeners ----
+Spider-Man.No.Way.Home.2021.HDCAM.x264-GRP ## k=m; t=Spider-Man No Way Home; y=2021; src=cam; c=h264; f=cam; g=GRP
+Spider-Man.No.Way.Home.2021.TS.x264-GRP ## k=m; t=Spider-Man No Way Home; y=2021; c=h264; f=ts; g=GRP
+Black.Widow.2021.1080p.HDTS.x264.AAC-GRP ## k=m; t=Black Widow; y=2021; r=1080p; c=h264; a=AAC; f=ts; g=GRP
+Dune.2021.CAM.x264-GRP ## k=m; t=Dune; y=2021; src=cam; c=h264; f=cam; g=GRP
+Dune.Part.Two.2024.720p.CAMRip.x264-GRP ## k=m; t=Dune Part Two; y=2024; r=720p; src=cam; c=h264; f=cam; g=GRP
+Dune.Part.Two.2024.HD-CAM.1080p.x264-GRP ## k=m; t=Dune Part Two; y=2024; r=1080p; src=cam; c=h264; f=cam; g=GRP
+Tenet.2020.TELESYNC.x264-GRP ## k=m; t=Tenet; y=2020; c=h264; f=ts; g=GRP
+Tenet.2020.HD-TS.720p.x264-GRP ## k=m; t=Tenet; y=2020; r=720p; c=h264; f=ts; g=GRP
+The.Irishman.2019.DVDScr.x264-GRP ## k=m; t=The Irishman; y=2019; src=screener; c=h264; f=screener; g=GRP
+Knives.Out.2019.DVDSCR.XviD.AC3-EVQ ## k=m; t=Knives Out; y=2019; src=screener; f=screener; g=EVQ
+Avengers.Endgame.2019.HDTC.x264-GRP ## k=m; t=Avengers Endgame; y=2019; src=screener; c=h264; f=screener; g=GRP
+Movie.Title.2019.SCREENER.720p.x264-GRP ## k=m; t=Movie Title; y=2019; r=720p; src=screener; c=h264; f=screener; g=GRP
+Movie.Title.2019.TELECINE.x264-GRP ## k=m; t=Movie Title; y=2019; src=screener; c=h264; f=screener; g=GRP
+Movie.Title.2019.WORKPRINT.XviD-GRP ## k=m; t=Movie Title; y=2019; src=screener; f=screener; g=GRP
+Movie.Title.2019.R5.LiNE.XviD-GRP ## k=m; t=Movie Title; y=2019; src=screener; f=screener; g=GRP
+Movie.Title.2019.HC.HDRip.XviD.AC3-EVQ ## k=m; t=Movie Title; y=2019; f=hardcoded_subs; g=EVQ
+Train.to.Busan.2016.KORSUB.HDRip.x264-STUTTERSHIT ## k=m; t=Train to Busan; y=2016; c=h264; f=hardcoded_subs,lq_group; g=STUTTERSHIT
+Movie.Title.2019.1080p.HC.WEBRip.x264.AAC-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=webrip; c=h264; a=AAC; f=hardcoded_subs; g=GRP
+Movie.Title.2019.Hardcoded.Eng.Subs.720p.WEB-DL.x264-GRP ## k=m; t=Movie Title; y=2019; r=720p; src=web-dl; c=h264; f=hardcoded_subs; g=GRP
+# ---- 3D ----
+Avatar.2009.3D.Half-SBS.1080p.BluRay.x264-GRP ## k=m; t=Avatar; y=2009; r=1080p; src=bluray; c=h264; f=3d; g=GRP
+Gravity.2013.3D.HOU.1080p.BluRay.DTS.x264-OpenHD ## k=m; t=Gravity; y=2013; r=1080p; src=bluray; c=h264; f=3d; g=OpenHD
+Avatar.The.Way.of.Water.2022.1080p.3D.BluRay.Half-OU.x264.DTS-HD.MA.7.1-VXT ## k=m; t=Avatar The Way of Water; y=2022; r=1080p; src=bluray; c=h264; a=DTS-HD MA; f=3d; g=VXT
+Pacific.Rim.2013.1080p.BluRay.HSBS.x264-GRP ## k=m; t=Pacific Rim; y=2013; r=1080p; src=bluray; c=h264; f=3d; g=GRP
+Hugo.2011.3D.1080p.BluRay.MVC.DTS-HD.MA.7.1-GRP ## k=m; t=Hugo; y=2011; r=1080p; src=bluray; a=DTS-HD MA; f=3d; g=GRP
+# ---- full discs ----
+Dune.2021.COMPLETE.UHD.BLURAY-GRP ## k=m; t=Dune; y=2021; r=2160p; src=br_disk; f=br_disk; g=GRP
+Inception.2010.BDMV.1080p.AVC.DTS-HD.MA.5.1-GRP ## k=m; t=Inception; y=2010; r=1080p; src=br_disk; c=h264; a=DTS-HD MA; f=br_disk; g=GRP
+Interstellar.2014.BD50.1080p.AVC.DTS-HD.MA.5.1-GRP ## k=m; t=Interstellar; y=2014; r=1080p; src=br_disk; c=h264; a=DTS-HD MA; f=br_disk; g=GRP
+The.Godfather.1972.DVD9.NTSC-GRP ## k=m; t=The Godfather; y=1972; src=br_disk; f=br_disk; g=GRP
+Goodfellas.1990.NTSC.DVDR-GRP ## k=m; t=Goodfellas; y=1990; src=br_disk; f=br_disk; g=GRP
+Heat.1995.COMPLETE.BLURAY-GRP ## k=m; t=Heat; y=1995; src=br_disk; f=br_disk; g=GRP
+Movie.Title.2019.1080p.BluRay.iso ## k=?; r=1080p; src=br_disk; f=br_disk
+# ---- remux ----
+Inception.2010.1080p.BluRay.AVC.DTS-HD.MA.5.1.REMUX-FraMeHoLD ## k=m; t=Inception; y=2010; r=1080p; src=remux; c=h264; a=DTS-HD MA; g=FraMeHoLD
+Top.Gun.Maverick.2022.2160p.UHD.BluRay.REMUX.DV.HEVC.TrueHD.7.1.Atmos-GRP ## k=m; t=Top Gun Maverick; y=2022; r=2160p; src=remux; c=hevc; hdr=DV; a=TrueHD,Atmos; g=GRP
+Movie.Title.2018.1080p.Bluray.Remux.AVC.DTS-HD.MA.5.1-GRP ## k=m; t=Movie Title; y=2018; r=1080p; src=remux; c=h264; a=DTS-HD MA; g=GRP
+Movie.Title.2018.1080p.BluRay.REMUX.VC-1.TrueHD.5.1-GRP ## k=m; t=Movie Title; y=2018; r=1080p; src=remux; a=TrueHD; g=GRP
+Movie.Title.2018.BDRemux.1080p.AVC.LPCM.2.0-GRP ## k=m; t=Movie Title; y=2018; r=1080p; src=remux; c=h264; a=LPCM; g=GRP
+The.Movie.Title.2019.Hybrid.2160p.UHD.BluRay.REMUX.DV.HDR10Plus.HEVC.TrueHD.7.1.Atmos-GRP ## k=m; t=The Movie Title; y=2019; r=2160p; src=remux; c=hevc; hdr=DV,HDR10+; a=TrueHD,Atmos; f=hybrid; g=GRP
+Movie.Title.2019.2160p.UHD.BluRay.REMUX.HDR.HEVC.Atmos-OMiKRON ## k=m; t=Movie Title; y=2019; r=2160p; src=remux; c=hevc; hdr=HDR10; a=Atmos; g=OMiKRON
+# ---- HDR / DV variants ----
+Everything.Everywhere.All.at.Once.2022.2160p.WEB-DL.DoVi.HDR10+.DDP5.1.Atmos.H.265-GRP ## k=m; t=Everything Everywhere All at Once; y=2022; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10+; a=DDP5.1,Atmos; g=GRP
+The.Matrix.1999.2160p.UHD.BluRay.x265.HDR10Plus.DV.TrueHD.7.1.Atmos-GRP ## k=m; t=The Matrix; y=1999; r=2160p; src=bluray; c=hevc; hdr=DV,HDR10+; a=TrueHD,Atmos; g=GRP
+Joker.2019.2160p.UHD.BluRay.x265.10bit.HDR10.TrueHD.7.1.Atmos-IAMBLUE ## k=m; t=Joker; y=2019; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=IAMBLUE
+Movie.Title.2020.2160p.WEB-DL.DV.P8.DDP5.1.H.265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; hdr=DV; a=DDP5.1; g=GRP
+Movie.Title.2020.2160p.WEB-DL.Dolby.Vision.DDP5.1.H.265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; hdr=DV; a=DDP5.1; f=dv_no_fallback; g=GRP
+Movie.Title.2020.2160p.UHD.BluRay.x265.DoVi.P7.FEL.TrueHD.7.1.Atmos-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=bluray; c=hevc; hdr=DV; a=TrueHD,Atmos; g=GRP
+Movie.Title.2020.Hybrid.2160p.WEB-DL.DV.HDR10+.DDP5.1.Atmos.H.265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10+; a=DDP5.1,Atmos; f=hybrid; g=GRP
+Movie.Title.2020.2160p.WEB-DL.SDR.DDP5.1.H.265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; a=DDP5.1; g=GRP
+Movie.Title.2020.2160p.AMZN.WEB-DL.DDP5.1.HDR10Plus.HEVC-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; hdr=HDR10+; a=DDP5.1; svc=Amazon; g=GRP
+Movie.Title.2020.2160p.UHD.BluRay.x265.10bit.HLG.DTS-HD.MA.5.1-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=bluray; c=hevc; hdr=HLG; a=DTS-HD MA; g=GRP
+Movie.Title.2021.1080p.BluRay.x265.10bit.HDR.DDP5.1-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; c=hevc; hdr=HDR10; a=DDP5.1; g=GRP
+# ---- codecs and audio ----
+Movie.Title.2022.1080p.WEB-DL.AV1.Opus.5.1-GRP ## k=m; t=Movie Title; y=2022; r=1080p; src=web-dl; c=av1; a=Opus; g=GRP
+Movie.Title.2023.2160p.WEB-DL.DV.HDR10+.AV1.DDP5.1.Atmos-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=av1; hdr=DV,HDR10+; a=DDP5.1,Atmos; g=GRP
+Movie.Title.2024.2160p.WEB-DL.VVC.H266.DDP5.1-GRP ## k=m; t=Movie Title; y=2024; r=2160p; src=web-dl; c=vvc; a=DDP5.1; g=GRP
+Movie.Title.2017.1080p.BluRay.H264.AAC-VARBO ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; a=AAC; g=VARBO
+Movie.Title.2017.1080p.BluRay.X264.DD5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2017.1080p.BluRay.h265.EAC3.5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=hevc; a=DDP5.1; g=GRP
+Movie.Title.2017.1080p.WEB-DL.DD+7.1.H.264-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=web-dl; c=h264; a=DDP7.1; g=GRP
+Movie.Title.2017.1080p.WEB-DL.DDP2.0.H.264-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=web-dl; c=h264; a=DDP2.0; g=GRP
+Movie.Title.2017.1080p.WEB-DL.E-AC-3.5.1.H.264-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2017.1080p.WEB-DL.DDPA5.1.H.264-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; g=GRP
+Movie.Title.2017.1080p.BluRay.x264.TrueHD.7.1.Atmos-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; a=TrueHD,Atmos; g=GRP
+Movie.Title.2017.1080p.BluRay.x264.DTS-HD.HRA.5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2017.1080p.BluRay.x264.DTS-HD.MA.7.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=GRP
+Movie.Title.2017.1080p.BluRay.x264.DTSHD.MA.5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=GRP
+Movie.Title.2017.1080p.BluRay.x264.FLAC2.0-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; a=FLAC; g=GRP
+Movie.Title.2017.1080p.BluRay.x264.LPCM.5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; a=LPCM; g=GRP
+Movie.Title.2017.1080p.BluRay.x265.10bit.Opus5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=hevc; a=Opus; g=GRP
+Movie.Title.2017.1080p.BluRay.DD5.1.x264-D-V0X3 ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; g=D-V0X3
+Movie.Title.2017.1080p.BluRay.DTS.x264-HDMaNiOcS ## k=m; t=Movie Title; y=2017; r=1080p; src=bluray; c=h264; g=HDMaNiOcS
+Movie.Title.2017.720p.BluRay.x264-4KBOX ## k=m; t=Movie Title; y=2017; r=720p; src=bluray; c=h264; g=4KBOX
+Movie.Title.2017.BRRip.XviD.MP3-VXD ## k=m; t=Movie Title; y=2017; src=bluray; g=VXD
+Movie.Title.2017.BDRip.x264-GRP ## k=m; t=Movie Title; y=2017; src=bluray; c=h264; g=GRP
+Movie.Title.2017.DVDRip.XviD-GRP ## k=m; t=Movie Title; y=2017; src=dvdrip; g=GRP
+Pulp.Fiction.1994.480p.DVDRip.x264-GRP ## k=m; t=Pulp Fiction; y=1994; r=480p; src=dvdrip; c=h264; g=GRP
+Pulp.Fiction.1994.576p.BDRip.x264-GRP ## k=m; t=Pulp Fiction; y=1994; r=480p; src=bluray; c=h264; g=GRP
+Movie.Title.2017.1080p.HDTV.x264-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=hdtv; c=h264; g=GRP
+Movie.Title.2017.1080i.HDTV.MPEG2.DD5.1-GRP ## k=m; t=Movie Title; y=2017; r=1080p; src=hdtv; g=GRP
+Movie.Title.2017.4K.UHD.BluRay.x265-GRP ## k=m; t=Movie Title; y=2017; r=2160p; src=bluray; c=hevc; g=GRP
+Movie.Title.1982.4K.Remastered.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=1982; r=1080p; src=bluray; c=h264; ed=Remastered; g=GRP
+Movie.Title.2017.UHD.2160p.WEBRip.x265.HDR.DDP5.1-GRP ## k=m; t=Movie Title; y=2017; r=2160p; src=webrip; c=hevc; hdr=HDR10; a=DDP5.1; g=GRP
+Movie.Title.1987.2160p.AI.Upscale.x265-GRP ## k=m; t=Movie Title; y=1987; r=2160p; c=hevc; f=ai_upscale; g=GRP
+Movie.Title.1999.4K.AI.UPSCALED.HDR.x265-GRP ## k=m; t=Movie Title; y=1999; r=2160p; c=hevc; hdr=HDR10; f=ai_upscale; g=GRP
+# ---- streaming services ----
+Movie.Title.2021.2160p.ATVP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=m; t=Movie Title; y=2021; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Apple TV+; g=KLYX
+Movie.Title.2021.1080p.DSNP.WEB-DL.DDP5.1.Atmos.H.264-TMRK ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Disney+; g=TMRK
+Movie.Title.2021.1080p.NF.WEBRip.DDP5.1.x264-NTK ## k=m; t=Movie Title; y=2021; r=1080p; src=webrip; c=h264; a=DDP5.1; svc=Netflix; g=NTK
+Movie.Title.2021.1080p.PCOK.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Peacock; g=GRP
+Movie.Title.2021.1080p.PMTP.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Paramount+; g=GRP
+Movie.Title.2021.1080p.HULU.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Hulu; g=GRP
+Movie.Title.2021.2160p.BCORE.WEB-DL.DDP5.1.Atmos.HDR.H.265-GRP ## k=m; t=Movie Title; y=2021; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1,Atmos; svc=Bravia Core; g=GRP
+Movie.Title.2021.1080p.iT.WEB-DL.DD5.1.H.264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- foreign language tags ----
+Parasite.2019.KOREAN.1080p.BluRay.x264.DTS-HD.MA.5.1-VXT ## k=m; t=Parasite; y=2019; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=VXT
+Amelie.2001.FRENCH.1080p.BluRay.x264-CiNEViLE ## k=m; t=Amelie; y=2001; r=1080p; src=bluray; c=h264; g=CiNEViLE
+Intouchables.2011.TRUEFRENCH.1080p.BluRay.x264-GRP ## k=m; t=Intouchables; y=2011; r=1080p; src=bluray; c=h264; g=GRP
+Le.Fabuleux.Destin.d.Amelie.Poulain.2001.MULTi.1080p.BluRay.x264-GRP ## k=m; t=Le Fabuleux Destin d Amelie Poulain; y=2001; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.VOSTFR.1080p.WEB.H264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; g=GRP
+Der.Schuh.des.Manitu.2001.German.1080p.BluRay.x264-GRP ## k=m; t=Der Schuh des Manitu; y=2001; r=1080p; src=bluray; c=h264; g=GRP
+Dune.Part.Two.2024.German.DL.2160p.UHD.BluRay.HEVC.REMUX.DV-GRP ## k=m; t=Dune Part Two; y=2024; r=2160p; src=remux; c=hevc; hdr=DV; g=GRP
+Movie.Title.2020.German.DL.1080p.WEB.h264-WvK ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; g=WvK
+Movie.Title.2020.German.AC3.BDRip.x264-GRP ## k=m; t=Movie Title; y=2020; src=bluray; c=h264; g=GRP
+La.Vita.e.Bella.1997.iTALiAN.1080p.BluRay.x264-GRP ## k=m; t=La Vita e Bella; y=1997; r=1080p; src=bluray; c=h264; g=GRP
+Roma.2018.SPANISH.1080p.NF.WEB-DL.DDP5.1.Atmos.x264-NTK ## k=m; t=Roma; y=2018; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Netflix; g=NTK
+Cidade.de.Deus.2002.PORTUGUESE.1080p.BluRay.x264-GRP ## k=m; t=Cidade de Deus; y=2002; r=1080p; src=bluray; c=h264; g=GRP
+Crouching.Tiger.Hidden.Dragon.2000.CHINESE.2160p.UHD.BluRay.x265.HDR.Atmos-GRP ## k=m; t=Crouching Tiger Hidden Dragon; y=2000; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=Atmos; g=GRP
+Movie.Title.2020.NORDiC.1080p.WEB-DL.H.264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; g=GRP
+Movie.Title.2020.PL.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.DUBBED.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.SUBBED.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.Dual.Audio.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; f=dual_audio; g=GRP
+Movie.Title.2020.HINDI.1080p.AMZN.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=GRP
+Your.Name.2016.JAPANESE.1080p.BluRay.x264.DTS-HD.MA.5.1-GRP ## k=m; t=Your Name; y=2016; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=GRP
+Amelie.FRENCH.1080p.BluRay.x264-GRP ## k=m; t=Amelie; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+# ---- accented and non-Latin titles ----
+Amélie.2001.1080p.BluRay.x264-GRP ## k=m; t=Amélie; y=2001; r=1080p; src=bluray; c=h264; g=GRP
+Léon.The.Professional.1994.EXTENDED.2160p.UHD.BluRay.x265.10bit.HDR.Atmos-GRP ## k=m; t=Léon The Professional; y=1994; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=Atmos; ed=Extended; g=GRP
+Les.Misérables.2012.1080p.BluRay.x264-SPURKS ## k=m; t=Les Misérables; y=2012; r=1080p; src=bluray; c=h264; g=SPURKS
+Pokémon.Detective.Pikachu.2019.1080p.BluRay.x264-GRP ## k=m; t=Pokémon Detective Pikachu; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Brüno.2009.1080p.BluRay.x264-GRP ## k=m; t=Brüno; y=2009; r=1080p; src=bluray; c=h264; g=GRP
+Tár.2022.1080p.BluRay.x264-GRP ## k=m; t=Tár; y=2022; r=1080p; src=bluray; c=h264; g=GRP
+Y.Tu.Mamá.También.2001.SPANISH.1080p.BluRay.x264-GRP ## k=m; t=Y Tu Mamá También; y=2001; r=1080p; src=bluray; c=h264; g=GRP
+Æon.Flux.2005.1080p.BluRay.x264-GRP ## k=m; t=Æon Flux; y=2005; r=1080p; src=bluray; c=h264; g=GRP
+El.Laberinto.del.Fauno.2006.SPANISH.2160p.UHD.BluRay.x265.10bit.HDR.DTS-HD.MA.7.1-GRP ## k=m; t=El Laberinto del Fauno; y=2006; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; g=GRP
+Паразиты.2019.BDRip.1080p.x264-GRP ## k=m; t=Паразиты; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Брат.2.2000.1080p.BluRay.x264-GRP ## k=m; t=Брат 2; y=2000; r=1080p; src=bluray; c=h264; g=GRP
+寄生虫.2019.1080p.BluRay.x264-GRP ## k=m; t=寄生虫; y=2019; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+千と千尋の神隠し.2001.1080p.BluRay.x264-GRP ## k=m; t=千と千尋の神隠し; y=2001; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+기생충.2019.1080p.BluRay.x264-GRP ## k=m; t=기생충; y=2019; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+été.85.2020.FRENCH.1080p.BluRay.x264-GRP ## k=m; t=été 85; y=2020; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+Ελληνική.Ταινία.2015.1080p.WEB-DL.H.264-GRP ## k=m; t=Ελληνική Ταινία; y=2015; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- parenthesised / spaced / retail-style names ----
+Movie Title (2019) [1080p] [WEBRip] [5.1] [YTS.MX] ## k=m; t=Movie Title; y=2019; r=1080p; src=webrip; f=lq_group; g=YTS.MX
+Movie Title (2019) [2160p] [4K] [BluRay] [5.1] [YTS.MX] ## k=m; t=Movie Title; y=2019; r=2160p; src=bluray; f=lq_group; g=YTS.MX
+Movie.Title.2019.1080p.WEBRip.x264.AAC5.1-[YTS.MX] ## k=m; t=Movie Title; y=2019; r=1080p; src=webrip; c=h264; a=AAC; f=lq_group; g=YTS.MX
+Movie.Title.2019.720p.BluRay.x264-[YTS.AM] ## k=m; t=Movie Title; y=2019; r=720p; src=bluray; c=h264; f=lq_group; g=YTS.AM
+The.Dark.Knight.2008.720p.BrRip.x264.YIFY ## k=m; t=The Dark Knight; y=2008; r=720p; src=bluray; c=h264; f=lq_group; g=YIFY
+Movie.Title.2019.1080p.BluRay.x264-YIFY ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; f=lq_group; g=YIFY
+Movie.Title.2020.720p.BluRay.2CH.x265.HEVC-PSA ## k=m; t=Movie Title; y=2020; r=720p; src=bluray; c=hevc; f=lq_group; g=PSA
+Movie Title (2019) (1080p BluRay x265 HEVC 10bit AAC 5.1 Kestrel) [RxQ] ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=hevc; a=AAC; g=Kestrel; xq=g
+Movie Title (2019) 1080p BluRay x264 DTS-HD MA 5.1-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=GRP
+Movie Title 2019 2160p UHD BluRay REMUX DV HDR HEVC TrueHD 7.1 Atmos-GRP ## k=m; t=Movie Title; y=2019; r=2160p; src=remux; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; g=GRP
+Movie Title 2019 1080p AMZN WEB-DL DDP5 1 H 264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=GRP
+Movie Title 2019 2160p WEB-DL DDP5 1 Atmos DV HDR H 265-GRP ## k=m; t=Movie Title; y=2019; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; g=GRP
+Movie Title 2019 1080p BluRay DD+ 7 1 x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; a=DDP7.1; g=GRP
+Movie_Title_2019_1080p_BluRay_x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+movie.title.2019.1080p.bluray.x264-grp ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=grp
+MOVIE.TITLE.2019.1080P.BLURAY.X264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2019.1080p.BluRay.x264-GRP.mkv ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2019.1080p.BluRay.x264-GRP (1) ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.(2019).1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.[2019].1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie Title (2019) - 1080p WEB-DL x265 HEVC 10bit EAC3 5.1 - GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=web-dl; c=hevc; a=DDP5.1
+Movie.Title.2019.1080p.BluRay.x264 ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264
+Movie.Title.2019.1080p.WEB-DL ## k=m; t=Movie Title; y=2019; r=1080p; src=web-dl
+Movie.Title.2019.1080p.Blu-ray.DTS-HD ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; a=DTS-HD MA
+Movie.Title.2019 ## k=m; t=Movie Title; y=2019
+Movie Title ## k=m; t=Movie Title
+# ---- years and numbers inside titles, stacked revisions, language tags ----
+2012.2009.2160p.UHD.BluRay.x265.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=2012; y=2009; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=GRP
+2001.A.Space.Odyssey.1968.1080p.BluRay.x264-GRP ## k=m; t=2001 A Space Odyssey; y=1968; r=1080p; src=bluray; c=h264; g=GRP
+1408.2007.Directors.Cut.1080p.BluRay.x264-GRP ## k=m; t=1408; y=2007; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=GRP
+Wonder.Woman.1984.2020.IMAX.1080p.HMAX.WEB-DL.DDP5.1.Atmos.H.264-GRP ## k=m; t=Wonder Woman 1984; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; ed=IMAX; svc=Max; g=GRP
+Death.Race.2000.1975.720p.BluRay.x264-GRP ## k=m; t=Death Race 2000; y=1975; r=720p; src=bluray; c=h264; g=GRP
+Class.of.1999.1990.1080p.BluRay.x264-GRP ## k=m; t=Class of 1999; y=1990; r=1080p; src=bluray; c=h264; g=GRP
+1922.2017.1080p.NF.WEB-DL.DDP5.1.x264-GRP ## k=m; t=1922; y=2017; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=GRP
+Blade.Runner.2049.2017.REPACK.2160p.UHD.BluRay.x265.HDR.TrueHD.7.1.Atmos-GRP ## k=m; t=Blade Runner 2049; y=2017; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; f=repack; g=GRP
+2046.2004.1080p.BluRay.x264-GRP ## k=m; t=2046; y=2004; r=1080p; src=bluray; c=h264; g=GRP
+2010.The.Year.We.Make.Contact.1984.1080p.BluRay.x264-GRP ## k=m; t=2010 The Year We Make Contact; y=1984; r=1080p; src=bluray; c=h264; g=GRP
+9.2009.1080p.BluRay.x264-GRP ## k=m; t=9; y=2009; r=1080p; src=bluray; c=h264; g=GRP
+21.2008.720p.BluRay.x264-GRP ## k=m; t=21; y=2008; r=720p; src=bluray; c=h264; g=GRP
+The.Number.23.2007.UNRATED.1080p.BluRay.x264-GRP ## k=m; t=The Number 23; y=2007; r=1080p; src=bluray; c=h264; ed=Unrated; g=GRP
+Apollo.13.1995.2160p.UHD.BluRay.x265.HDR-GRP ## k=m; t=Apollo 13; y=1995; r=2160p; src=bluray; c=hevc; hdr=HDR10; g=GRP
+Movie.Title.2021.PROPER.REPACK.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; c=h264; f=proper,repack; g=GRP
+Movie.Title.2021.REPACK2.1080p.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; a=DDP5.1; f=repack,repack2; g=GRP
+Movie.Title.2021.1080p.WEB-DL.DDP5.1.H.264.PROPER-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=web-dl; c=h264; a=DDP5.1; f=proper; g=GRP
+Movie.Title.2022.HDCAM.x264-GRP ## k=m; t=Movie Title; y=2022; src=cam; c=h264; f=cam; g=GRP
+Movie.Title.2022.1080p.HDTS.x264-GRP ## k=m; t=Movie Title; y=2022; r=1080p; c=h264; f=ts; g=GRP
+Movie.Title.2022.TELESYNC.x264-GRP ## k=m; t=Movie Title; y=2022; c=h264; f=ts; g=GRP
+Movie.Title.2023.2160p.WEB-DL.DV.HDR10+.DDP5.1.Atmos.H.265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10+; a=DDP5.1,Atmos; g=GRP
+Movie.Title.2023.2160p.WEB-DL.DoVi.HEVC-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=DV; f=dv_no_fallback; g=GRP
+Movie.Title.2023.2160p.UHD.BluRay.REMUX.DV.HDR10Plus.HEVC.TrueHD.7.1.Atmos-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=remux; c=hevc; hdr=DV,HDR10+; a=TrueHD,Atmos; g=GRP
+Movie.Title.2019.GERMAN.DL.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2019.MULTi.VFF.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2019.iTA.ENG.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2019.DUAL.1080p.WEB-DL.H.264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=web-dl; c=h264; g=GRP
+Movie.Title.2019.NORDiC.1080p.WEB-DL.H.264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=web-dl; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-xpost ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-AsRequested ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.BDRip.x264-GRP ## k=m; t=Movie Title; y=2020; src=bluray; c=h264; g=GRP
+Movie Title 2020 1080p WEBRip x265 10bit AAC 5.1-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=webrip; c=hevc; a=AAC; g=GRP
+Movie.Title.2020.3D.HSBS.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; f=3d; g=GRP
+Movie.Title.2020.1080p.BluRay.AV1.Opus.5.1-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=av1; a=Opus; g=GRP
+Fahrenheit.451.2018.1080p.HMAX.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=Fahrenheit 451; y=2018; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Max; g=GRP
+The.Cam.2019.1080p.WEB-DL.H.264-GRP ## k=m; t=The Cam; y=2019; r=1080p; src=web-dl; c=h264; g=GRP
+Proper.Manors.2012.720p.WEB-DL.H.264-GRP ## k=m; t=Proper Manors; y=2012; r=720p; src=web-dl; c=h264; g=GRP
+Movie.Title.1999.2160p.DV.HDR.WEB-DL.H.265-GRP ## k=m; t=Movie Title; y=1999; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; g=GRP
+# ---- dynamic-range tags in scene and P2P positions, rips whose name contains "hdr" ----
+Movie.Title.2023.HDR.2160p.WEB.H265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Movie.Title.2023.DV.2160p.WEB.H265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=DV; f=dv_no_fallback; g=GRP
+Movie.Title.2023.DV.HDR.2160p.WEB.H265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; g=GRP
+Movie.Title.2023.MULTi.DV.HDR.2160p.WEB.H265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; g=GRP
+Movie.Title.2023.2160p.BluRay.DoVi.HDR10.x265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=bluray; c=hevc; hdr=DV,HDR10; g=GRP
+Movie.Title.2023.2160p.WEB-DL.Dolby.Vision.HDR10Plus.H.265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10+; g=GRP
+Movie.Title.2023.2160p.UHD.BluRay.HDR10.x265-GRP ## k=m; t=Movie Title; y=2023; r=2160p; src=bluray; c=hevc; hdr=HDR10; g=GRP
+Movie.Title.2023.HDRip.XviD-GRP ## k=m; t=Movie Title; y=2023; g=GRP
+Movie.Title.2023.1080p.HDRip.x264-GRP ## k=m; t=Movie Title; y=2023; r=1080p; c=h264; g=GRP
+Movie.Title.2023.DVDSCR.x264-GRP ## k=m; t=Movie Title; y=2023; src=screener; c=h264; f=screener; g=GRP
+Movie.Title.2023.1080p.HDTV.x264-GRP ## k=m; t=Movie Title; y=2023; r=1080p; src=hdtv; c=h264; g=GRP
+The.Batman.2022.2160p.MA.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=m; t=The Batman; y=2022; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Movies Anywhere; g=GRP
+1984.1984.1080p.BluRay.x264-GRP ## k=m; t=1984; y=1984; r=1080p; src=bluray; c=h264; g=GRP
+2067.2020.1080p.WEB-DL.DDP5.1.H.264-GRP ## k=m; t=2067; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+10.Cloverfield.Lane.2016.1080p.BluRay.x264-GRP ## k=m; t=10 Cloverfield Lane; y=2016; r=1080p; src=bluray; c=h264; g=GRP
+12.Years.a.Slave.2013.1080p.BluRay.x264-GRP ## k=m; t=12 Years a Slave; y=2013; r=1080p; src=bluray; c=h264; g=GRP
+2.Fast.2.Furious.2003.2160p.UHD.BluRay.x265.HDR-GRP ## k=m; t=2 Fast 2 Furious; y=2003; r=2160p; src=bluray; c=hevc; hdr=HDR10; g=GRP
+3.10.to.Yuma.2007.1080p.BluRay.x264-GRP ## k=m; t=3 10 to Yuma; y=2007; r=1080p; src=bluray; c=h264; g=GRP
+Apollo.11.2019.2160p.UHD.BluRay.x265.HDR-GRP ## k=m; t=Apollo 11; y=2019; r=2160p; src=bluray; c=hevc; hdr=HDR10; g=GRP
+8.Mile.2002.1080p.BluRay.x264-GRP ## k=m; t=8 Mile; y=2002; r=1080p; src=bluray; c=h264; g=GRP
+# ---- edition tags written before the year ----
+Movie.Title.EXTENDED.2012.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2012; r=1080p; src=bluray; c=h264; ed=Extended; g=GRP
+Movie.Title.REMASTERED.1999.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=1999; r=1080p; src=bluray; c=h264; ed=Remastered; g=GRP
+Movie.Title.Directors.Cut.2005.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2005; r=1080p; src=bluray; c=h264; ed=Director's Cut; g=GRP; xq=ed; xi=t
+Movie.Title.UNRATED.2009.720p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2009; r=720p; src=bluray; c=h264; ed=Unrated; g=GRP
+Movie.Title.2019.Extended.Cut.2160p.UHD.BluRay.x265.HDR-GRP ## k=m; t=Movie Title; y=2019; r=2160p; src=bluray; c=hevc; hdr=HDR10; ed=Extended; g=GRP
+Movie.Title.2019.Theatrical.Cut.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; ed=Theatrical; g=GRP
