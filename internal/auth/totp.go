@@ -205,12 +205,12 @@ func (s *Service) AuthenticateWithTOTP(ctx context.Context, username, password, 
 	var u User
 	var hash, pinHash string
 	var secret, recoveryHash sql.NullString
-	var totpEnabled, disabled, autoApprove, canStream, canDownload, vpnDismiss int
+	var totpEnabled, disabled, autoApprove, canStream, canDownload, canViewPhotos, vpnDismiss int
 	err := s.db.Main.QueryRowContext(
 		ctx,
-		"SELECT id, username, password_hash, role, weekly_quota, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, auto_approve, max_rating, totp_secret, totp_enabled, disabled, recovery_key_hash, can_stream_ondemand, can_download, ondemand_vpn_warn_dismissed FROM users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1",
+		"SELECT id, username, password_hash, role, weekly_quota, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, auto_approve, max_rating, totp_secret, totp_enabled, disabled, recovery_key_hash, can_stream_ondemand, can_download, can_view_photos, ondemand_vpn_warn_dismissed FROM users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1",
 		strings.TrimSpace(username),
-	).Scan(&u.ID, &u.Username, &hash, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApprove, &u.MaxRating, &secret, &totpEnabled, &disabled, &recoveryHash, &canStream, &canDownload, &vpnDismiss)
+	).Scan(&u.ID, &u.Username, &hash, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApprove, &u.MaxRating, &secret, &totpEnabled, &disabled, &recoveryHash, &canStream, &canDownload, &canViewPhotos, &vpnDismiss)
 	if err != nil || disabled != 0 {
 		_ = bcrypt.CompareHashAndPassword(dummyBcryptHash, []byte(password))
 		return nil, false, ErrInvalidCreds
@@ -229,6 +229,7 @@ func (s *Service) AuthenticateWithTOTP(ctx context.Context, username, password, 
 	u.MaxStreams = ClampMaxStreams(u.MaxStreams)
 	u.CanStreamOnDemand = u.Role == "owner" || canStream != 0
 	u.CanDownload = u.Role == "owner" || canDownload != 0
+	u.CanViewPhotos = u.Role == "owner" || canViewPhotos != 0
 	u.OnDemandVPNWarnDismissed = vpnDismiss != 0
 	if totpEnabled != 0 {
 		plainSecret := ""

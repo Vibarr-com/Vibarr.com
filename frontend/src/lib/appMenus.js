@@ -1,6 +1,6 @@
 // @ts-check
 import {
-  Activity, Ban, CalendarClock, Compass, Cpu, Film, FolderOpen, GitBranch, HardDriveDownload, History, Inbox,
+  Activity, Ban, CalendarClock, Compass, Cpu, Film, FolderOpen, GitBranch, HardDriveDownload, History, Image, Inbox,
   Layers, ListVideo, MessageSquare, Play, ScanSearch, Share2, Shield, SlidersHorizontal, Smartphone, Sparkles, Tv,
   Download,
 } from '@lucide/svelte';
@@ -121,12 +121,13 @@ export function liveTvMenu({ isOwner, channelCount = 0, sourceCount = 0 }) {
 }
 
 /**
- * @param {{ isOwner: boolean, allowDevices?: boolean, titleCount?: number, peerCount?: number }} o
+ * @param {{ isOwner: boolean, allowDevices?: boolean, canViewPhotos?: boolean, titleCount?: number, peerCount?: number }} o
  * @returns {AppMenu}
  */
-export function watchMenu({ isOwner, allowDevices = true, titleCount = 0, peerCount = 0 }) {
+export function watchMenu({ isOwner, allowDevices = true, canViewPhotos = isOwner, titleCount = 0, peerCount = 0 }) {
   /** @type {AppMenuItem[]} */
   const items = [{ id: 'library', label: 'Library', icon: Film, badge: titleCount }];
+  if (canViewPhotos) items.push({ id: 'photos', label: 'Photos & GIFs', icon: Image });
   if (allowDevices) items.push({ id: 'devices', label: 'Devices', icon: Smartphone });
   if (isOwner) {
     items.push({ id: 'exchange', label: 'Exchange', icon: Share2, badge: peerCount });

@@ -131,6 +131,7 @@ func (s *Server) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 		AutoApprove        bool   `json:"auto_approve"`
 		CanStreamOnDemand  bool   `json:"can_stream_ondemand"`
 		CanDownload        bool   `json:"can_download"`
+		CanViewPhotos      bool   `json:"can_view_photos"`
 		MaxStreams         int    `json:"max_streams"`
 		AccountExpiresDays int    `json:"account_expires_days"`
 		MaxRating          string `json:"max_rating"`
@@ -157,6 +158,7 @@ func (s *Server) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 		AutoApprove:        req.AutoApprove,
 		CanStreamOnDemand:  req.CanStreamOnDemand,
 		CanDownload:        req.CanDownload,
+		CanViewPhotos:      req.CanViewPhotos,
 		MaxStreams:         req.MaxStreams,
 		AccountExpiresDays: req.AccountExpiresDays,
 		MaxRating:          req.MaxRating,

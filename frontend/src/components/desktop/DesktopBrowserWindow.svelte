@@ -2,6 +2,7 @@
   import { onDestroy, untrack } from 'svelte';
   import { t } from '../../lib/i18n.svelte.js';
   import { apiUrl } from '../../lib/base.js';
+  import { session } from '../../lib/stores/workspace.svelte.js';
   import {
     Globe, ArrowLeft, ArrowRight, RefreshCw, Home, Trash2, Settings,
     Download, CheckCircle2, AlertTriangle, Loader2, Server, ExternalLink, Power,
@@ -29,6 +30,7 @@
   let uninstalling = $state(false);
   let statusMsg = $state('');
   let errMsg = $state('');
+  const requiresPasswordSession = $derived(Boolean(session.user && session.user.auth_method && session.user.auth_method !== 'session'));
 
   // Built-in browser runtime state
   let builtinReady = $state(false);
@@ -179,6 +181,10 @@
 
   function connectWS() {
     if (typeof window === 'undefined' || !open || !builtinReady || ws || wsConnecting) return;
+    if (requiresPasswordSession) {
+      errMsg = t('Sign in with your owner password session to use the Built-In Browser (disabled in Local Bypass / No Login mode for security).');
+      return;
+    }
     wsConnecting = true;
     errMsg = '';
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -666,10 +672,15 @@
         <div class="dbw-stage" bind:this={stageEl}>
           {#if !hasFirstFrame}
             <div class="dbw-launching">
-              <Loader2 size={28} class="dbw-spin" />
-              <strong>{wsConnected ? t('Loading page…') : t('Launching Built-In Chromium…')}</strong>
-              {#if !wsConnected && !wsConnecting}
-                <button type="button" class="v-btn sm-p" onclick={connectWS}>{t('Reconnect Browser')}</button>
+              {#if requiresPasswordSession}
+                <AlertTriangle size={28} />
+                <strong>{t('Owner password sign-in required')}</strong>
+              {:else}
+                <Loader2 size={28} class="dbw-spin" />
+                <strong>{wsConnected ? t('Loading page…') : t('Launching Built-In Chromium…')}</strong>
+                {#if !wsConnected && !wsConnecting}
+                  <button type="button" class="v-btn sm-p" onclick={connectWS}>{t('Reconnect Browser')}</button>
+                {/if}
               {/if}
             </div>
           {/if}

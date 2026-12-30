@@ -61,6 +61,7 @@ type User struct {
 	Disabled                 bool     `json:"disabled"`
 	CanStreamOnDemand        bool     `json:"can_stream_ondemand"`
 	CanDownload              bool     `json:"can_download"`
+	CanViewPhotos            bool     `json:"can_view_photos"`
 	OnDemandVPNWarnDismissed bool     `json:"ondemand_vpn_warn_dismissed"`
 	TOTPEnabled              bool     `json:"totp_enabled"`
 	RecoveredWithKey         bool     `json:"recovered_with_key,omitempty"`
@@ -273,13 +274,13 @@ func (s *Service) LookupActiveUserByUsername(ctx context.Context, username strin
 	}
 	var u User
 	var pinHash string
-	var autoApp, dis, totpEn, canStream, canDownload, vpnDismiss int
+	var autoApp, dis, totpEn, canStream, canDownload, canViewPhotos, vpnDismiss int
 	err := s.db.Main.QueryRowContext(
 		ctx,
-		"SELECT id, username, role, weekly_quota, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, auto_approve, max_rating, disabled, totp_enabled, can_stream_ondemand, can_download, ondemand_vpn_warn_dismissed "+
+		"SELECT id, username, role, weekly_quota, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, auto_approve, max_rating, disabled, totp_enabled, can_stream_ondemand, can_download, can_view_photos, ondemand_vpn_warn_dismissed "+
 			"FROM users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1",
 		username,
-	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &totpEn, &canStream, &canDownload, &vpnDismiss)
+	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &totpEn, &canStream, &canDownload, &canViewPhotos, &vpnDismiss)
 	if err != nil || dis != 0 {
 		return nil, ErrInvalidCreds
 	}
@@ -296,6 +297,7 @@ func (s *Service) LookupActiveUserByUsername(ctx context.Context, username strin
 	u.Disabled = false
 	u.CanStreamOnDemand = u.Role == "owner" || canStream != 0
 	u.CanDownload = u.Role == "owner" || canDownload != 0
+	u.CanViewPhotos = u.Role == "owner" || canViewPhotos != 0
 	u.OnDemandVPNWarnDismissed = vpnDismiss != 0
 	u.TOTPEnabled = totpEn != 0
 	u.Scopes = ScopesForRole(u.Role)
@@ -317,12 +319,12 @@ func (s *Service) LookupNoAuthOwner(ctx context.Context) (*User, error) {
 func (s *Service) lookupPrimaryOwnerWithMethod(ctx context.Context, method string) (*User, error) {
 	var u User
 	var pinHash string
-	var autoApp, dis, totpEn, canStream, canDownload, vpnDismiss int
+	var autoApp, dis, totpEn, canStream, canDownload, canViewPhotos, vpnDismiss int
 	err := s.db.Main.QueryRowContext(
 		ctx,
-		"SELECT id, username, role, weekly_quota, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, auto_approve, max_rating, disabled, totp_enabled, can_stream_ondemand, can_download, ondemand_vpn_warn_dismissed "+
+		"SELECT id, username, role, weekly_quota, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, auto_approve, max_rating, disabled, totp_enabled, can_stream_ondemand, can_download, can_view_photos, ondemand_vpn_warn_dismissed "+
 			"FROM users WHERE LOWER(role) = 'owner' AND disabled = 0 ORDER BY id ASC LIMIT 1",
-	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &totpEn, &canStream, &canDownload, &vpnDismiss)
+	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &totpEn, &canStream, &canDownload, &canViewPhotos, &vpnDismiss)
 	if err != nil {
 		return nil, err
 	}
@@ -333,6 +335,7 @@ func (s *Service) lookupPrimaryOwnerWithMethod(ctx context.Context, method strin
 	u.Disabled = false
 	u.CanStreamOnDemand = true
 	u.CanDownload = true
+	u.CanViewPhotos = true
 	u.OnDemandVPNWarnDismissed = vpnDismiss != 0
 	u.TOTPEnabled = totpEn != 0
 	u.AuthMethod = method
@@ -384,7 +387,7 @@ func (s *Service) CreateOwner(ctx context.Context, username, password string) (*
 		}
 		return tx.QueryRowContext(
 			ctx,
-			"INSERT INTO users (username, password_hash, role, can_stream_ondemand, can_download, created_at) VALUES (?, ?, 'owner', 1, 1, ?) RETURNING id, username, role",
+			"INSERT INTO users (username, password_hash, role, can_stream_ondemand, can_download, can_view_photos, created_at) VALUES (?, ?, 'owner', 1, 1, 1, ?) RETURNING id, username, role",
 			username, string(hash), now,
 		).Scan(&created.ID, &created.Username, &created.Role)
 	})
@@ -394,6 +397,7 @@ func (s *Service) CreateOwner(ctx context.Context, username, password string) (*
 	created.GraceDays = -1
 	created.CanStreamOnDemand = true
 	created.CanDownload = true
+	created.CanViewPhotos = true
 	created.AuthMethod = "session"
 	created.Scopes = ScopesForRole(created.Role)
 	return &created, nil
@@ -402,12 +406,12 @@ func (s *Service) CreateOwner(ctx context.Context, username, password string) (*
 func (s *Service) Authenticate(ctx context.Context, username, password string) (*User, error) {
 	var u User
 	var hash, pinHash string
-	var disabled, canStream, canDownload, vpnDismiss int
+	var disabled, canStream, canDownload, canViewPhotos, vpnDismiss int
 	err := s.db.Main.QueryRowContext(
 		ctx,
-		"SELECT id, username, password_hash, role, disabled, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, can_stream_ondemand, can_download, ondemand_vpn_warn_dismissed FROM users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1",
+		"SELECT id, username, password_hash, role, disabled, quota_period, max_streams, expires_at, grace_days, renewal_requested_at, renewal_note, pin_hash, curfew_json, prefs_json, can_stream_ondemand, can_download, can_view_photos, ondemand_vpn_warn_dismissed FROM users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1",
 		strings.TrimSpace(username),
-	).Scan(&u.ID, &u.Username, &hash, &u.Role, &disabled, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &canStream, &canDownload, &vpnDismiss)
+	).Scan(&u.ID, &u.Username, &hash, &u.Role, &disabled, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &canStream, &canDownload, &canViewPhotos, &vpnDismiss)
 	if err != nil || disabled != 0 {
 		_ = bcrypt.CompareHashAndPassword(dummyBcryptHash, []byte(password))
 		return nil, ErrInvalidCreds
@@ -426,6 +430,7 @@ func (s *Service) Authenticate(ctx context.Context, username, password string) (
 	u.MaxStreams = ClampMaxStreams(u.MaxStreams)
 	u.CanStreamOnDemand = u.Role == "owner" || canStream != 0
 	u.CanDownload = u.Role == "owner" || canDownload != 0
+	u.CanViewPhotos = u.Role == "owner" || canViewPhotos != 0
 	u.OnDemandVPNWarnDismissed = vpnDismiss != 0
 	u.AuthMethod = "session"
 	u.Scopes = ScopesForRole(u.Role)
@@ -472,13 +477,13 @@ func (s *Service) RevokeSession(ctx context.Context, token string) error {
 func (s *Service) VerifySession(ctx context.Context, token string) (*User, error) {
 	var u User
 	var expiresAt, pinHash, authVia string
-	var autoApp, dis, totpEn, canStream, canDownload, vpnDismiss int
+	var autoApp, dis, totpEn, canStream, canDownload, canViewPhotos, vpnDismiss int
 	err := s.db.ReadMain().QueryRowContext(
 		ctx,
-		"SELECT u.id, u.username, u.role, u.weekly_quota, u.quota_period, u.max_streams, u.expires_at, u.grace_days, u.renewal_requested_at, u.renewal_note, u.pin_hash, u.curfew_json, u.prefs_json, u.auto_approve, u.max_rating, u.disabled, u.totp_enabled, u.can_stream_ondemand, u.can_download, u.ondemand_vpn_warn_dismissed, s.expires_at, COALESCE(s.auth_via, 'password') "+
+		"SELECT u.id, u.username, u.role, u.weekly_quota, u.quota_period, u.max_streams, u.expires_at, u.grace_days, u.renewal_requested_at, u.renewal_note, u.pin_hash, u.curfew_json, u.prefs_json, u.auto_approve, u.max_rating, u.disabled, u.totp_enabled, u.can_stream_ondemand, u.can_download, u.can_view_photos, u.ondemand_vpn_warn_dismissed, s.expires_at, COALESCE(s.auth_via, 'password') "+
 			"FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
 		sha256Hex(token),
-	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &totpEn, &canStream, &canDownload, &vpnDismiss, &expiresAt, &authVia)
+	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &totpEn, &canStream, &canDownload, &canViewPhotos, &vpnDismiss, &expiresAt, &authVia)
 	if err != nil {
 		return nil, err
 	}
@@ -499,6 +504,7 @@ func (s *Service) VerifySession(ctx context.Context, token string) (*User, error
 	u.Disabled = false
 	u.CanStreamOnDemand = u.Role == "owner" || canStream != 0
 	u.CanDownload = u.Role == "owner" || canDownload != 0
+	u.CanViewPhotos = u.Role == "owner" || canViewPhotos != 0
 	u.OnDemandVPNWarnDismissed = vpnDismiss != 0
 	u.TOTPEnabled = totpEn != 0
 	expTime, perr := time.Parse(time.RFC3339Nano, strings.TrimSpace(expiresAt))
@@ -612,13 +618,13 @@ func (s *Service) VerifyAPIKey(ctx context.Context, rawKey string) (*User, error
 	}
 	var u User
 	var scopesCSV, lastUsed, pinHash string
-	var autoApp, dis, canStream, canDownload, vpnDismiss int
+	var autoApp, dis, canStream, canDownload, canViewPhotos, vpnDismiss int
 	err := s.db.ReadMain().QueryRowContext(
 		ctx,
-		"SELECT u.id, u.username, u.role, u.weekly_quota, u.quota_period, u.max_streams, u.expires_at, u.grace_days, u.renewal_requested_at, u.renewal_note, u.pin_hash, u.curfew_json, u.prefs_json, u.auto_approve, u.max_rating, u.disabled, u.can_stream_ondemand, u.can_download, u.ondemand_vpn_warn_dismissed, k.scopes, k.id, COALESCE(k.last_used_at, '') "+
+		"SELECT u.id, u.username, u.role, u.weekly_quota, u.quota_period, u.max_streams, u.expires_at, u.grace_days, u.renewal_requested_at, u.renewal_note, u.pin_hash, u.curfew_json, u.prefs_json, u.auto_approve, u.max_rating, u.disabled, u.can_stream_ondemand, u.can_download, u.can_view_photos, u.ondemand_vpn_warn_dismissed, k.scopes, k.id, COALESCE(k.last_used_at, '') "+
 			"FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = ?",
 		sha256Hex(rawKey),
-	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &canStream, &canDownload, &vpnDismiss, &scopesCSV, &u.APIKeyID, &lastUsed)
+	).Scan(&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &u.RenewalRequestedAt, &u.RenewalNote, &pinHash, &u.CurfewJSON, &u.PrefsJSON, &autoApp, &u.MaxRating, &dis, &canStream, &canDownload, &canViewPhotos, &vpnDismiss, &scopesCSV, &u.APIKeyID, &lastUsed)
 	if err != nil || dis != 0 || u.Role == "kid" {
 		return nil, ErrInvalidCreds
 	}
@@ -635,6 +641,7 @@ func (s *Service) VerifyAPIKey(ctx context.Context, rawKey string) (*User, error
 	u.AutoApprove = autoApp != 0
 	u.CanStreamOnDemand = u.Role == "owner" || canStream != 0
 	u.CanDownload = u.Role == "owner" || canDownload != 0
+	u.CanViewPhotos = u.Role == "owner" || canViewPhotos != 0
 	u.OnDemandVPNWarnDismissed = vpnDismiss != 0
 	u.AuthMethod = "api_key"
 	var rawScopes []string

@@ -6,7 +6,7 @@
   import {
     Users, Plus, Trash2, ShieldCheck, Search, X, Check, Link2, Copy, Mail, KeyRound,
     Pause, Play, SlidersHorizontal, Clock, Zap, Download, Home, UserCheck, CalendarClock,
-    Baby, LogOut, Film, Tv, Heart, QrCode, Bell, ShieldAlert, Unlock, Moon, RotateCw, Coins, Sparkles,
+    Baby, LogOut, Film, Tv, Heart, QrCode, Bell, ShieldAlert, Unlock, Moon, RotateCw, Coins, Sparkles, Image,
   } from '@lucide/svelte';
   import NumericSelect from './NumericSelect.svelte';
   import AccountSecurityModal from './AccountSecurityModal.svelte';
@@ -212,6 +212,7 @@
   let newAutoApprove = $state(false);
   let newCanStreamOnDemand = $state(false);
   let newCanDownload = $state(false);
+  let newCanViewPhotos = $state(false);
   let newMaxRating = $state('PG');
   let creatingUser = $state(false);
 
@@ -232,6 +233,7 @@
   let manageAutoApprove = $state(false);
   let manageCanStreamOnDemand = $state(false);
   let manageCanDownload = $state(false);
+  let manageCanViewPhotos = $state(false);
   let savingManage = $state(false);
   let revokingSessions = $state(false);
   let extendingUserId = $state(0);
@@ -804,6 +806,7 @@
   let invAutoApprove = $state(false);
   let invCanStreamOnDemand = $state(false);
   let invCanDownload = $state(false);
+  let invCanViewPhotos = $state(false);
   let invMaxRating = $state('PG');
   let invMaxUses = $state(1);
   let invExpiresHours = $state(72);
@@ -950,12 +953,13 @@
           auto_approve: newRole === 'kid' ? false : newAutoApprove,
           can_stream_ondemand: newRole === 'owner' ? true : (onDemandEnabled ? newCanStreamOnDemand : false),
           can_download: newRole === 'owner' ? true : newCanDownload,
+          can_view_photos: newRole === 'owner' ? true : newCanViewPhotos,
           max_rating: newMaxRating,
         }),
       });
       if (res.ok) {
         createPreset = '';
-        newUsername = ''; newEmail = ''; newPassword = ''; newRole = 'member'; newQuota = defaultHouseholdQuota; newQuotaPeriod = 'weekly'; newMaxStreams = 0; newExpiresAt = ''; newAutoApprove = false; newCanStreamOnDemand = false; newCanDownload = false;
+        newUsername = ''; newEmail = ''; newPassword = ''; newRole = 'member'; newQuota = defaultHouseholdQuota; newQuotaPeriod = 'weekly'; newMaxStreams = 0; newExpiresAt = ''; newAutoApprove = false; newCanStreamOnDemand = false; newCanDownload = false; newCanViewPhotos = false;
         showCreate = false;
         onNotice?.(t('User account created.'));
         await loadUsers();
@@ -992,6 +996,7 @@
           auto_approve: invRole === 'kid' ? false : invAutoApprove,
           can_stream_ondemand: onDemandEnabled ? invCanStreamOnDemand : false,
           can_download: invCanDownload,
+          can_view_photos: invCanViewPhotos,
           max_rating: invMaxRating,
           max_uses: Number(invMaxUses) || 1,
           expires_hours: Number(invExpiresHours) || 72,
@@ -1234,6 +1239,7 @@
     manageAutoApprove = Boolean(u.auto_approve);
     manageCanStreamOnDemand = Boolean(u.can_stream_ondemand);
     manageCanDownload = Boolean(u.can_download);
+    manageCanViewPhotos = Boolean(u.can_view_photos);
   }
 
   const canChangeManageRole = $derived.by(() => {
@@ -1271,6 +1277,7 @@
         auto_approve: manageRole === 'kid' ? false : manageAutoApprove,
         can_stream_ondemand: manageRole === 'owner' ? true : (onDemandEnabled ? manageCanStreamOnDemand : false),
         can_download: manageRole === 'owner' ? true : manageCanDownload,
+        can_view_photos: manageRole === 'owner' ? true : manageCanViewPhotos,
         max_rating: manageMaxRating,
       };
       if (canChangeManageRole) {
@@ -1677,6 +1684,17 @@
 
       <div class="toggle-row" style="margin-top: 12px;">
         <div>
+          <strong>{t('Photos & GIFs')}</strong>
+          <span class="sub">{t('Permit invited users to browse and play slideshows from your Photos & GIFs library.')}</span>
+        </div>
+        <label class="v-switch">
+          <input id="inv-can-view-photos" aria-label={t('Photos & GIFs')} name="inv_can_view_photos" type="checkbox" bind:checked={invCanViewPhotos} />
+          <span class="v-switch-track"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row" style="margin-top: 12px;">
+        <div>
           <strong>{t('Email Invite Link Automatically')}</strong>
           <span class="sub">
             {#if !emailEnabled}
@@ -1845,6 +1863,17 @@
             <span class="v-switch-track"></span>
           </label>
         </div>
+
+        <div class="toggle-row" style="margin-top: 12px;">
+          <div>
+            <strong>{t('Photos & GIFs')}</strong>
+            <span class="sub">{t('Permit this user to browse and play slideshows from your Photos & GIFs library. Off by default.')}</span>
+          </div>
+          <label class="v-switch">
+            <input id="usersview-can-view-photos" aria-label={t('Photos & GIFs')} name="usersview_can_view_photos" type="checkbox" bind:checked={newCanViewPhotos} />
+            <span class="v-switch-track"></span>
+          </label>
+        </div>
       {/if}
 
       <div class="drawer-acts">
@@ -2009,7 +2038,10 @@
                 {#if u.can_download}
                   <span class="us-meta-chip indigo"><Download size={11} /> {t('Downloads')}</span>
                 {/if}
-                {#if !(u.role === 'member' && u.auto_approve) && !(onDemandEnabled && u.can_stream_ondemand) && !u.can_download}
+                {#if u.can_view_photos}
+                  <span class="us-meta-chip indigo"><Image size={11} /> {t('Photos & GIFs')}</span>
+                {/if}
+                {#if !(u.role === 'member' && u.auto_approve) && !(onDemandEnabled && u.can_stream_ondemand) && !u.can_download && !u.can_view_photos}
                   <span class="us-meta-chip">{t('Standard')}</span>
                 {/if}
               {/if}
@@ -2081,6 +2113,9 @@
                   {/if}
                   {#if inv.can_download}
                     <span class="inv-badge emerald"><Download size={10} /> {t('Downloads')}</span>
+                  {/if}
+                  {#if inv.can_view_photos}
+                    <span class="inv-badge emerald"><Image size={10} /> {t('Photos & GIFs')}</span>
                   {/if}
                   {#if inv.max_streams > 0}
                     <span class="inv-badge">{inv.max_streams} {inv.max_streams === 1 ? t('stream') : t('streams')}</span>
@@ -2395,6 +2430,17 @@
             </div>
             <label class="v-switch">
               <input id="manage-user-download" name="manage_user_download" aria-label={t('Allow Media Downloads')} type="checkbox" bind:checked={manageCanDownload} />
+              <span class="v-switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>{t('Photos & GIFs')}</strong>
+              <span class="sub">{t('Permit browsing and playing slideshows from your Photos & GIFs library.')}</span>
+            </div>
+            <label class="v-switch">
+              <input id="manage-user-photos" name="manage_user_photos" aria-label={t('Photos & GIFs')} type="checkbox" bind:checked={manageCanViewPhotos} />
               <span class="v-switch-track"></span>
             </label>
           </div>

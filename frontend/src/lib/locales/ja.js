@@ -6295,4 +6295,8 @@ export default {
   "Keep track of games, races and fights, and search your indexers for them.": "試合・レース・対戦を記録し、インデクサーで検索できます。",
   "Every outside host Vibarr contacts is listed below. Vibarr sends no analytics or crash reports. Without any setup it contacts TMDB (api.themoviedb.org) for movie and TV details, Apple iTunes Search (itunes.apple.com) for theme previews, and vibarr.com or github.com to check for updates, which you can switch off under Settings → General. Browsers load posters from image.tmdb.org. Everything else only happens after you set it up or ask for it.": "Vibarr が接続する外部ホストはすべて下に表示されます。Vibarr は分析データやクラッシュレポートを送りません。設定をしなくても、映画・TV の情報のために TMDB（api.themoviedb.org）、テーマ曲の試聴のために Apple iTunes 検索（itunes.apple.com）、アップデートの確認のために vibarr.com または github.com に接続します。アップデートの確認は「設定 → 一般」でオフにできます。ブラウザーはポスターを image.tmdb.org から読み込みます。それ以外は、設定した後か操作したときにだけ接続します。",
   "Desktop Mode was locked off during setup and cannot be turned on again, not even in Settings.": "デスクトップモードはセットアップ時にロックされたため、設定からでも再び有効にすることはできません。",
+  "Photos & GIFs": "写真とGIF",
+  "Permit invited users to browse and play slideshows from your Photos & GIFs library.": "招待されたユーザーが写真とGIFライブラリを閲覧し、スライドショーを再生できるようにします。",
+  "Permit this user to browse and play slideshows from your Photos & GIFs library. Off by default.": "このユーザーが写真とGIFライブラリを閲覧し、スライドショーを再生できるようにします。既定ではオフです。",
+  "Permit browsing and playing slideshows from your Photos & GIFs library.": "写真とGIFライブラリの閲覧とスライドショー再生を許可します。",
 };

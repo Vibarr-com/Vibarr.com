@@ -40,6 +40,7 @@ type HouseholdUser struct {
 	Disabled           bool   `json:"disabled"`
 	CanStreamOnDemand  bool   `json:"can_stream_ondemand"`
 	CanDownload        bool   `json:"can_download"`
+	CanViewPhotos      bool   `json:"can_view_photos"`
 	TOTPEnabled        bool   `json:"totp_enabled"`
 	AllowlistCount     int    `json:"allowlist_count"`
 	ActiveSessions     int    `json:"active_sessions"`
@@ -60,6 +61,7 @@ type CreateUserInput struct {
 	AutoApprove       bool   `json:"auto_approve"`
 	CanStreamOnDemand bool   `json:"can_stream_ondemand"`
 	CanDownload       bool   `json:"can_download"`
+	CanViewPhotos     bool   `json:"can_view_photos"`
 	MaxRating         string `json:"max_rating"`
 }
 
@@ -75,6 +77,7 @@ type UpdateUserInput struct {
 	AutoApprove       *bool   `json:"auto_approve"`
 	CanStreamOnDemand *bool   `json:"can_stream_ondemand"`
 	CanDownload       *bool   `json:"can_download"`
+	CanViewPhotos     *bool   `json:"can_view_photos"`
 	MaxRating         *string `json:"max_rating"`
 	Disabled          *bool   `json:"disabled"`
 }
@@ -161,7 +164,7 @@ func (s *Service) ListUsers(ctx context.Context) ([]HouseholdUser, error) {
 	rows, err := s.db.Main.QueryContext(ctx,
 		`SELECT u.id, u.username, COALESCE(u.email, ''), u.role, u.weekly_quota, u.quota_period, u.max_streams, u.expires_at,
 			u.grace_days, u.renewal_requested_at, u.renewal_note, u.pin_hash, u.curfew_json, u.prefs_json,
-			u.auto_approve, u.max_rating, u.disabled, u.totp_enabled, u.can_stream_ondemand, u.can_download, u.created_at,
+			u.auto_approve, u.max_rating, u.disabled, u.totp_enabled, u.can_stream_ondemand, u.can_download, u.can_view_photos, u.created_at,
 			(SELECT COUNT(*) FROM requests r WHERE (r.user_id = u.id OR (r.user_id = 0 AND r.requested_by = u.username)) AND r.status != 'denied' AND r.created_at >= CASE WHEN u.quota_period = 'daily' THEN ? ELSE ? END),
 			(SELECT COUNT(*) FROM kids_allowlist ka WHERE ka.kid_user_id = u.id),
 			(SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > ?),
@@ -176,11 +179,11 @@ func (s *Service) ListUsers(ctx context.Context) ([]HouseholdUser, error) {
 	out := []HouseholdUser{}
 	for rows.Next() {
 		var h HouseholdUser
-		var autoApp, dis, totpEn, canStream, canDownload int
+		var autoApp, dis, totpEn, canStream, canDownload, canViewPhotos int
 		var pinHash, lastSess, lastDev string
 		if err := rows.Scan(&h.ID, &h.Username, &h.Email, &h.Role, &h.WeeklyQuota, &h.QuotaPeriod, &h.MaxStreams, &h.ExpiresAt,
 			&h.GraceDays, &h.RenewalRequestedAt, &h.RenewalNote, &pinHash, &h.CurfewJSON, &h.PrefsJSON,
-			&autoApp, &h.MaxRating, &dis, &totpEn, &canStream, &canDownload, &h.CreatedAt, &h.UsedThisWeek, &h.AllowlistCount, &h.ActiveSessions, &h.PairedDevices, &lastSess, &lastDev); err != nil {
+			&autoApp, &h.MaxRating, &dis, &totpEn, &canStream, &canDownload, &canViewPhotos, &h.CreatedAt, &h.UsedThisWeek, &h.AllowlistCount, &h.ActiveSessions, &h.PairedDevices, &lastSess, &lastDev); err != nil {
 			return nil, err
 		}
 		effGrace := defaultGrace
@@ -195,6 +198,7 @@ func (s *Service) ListUsers(ctx context.Context) ([]HouseholdUser, error) {
 		h.Disabled = dis != 0
 		h.CanStreamOnDemand = h.Role == "owner" || canStream != 0
 		h.CanDownload = h.Role == "owner" || canDownload != 0
+		h.CanViewPhotos = h.Role == "owner" || canViewPhotos != 0
 		h.TOTPEnabled = totpEn != 0
 		h.LastSeenAt = latestTimestamp(lastSess, lastDev)
 		out = append(out, h)
@@ -318,6 +322,11 @@ func (s *Service) CreateHouseholdUser(ctx context.Context, in CreateUserInput) (
 	if role == "owner" || in.CanDownload {
 		canDownload = 1
 	}
+	// Fail-closed: non-owners only view the photo library when explicitly enabled by the admin.
+	canViewPhotos := 0
+	if role == "owner" || in.CanViewPhotos {
+		canViewPhotos = 1
+	}
 	quota := in.WeeklyQuota
 	if quota < 0 {
 		quota = 0
@@ -358,8 +367,8 @@ func (s *Service) CreateHouseholdUser(ctx context.Context, in CreateUserInput) (
 			}
 		}
 		return tx.QueryRowContext(ctx,
-			"INSERT INTO users (username, password_hash, role, weekly_quota, quota_period, max_streams, expires_at, auto_approve, max_rating, disabled, can_stream_ondemand, can_download, email, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?) RETURNING id",
-			uname, string(hash), role, quota, quotaPeriod, maxStreams, expiresAt, autoApp, rating, canStream, canDownload, email, now,
+			"INSERT INTO users (username, password_hash, role, weekly_quota, quota_period, max_streams, expires_at, auto_approve, max_rating, disabled, can_stream_ondemand, can_download, can_view_photos, email, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?) RETURNING id",
+			uname, string(hash), role, quota, quotaPeriod, maxStreams, expiresAt, autoApp, rating, canStream, canDownload, canViewPhotos, email, now,
 		).Scan(&id)
 	})
 	if err != nil {
@@ -378,6 +387,7 @@ func (s *Service) CreateHouseholdUser(ctx context.Context, in CreateUserInput) (
 		AutoApprove:       autoApp != 0,
 		CanStreamOnDemand: canStream != 0,
 		CanDownload:       canDownload != 0,
+		CanViewPhotos:     canViewPhotos != 0,
 		MaxRating:         rating, CreatedAt: now,
 	}, nil
 }
@@ -397,10 +407,10 @@ func (s *Service) UpdateHouseholdUser(ctx context.Context, id int64, in UpdateUs
 	defaultGrace := s.EffectiveGraceDays(ctx, -1)
 	return s.db.WriteMain(ctx, func(tx *sql.Tx) error {
 		var curRole, curRating, curEmail, curPeriod, curExpires, curCurfew string
-		var curQuota, curMaxStreams, curGraceDays, curAuto, curDis, curCanStream, curCanDownload int
+		var curQuota, curMaxStreams, curGraceDays, curAuto, curDis, curCanStream, curCanDownload, curCanViewPhotos int
 		if err := tx.QueryRowContext(ctx,
-			"SELECT role, weekly_quota, quota_period, max_streams, expires_at, grace_days, curfew_json, auto_approve, max_rating, disabled, can_stream_ondemand, can_download, COALESCE(email, '') FROM users WHERE id = ?", id,
-		).Scan(&curRole, &curQuota, &curPeriod, &curMaxStreams, &curExpires, &curGraceDays, &curCurfew, &curAuto, &curRating, &curDis, &curCanStream, &curCanDownload, &curEmail); err != nil {
+			"SELECT role, weekly_quota, quota_period, max_streams, expires_at, grace_days, curfew_json, auto_approve, max_rating, disabled, can_stream_ondemand, can_download, can_view_photos, COALESCE(email, '') FROM users WHERE id = ?", id,
+		).Scan(&curRole, &curQuota, &curPeriod, &curMaxStreams, &curExpires, &curGraceDays, &curCurfew, &curAuto, &curRating, &curDis, &curCanStream, &curCanDownload, &curCanViewPhotos, &curEmail); err != nil {
 			return err
 		}
 		if in.Email != nil {
@@ -480,9 +490,17 @@ func (s *Service) UpdateHouseholdUser(ctx context.Context, id int64, in UpdateUs
 				curCanDownload = 0
 			}
 		}
+		if in.CanViewPhotos != nil {
+			if *in.CanViewPhotos || curRole == "owner" {
+				curCanViewPhotos = 1
+			} else {
+				curCanViewPhotos = 0
+			}
+		}
 		if curRole == "owner" {
 			curCanStream = 1
 			curCanDownload = 1
+			curCanViewPhotos = 1
 		}
 		if in.MaxRating != nil && strings.TrimSpace(*in.MaxRating) != "" {
 			curRating = strings.TrimSpace(*in.MaxRating)
@@ -514,8 +532,8 @@ func (s *Service) UpdateHouseholdUser(ctx context.Context, id int64, in UpdateUs
 			}
 		}
 		if _, err := tx.ExecContext(ctx,
-			"UPDATE users SET role = ?, weekly_quota = ?, quota_period = ?, max_streams = ?, expires_at = ?, grace_days = ?, curfew_json = ?, auto_approve = ?, max_rating = ?, disabled = ?, can_stream_ondemand = ?, can_download = ?, email = ? WHERE id = ?",
-			curRole, curQuota, curPeriod, curMaxStreams, curExpires, curGraceDays, curCurfew, curAuto, curRating, curDis, curCanStream, curCanDownload, curEmail, id,
+			"UPDATE users SET role = ?, weekly_quota = ?, quota_period = ?, max_streams = ?, expires_at = ?, grace_days = ?, curfew_json = ?, auto_approve = ?, max_rating = ?, disabled = ?, can_stream_ondemand = ?, can_download = ?, can_view_photos = ?, email = ? WHERE id = ?",
+			curRole, curQuota, curPeriod, curMaxStreams, curExpires, curGraceDays, curCurfew, curAuto, curRating, curDis, curCanStream, curCanDownload, curCanViewPhotos, curEmail, id,
 		); err != nil {
 			return err
 		}

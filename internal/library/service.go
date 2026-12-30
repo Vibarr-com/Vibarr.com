@@ -654,8 +654,10 @@ func normalizeKind(k string) (string, error) {
 		return KindMovie, nil
 	case KindTV, "shows", "series":
 		return KindTV, nil
+	case KindPhotos, "photo", "pictures", "images", "gifs":
+		return KindPhotos, nil
 	}
-	return "", fmt.Errorf("%w: media kind must be any, movie or tv", ErrRootInvalid)
+	return "", fmt.Errorf("%w: media kind must be any, movie, tv or photos", ErrRootInvalid)
 }
 
 func cleanLabel(label, fallbackPath string) string {
@@ -886,6 +888,8 @@ func kindFolders(kind string) []string {
 		return []string{"Movies"}
 	case KindTV:
 		return []string{"TV"}
+	case KindPhotos:
+		return nil
 	default:
 		return []string{"Movies", "TV"}
 	}

@@ -25,6 +25,7 @@
   import WatchTitleShowcase from './watch/WatchTitleShowcase.svelte';
   import OnDemandStreamModal from './watch/OnDemandStreamModal.svelte';
   import ShuffleTvPanel from './watch/ShuffleTvPanel.svelte';
+  import PhotosLibraryPanel from './watch/PhotosLibraryPanel.svelte';
   import PickTonightModal from './watch/PickTonightModal.svelte';
   import WatchPartyBar from './watch/WatchPartyBar.svelte';
   import LibraryExchangeView from './LibraryExchangeView.svelte';
@@ -51,6 +52,7 @@
     onNotice,
   } = $props();
 
+  const canViewPhotos = $derived(isOwner || Boolean(session.user?.can_view_photos));
   let tab = $state('library');
   let appliedInitialTab = '';
   $effect(() => {
@@ -67,10 +69,11 @@
 
   async function setTab(next) {
     if (tab === next) return;
+    if (next === 'photos' && !canViewPhotos) return;
     if (next === 'exchange' && !isOwner) return;
     if (next === 'settings' && !isOwner) return;
     if (next === 'devices' && !allowDevices) return;
-    if (!['library', 'shuffle-tv', 'devices', 'exchange', 'stats', 'settings'].includes(next)) return;
+    if (!['library', 'photos', 'shuffle-tv', 'devices', 'exchange', 'stats', 'settings'].includes(next)) return;
     if (tab === 'library' && selected && !miniDocked && next !== 'shuffle-tv') {
       await saveProgressNow();
       videoEl?.pause?.();
@@ -2352,7 +2355,7 @@
   name={t('Watch')}
   icon={Play}
   accent="129, 140, 248"
-  menu={watchMenu({ isOwner, allowDevices, titleCount: allTitleCount, peerCount: watchablePeers.length })}
+  menu={watchMenu({ isOwner, allowDevices, canViewPhotos, titleCount: allTitleCount, peerCount: watchablePeers.length })}
   active={tab}
   title={tab === 'shuffle-tv' ? t('Shuffle TV') : (tab === 'stats' && !isOwner ? t('My Activity') : '')}
   onSelect={setTab}
@@ -2490,6 +2493,8 @@
       onTuneIn={handleShuffleTuneIn}
       {onNotice}
     />
+  {:else if tab === 'photos' && canViewPhotos}
+    <PhotosLibraryPanel {isOwner} {onOpenRoots} {onNotice} />
   {:else if tab === 'exchange' && isOwner}
     <LibraryExchangeView onWatchPeer={jumpToPeerLibrary} onPeersChanged={() => loadExchangePeers(true)} />
   {:else if tab === 'devices' && allowDevices}

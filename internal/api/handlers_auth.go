@@ -671,6 +671,7 @@ func (s *Server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 		AutoApprove       bool   `json:"auto_approve"`
 		CanStreamOnDemand bool   `json:"can_stream_ondemand"`
 		CanDownload       bool   `json:"can_download"`
+		CanViewPhotos     bool   `json:"can_view_photos"`
 		MaxRating         string `json:"max_rating"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -699,6 +700,7 @@ func (s *Server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 		AutoApprove:       body.AutoApprove,
 		CanStreamOnDemand: body.CanStreamOnDemand,
 		CanDownload:       body.CanDownload,
+		CanViewPhotos:     body.CanViewPhotos,
 		MaxRating:         body.MaxRating,
 	}
 	created, err := s.auth.CreateHouseholdUser(r.Context(), in)

@@ -432,8 +432,22 @@ func schemaKind(schema string) string {
 
 // applySchemaAtomically runs numbered migrations and the user_version stamp inside one IMMEDIATE
 // transaction so an error or power loss mid-upgrade leaves zero half-migrated state.
+// foreign_keys is paused on a dedicated connection around the transaction so table-rebuild
+// migrations (DROP + RENAME) succeed cleanly, and PRAGMA foreign_key_check verifies integrity
+// before commit.
 func applySchemaAtomically(ctx context.Context, conn *sql.DB, schema string) error {
-	tx, err := conn.BeginTx(ctx, nil)
+	c, err := conn.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("acquire schema migration conn: %w", err)
+	}
+	defer func() {
+		_, _ = c.ExecContext(context.Background(), "PRAGMA foreign_keys = ON")
+		_ = c.Close()
+	}()
+	if _, err := c.ExecContext(ctx, "PRAGMA foreign_keys = OFF"); err != nil {
+		return fmt.Errorf("pause foreign keys for schema migration: %w", err)
+	}
+	tx, err := c.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin schema migration: %w", err)
 	}
@@ -463,6 +477,9 @@ func applySchemaAtomically(ctx context.Context, conn *sql.DB, schema string) err
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit schema migration: %w", err)
+	}
+	if _, err := c.ExecContext(ctx, "PRAGMA foreign_keys = ON"); err != nil {
+		return fmt.Errorf("restore foreign keys after schema migration: %w", err)
 	}
 	return nil
 }

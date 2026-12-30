@@ -50,6 +50,7 @@ type UserInvite struct {
 	AutoApprove        bool   `json:"auto_approve"`
 	CanStreamOnDemand  bool   `json:"can_stream_ondemand"`
 	CanDownload        bool   `json:"can_download"`
+	CanViewPhotos      bool   `json:"can_view_photos"`
 	MaxStreams         int    `json:"max_streams"`
 	AccountExpiresDays int    `json:"account_expires_days"`
 	MaxRating          string `json:"max_rating"`
@@ -70,6 +71,7 @@ type CreateInviteInput struct {
 	AutoApprove        bool   `json:"auto_approve"`
 	CanStreamOnDemand  bool   `json:"can_stream_ondemand"`
 	CanDownload        bool   `json:"can_download"`
+	CanViewPhotos      bool   `json:"can_view_photos"`
 	MaxStreams         int    `json:"max_streams"`
 	AccountExpiresDays int    `json:"account_expires_days"`
 	MaxRating          string `json:"max_rating"`
@@ -90,6 +92,7 @@ type InvitePreview struct {
 	ExpiresAt          string `json:"expires_at"`
 	CanStreamOnDemand  bool   `json:"can_stream_ondemand,omitempty"`
 	CanDownload        bool   `json:"can_download,omitempty"`
+	CanViewPhotos      bool   `json:"can_view_photos,omitempty"`
 	MaxStreams         int    `json:"max_streams,omitempty"`
 	QuotaPeriod        string `json:"quota_period,omitempty"`
 	AccountExpiresDays int    `json:"account_expires_days,omitempty"`
@@ -197,15 +200,19 @@ func (s *Service) CreateInvite(ctx context.Context, ownerID int64, in CreateInvi
 	if in.CanDownload {
 		canDownloadInt = 1
 	}
+	canViewPhotosInt := 0
+	if in.CanViewPhotos {
+		canViewPhotosInt = 1
+	}
 
 	var id int64
 	err = s.db.WriteMain(ctx, func(tx *sql.Tx) error {
 		return tx.QueryRowContext(
 			ctx,
 			`INSERT INTO user_invites
-				(code_hash, code_prefix, label, email, role, weekly_quota, quota_period, auto_approve, can_stream_ondemand, can_download, max_streams, account_expires_days, max_rating, max_uses, uses, revoked, expires_at, created_by, created_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?) RETURNING id`,
-			codeHash, prefix, label, email, role, quota, quotaPeriod, autoInt, canStreamInt, canDownloadInt, in.MaxStreams, in.AccountExpiresDays, rating, maxUses, expTime.Unix(), ownerID, nowStr,
+				(code_hash, code_prefix, label, email, role, weekly_quota, quota_period, auto_approve, can_stream_ondemand, can_download, can_view_photos, max_streams, account_expires_days, max_rating, max_uses, uses, revoked, expires_at, created_by, created_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?) RETURNING id`,
+			codeHash, prefix, label, email, role, quota, quotaPeriod, autoInt, canStreamInt, canDownloadInt, canViewPhotosInt, in.MaxStreams, in.AccountExpiresDays, rating, maxUses, expTime.Unix(), ownerID, nowStr,
 		).Scan(&id)
 	})
 	if err != nil {
@@ -225,6 +232,7 @@ func (s *Service) CreateInvite(ctx context.Context, ownerID int64, in CreateInvi
 			AutoApprove:        autoInt != 0,
 			CanStreamOnDemand:  canStreamInt != 0,
 			CanDownload:        canDownloadInt != 0,
+			CanViewPhotos:      canViewPhotosInt != 0,
 			MaxStreams:         in.MaxStreams,
 			AccountExpiresDays: in.AccountExpiresDays,
 			MaxRating:          rating,
@@ -241,7 +249,7 @@ func (s *Service) CreateInvite(ctx context.Context, ownerID int64, in CreateInvi
 func (s *Service) ListInvites(ctx context.Context) ([]UserInvite, error) {
 	rows, err := s.db.Main.QueryContext(
 		ctx,
-		`SELECT id, code_prefix, label, email, role, weekly_quota, quota_period, auto_approve, can_stream_ondemand, can_download, max_streams, account_expires_days, max_rating, max_uses, uses, revoked, expires_at, created_at
+		`SELECT id, code_prefix, label, email, role, weekly_quota, quota_period, auto_approve, can_stream_ondemand, can_download, can_view_photos, max_streams, account_expires_days, max_rating, max_uses, uses, revoked, expires_at, created_at
 		 FROM user_invites ORDER BY id DESC LIMIT 100`,
 	)
 	if err != nil {
@@ -252,9 +260,9 @@ func (s *Service) ListInvites(ctx context.Context) ([]UserInvite, error) {
 	out := []UserInvite{}
 	for rows.Next() {
 		var it UserInvite
-		var autoInt, canStreamInt, canDownloadInt, revInt int
+		var autoInt, canStreamInt, canDownloadInt, canViewPhotosInt, revInt int
 		var expUnix int64
-		if err := rows.Scan(&it.ID, &it.CodePrefix, &it.Label, &it.Email, &it.Role, &it.WeeklyQuota, &it.QuotaPeriod, &autoInt, &canStreamInt, &canDownloadInt, &it.MaxStreams, &it.AccountExpiresDays, &it.MaxRating, &it.MaxUses, &it.Uses, &revInt, &expUnix, &it.CreatedAt); err != nil {
+		if err := rows.Scan(&it.ID, &it.CodePrefix, &it.Label, &it.Email, &it.Role, &it.WeeklyQuota, &it.QuotaPeriod, &autoInt, &canStreamInt, &canDownloadInt, &canViewPhotosInt, &it.MaxStreams, &it.AccountExpiresDays, &it.MaxRating, &it.MaxUses, &it.Uses, &revInt, &expUnix, &it.CreatedAt); err != nil {
 			return nil, err
 		}
 		it.QuotaPeriod = NormalizeQuotaPeriod(it.QuotaPeriod)
@@ -262,6 +270,7 @@ func (s *Service) ListInvites(ctx context.Context) ([]UserInvite, error) {
 		it.AutoApprove = autoInt != 0 && it.Role != "kid"
 		it.CanStreamOnDemand = canStreamInt != 0
 		it.CanDownload = canDownloadInt != 0
+		it.CanViewPhotos = canViewPhotosInt != 0
 		it.Revoked = revInt != 0
 		it.Expired = expUnix <= nowUnix
 		it.ExpiresAt = time.Unix(expUnix, 0).UTC().Format(time.RFC3339)
@@ -305,14 +314,14 @@ func (s *Service) LookupInvite(ctx context.Context, rawCode string) (InvitePrevi
 	h := hashInviteCode(code)
 	nowUnix := time.Now().UTC().Unix()
 	var role, rating, label, quotaPeriod string
-	var canStreamInt, canDownloadInt, maxStreams, accountExpiresDays int
+	var canStreamInt, canDownloadInt, canViewPhotosInt, maxStreams, accountExpiresDays int
 	var expUnix int64
 	err := s.db.Main.QueryRowContext(
 		ctx,
-		`SELECT role, max_rating, label, expires_at, can_stream_ondemand, can_download, max_streams, quota_period, account_expires_days FROM user_invites
+		`SELECT role, max_rating, label, expires_at, can_stream_ondemand, can_download, can_view_photos, max_streams, quota_period, account_expires_days FROM user_invites
 		 WHERE code_hash = ? AND revoked = 0 AND uses < max_uses AND expires_at > ?`,
 		h, nowUnix,
-	).Scan(&role, &rating, &label, &expUnix, &canStreamInt, &canDownloadInt, &maxStreams, &quotaPeriod, &accountExpiresDays)
+	).Scan(&role, &rating, &label, &expUnix, &canStreamInt, &canDownloadInt, &canViewPhotosInt, &maxStreams, &quotaPeriod, &accountExpiresDays)
 	if err != nil {
 		return InvitePreview{}, ErrInviteInvalid
 	}
@@ -322,6 +331,7 @@ func (s *Service) LookupInvite(ctx context.Context, rawCode string) (InvitePrevi
 		ExpiresAt:          time.Unix(expUnix, 0).UTC().Format(time.RFC3339),
 		CanStreamOnDemand:  canStreamInt != 0,
 		CanDownload:        canDownloadInt != 0,
+		CanViewPhotos:      canViewPhotosInt != 0,
 		MaxStreams:         ClampMaxStreams(maxStreams),
 		QuotaPeriod:        NormalizeQuotaPeriod(quotaPeriod),
 		AccountExpiresDays: accountExpiresDays,
@@ -381,13 +391,13 @@ func (s *Service) AcceptInvite(ctx context.Context, in AcceptInviteInput) (House
 		}
 
 		var role, rating, invEmail, invQuotaPeriod string
-		var quota, autoInt, maxUses, canStreamInt, canDownloadInt, invMaxStreams, accountExpiresDays int
+		var quota, autoInt, maxUses, canStreamInt, canDownloadInt, canViewPhotosInt, invMaxStreams, accountExpiresDays int
 		if err := tx.QueryRowContext(
 			ctx,
-			`SELECT role, weekly_quota, quota_period, auto_approve, max_rating, email, max_uses, can_stream_ondemand, can_download, max_streams, account_expires_days
+			`SELECT role, weekly_quota, quota_period, auto_approve, max_rating, email, max_uses, can_stream_ondemand, can_download, can_view_photos, max_streams, account_expires_days
 			 FROM user_invites WHERE code_hash = ?`,
 			codeHash,
-		).Scan(&role, &quota, &invQuotaPeriod, &autoInt, &rating, &invEmail, &maxUses, &canStreamInt, &canDownloadInt, &invMaxStreams, &accountExpiresDays); err != nil {
+		).Scan(&role, &quota, &invQuotaPeriod, &autoInt, &rating, &invEmail, &maxUses, &canStreamInt, &canDownloadInt, &canViewPhotosInt, &invMaxStreams, &accountExpiresDays); err != nil {
 			return ErrInviteInvalid
 		}
 		// Defense-in-depth: never permit owner via invite and never permit auto-approve for kids.
@@ -441,9 +451,9 @@ func (s *Service) AcceptInvite(ctx context.Context, in AcceptInviteInput) (House
 		var uid int64
 		if err := tx.QueryRowContext(
 			ctx,
-			`INSERT INTO users (username, password_hash, role, weekly_quota, quota_period, max_streams, expires_at, auto_approve, max_rating, disabled, can_stream_ondemand, can_download, email, created_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?) RETURNING id`,
-			uname, string(pwHash), role, quota, quotaPeriod, maxStreams, expiresAt, autoInt, rating, canStreamInt, canDownloadInt, finalEmail, nowStr,
+			`INSERT INTO users (username, password_hash, role, weekly_quota, quota_period, max_streams, expires_at, auto_approve, max_rating, disabled, can_stream_ondemand, can_download, can_view_photos, email, created_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?) RETURNING id`,
+			uname, string(pwHash), role, quota, quotaPeriod, maxStreams, expiresAt, autoInt, rating, canStreamInt, canDownloadInt, canViewPhotosInt, finalEmail, nowStr,
 		).Scan(&uid); err != nil {
 			if strings.Contains(strings.ToLower(err.Error()), "unique") {
 				return ErrUsernameTaken
@@ -464,6 +474,7 @@ func (s *Service) AcceptInvite(ctx context.Context, in AcceptInviteInput) (House
 			AutoApprove:       autoInt != 0 && role != "kid",
 			CanStreamOnDemand: canStreamInt != 0,
 			CanDownload:       canDownloadInt != 0,
+			CanViewPhotos:     canViewPhotosInt != 0,
 			MaxRating:         rating,
 			CreatedAt:         nowStr,
 		}

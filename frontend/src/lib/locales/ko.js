@@ -6295,4 +6295,8 @@ export default {
   "Keep track of games, races and fights, and search your indexers for them.": "경기, 레이스, 격투 경기를 기록해 두고 인덱서에서 검색하세요.",
   "Every outside host Vibarr contacts is listed below. Vibarr sends no analytics or crash reports. Without any setup it contacts TMDB (api.themoviedb.org) for movie and TV details, Apple iTunes Search (itunes.apple.com) for theme previews, and vibarr.com or github.com to check for updates, which you can switch off under Settings → General. Browsers load posters from image.tmdb.org. Everything else only happens after you set it up or ask for it.": "Vibarr가 접속하는 모든 외부 호스트가 아래에 나열됩니다. Vibarr는 분석이나 충돌 보고서를 전송하지 않습니다. 아무 설정을 하지 않아도 영화 및 TV 정보를 위해 TMDB(api.themoviedb.org)에, 테마곡 미리 듣기를 위해 Apple iTunes 검색(itunes.apple.com)에, 업데이트 확인을 위해 vibarr.com 또는 github.com에 접속합니다. 업데이트 확인은 설정 → 일반에서 끌 수 있습니다. 브라우저는 image.tmdb.org에서 포스터를 불러옵니다. 그 외에는 사용자가 설정하거나 요청한 이후에만 접속합니다.",
   "Desktop Mode was locked off during setup and cannot be turned on again, not even in Settings.": "데스크톱 모드는 초기 설정에서 잠겼으며 설정 화면에서도 다시 켤 수 없습니다.",
+  "Photos & GIFs": "사진 및 GIF",
+  "Permit invited users to browse and play slideshows from your Photos & GIFs library.": "초대된 사용자가 사진 및 GIF 라이브러리를 탐색하고 슬라이드쇼를 재생할 수 있도록 허용합니다.",
+  "Permit this user to browse and play slideshows from your Photos & GIFs library. Off by default.": "이 사용자가 사진 및 GIF 라이브러리를 탐색하고 슬라이드쇼를 재생할 수 있도록 허용합니다. 기본값은 꺼짐입니다.",
+  "Permit browsing and playing slideshows from your Photos & GIFs library.": "사진 및 GIF 라이브러리 탐색 및 슬라이드쇼 재생을 허용합니다.",
 };

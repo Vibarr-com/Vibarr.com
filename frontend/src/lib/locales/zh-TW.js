@@ -5393,7 +5393,7 @@ export default {
   "TOP SHOWS": "熱門影集",
   "Test streaming speed to your server": "測試至伺服器的串流速度",
   "Thank you for helping cover storage and bandwidth costs…": "感謝您協助分擔儲存空間與頻寬成本…",
-  "Thanks for giving Vibarr a spot on your server, and a genuine thank you to everyone who supported Huntarr along the way.": "感謝你在伺服器上為 Vibarr 留出一席之地，也衷心感謝一路以來支持 Huntarr 的每一位朋友。",
+  "Thanks for giving Vibarr a spot on your server, and a genuine thank you to everyone who supported Huntarr along the way.": "感謝您在伺服器上為 Vibarr 留出一席之地，也衷心感謝一路以來支持 Huntarr 的每一位朋友。",
   "The server owner ended this active playback session.": "伺服器擁有者已結束本次播放工作階段。",
   "This account is streaming simultaneously from multiple network locations.": "此帳號正在多個網路位置同時進行串流播放。",
   "This browser is not enrolled for Household Quick-Switch yet.": "此瀏覽器尚未註冊家庭快速切換。",
@@ -6295,4 +6295,8 @@ export default {
   "Keep track of games, races and fights, and search your indexers for them.": "追蹤球賽、競速賽與格鬥賽，並在您的索引器中搜尋。",
   "Every outside host Vibarr contacts is listed below. Vibarr sends no analytics or crash reports. Without any setup it contacts TMDB (api.themoviedb.org) for movie and TV details, Apple iTunes Search (itunes.apple.com) for theme previews, and vibarr.com or github.com to check for updates, which you can switch off under Settings → General. Browsers load posters from image.tmdb.org. Everything else only happens after you set it up or ask for it.": "Vibarr 連線的每一個外部主機皆列於下方。Vibarr 不會傳送任何分析資料或當機報告。無需任何設定，它就會連線至 TMDB (api.themoviedb.org) 取得電影與影集詳情，連線至 Apple iTunes 搜尋 (itunes.apple.com) 取得主題曲試聽，並連線至 vibarr.com 或 github.com 檢查更新；您可以在「設定 → 一般」中關閉更新檢查。瀏覽器會從 image.tmdb.org 載入海報。其餘所有連線僅在您主動設定或要求後才會發生。",
   "Desktop Mode was locked off during setup and cannot be turned on again, not even in Settings.": "桌面模式已在初始設定時鎖定，無法再次開啟，即使在設定中也不行。",
+  "Photos & GIFs": "照片與 GIF",
+  "Permit invited users to browse and play slideshows from your Photos & GIFs library.": "允許受邀使用者瀏覽您的照片與 GIF 媒體庫並播放投影片。",
+  "Permit this user to browse and play slideshows from your Photos & GIFs library. Off by default.": "允許此使用者瀏覽您的照片與 GIF 媒體庫並播放投影片。預設關閉。",
+  "Permit browsing and playing slideshows from your Photos & GIFs library.": "允許瀏覽您的照片與 GIF 媒體庫並播放投影片。",
 };

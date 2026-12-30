@@ -12,9 +12,10 @@ type RootID string
 
 // Media kinds a library folder accepts.
 const (
-	KindAny   = "any"
-	KindMovie = "movie"
-	KindTV    = "tv"
+	KindAny    = "any"
+	KindMovie  = "movie"
+	KindTV     = "tv"
+	KindPhotos = "photos"
 )
 
 // Where a title's folder assignment came from.

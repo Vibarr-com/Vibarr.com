@@ -21,7 +21,7 @@
   let checkSeq = 0;
   let removeNote = $state(null);
 
-  const kindName = (k) => (k === 'movie' ? t('Movies only') : k === 'tv' ? t('TV only') : t('Movies & TV'));
+  const kindName = (k) => (k === 'movie' ? t('Movies only') : k === 'tv' ? t('TV only') : k === 'photos' ? t('Photos & GIFs') : t('Movies & TV'));
   const accepts = (r, kind) => r.media_kind === 'any' || r.media_kind === kind;
   const movieRoots = $derived(roots.filter((r) => accepts(r, 'movie')));
   const tvRoots = $derived(roots.filter((r) => accepts(r, 'tv')));
@@ -301,6 +301,7 @@
             <option value="any">{t('Movies & TV')}</option>
             <option value="movie">{t('Movies only')}</option>
             <option value="tv">{t('TV only')}</option>
+            <option value="photos">{t('Photos & GIFs')}</option>
           </select>
         </div>
         <button type="submit" class="v-btn lf-add-btn" disabled={busy || atLimit || !newPath.trim() || pathCheck?.ok === false}>

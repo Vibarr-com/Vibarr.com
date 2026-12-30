@@ -19,6 +19,8 @@ describe('app side menus', () => {
     expect(ids(liveTvMenu({ isOwner: false }))).toEqual(['channels', 'guide']);
     expect(ids(watchMenu({ isOwner: false, allowDevices: false }))).toEqual(['library']);
     expect(ids(watchMenu({ isOwner: false, allowDevices: true }))).toEqual(['library', 'devices']);
+    expect(ids(watchMenu({ isOwner: false, allowDevices: true, canViewPhotos: true }))).toEqual(['library', 'photos', 'devices']);
+    expect(ids(watchMenu({ isOwner: true }))).toContain('photos');
   });
 
   it('follows the owner workspace', () => {

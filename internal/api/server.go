@@ -214,6 +214,7 @@ type Server struct {
 	libScanLast            scanner.RefreshResult
 	libScanLastAt          time.Time
 	remoteAccess           *remoteAccessState
+	photoCache             photoScanCache
 }
 
 func NewServer(cfg *config.Config, dbm *db.Manager, authSvc *auth.Service, bus *events.Bus, queue *jobs.Queue) *Server {
@@ -998,6 +999,9 @@ func (s *Server) registerRoutes() {
 	s.handleAuth("PUT /api/v1/player/show-prefs", s.handlePutShowPrefs)
 	s.handleAuth("GET /api/v1/player/shuffle-tv", s.handleGetShuffleTV)
 	s.handleAuth("GET /api/v1/player/pick-tonight", s.handlePickTonight)
+	s.handleAuth("GET /api/v1/photos/library", s.handlePhotosLibrary)
+	s.handleAuth("GET /api/v1/photos/random", s.handlePhotosRandom)
+	s.handleAuth("GET /api/v1/photos/file", s.handlePhotosFile)
 	s.handleAuth("POST /api/v1/watch-party/rooms", s.handleCreateWatchPartyRoom)
 	s.handleAuth("GET /api/v1/watch-party/rooms/{code}", s.handleGetWatchPartyRoom)
 	s.handleAuth("POST /api/v1/watch-party/rooms/{code}/join", s.handleJoinWatchPartyRoom)

@@ -5393,7 +5393,7 @@ export default {
   "TOP SHOWS": "热门剧集",
   "Test streaming speed to your server": "测试到服务器的串流速度",
   "Thank you for helping cover storage and bandwidth costs…": "感谢您帮忙分担存储与带宽成本…",
-  "Thanks for giving Vibarr a spot on your server, and a genuine thank you to everyone who supported Huntarr along the way.": "感谢你在服务器上为 Vibarr 留出一席之地，也衷心感谢一路以来支持 Huntarr 的每一位朋友。",
+  "Thanks for giving Vibarr a spot on your server, and a genuine thank you to everyone who supported Huntarr along the way.": "感谢您在服务器上为 Vibarr 留出一席之地，也衷心感谢一路以来支持 Huntarr 的每一位朋友。",
   "The server owner ended this active playback session.": "服务器所有者已结束本次活动播放会话。",
   "This account is streaming simultaneously from multiple network locations.": "此账户正在多个网络位置同时进行串流播放。",
   "This browser is not enrolled for Household Quick-Switch yet.": "此浏览器尚未注册家庭快速切换。",
@@ -6295,4 +6295,8 @@ export default {
   "Keep track of games, races and fights, and search your indexers for them.": "跟踪球赛、竞速赛和格斗赛，并在您的索引器中搜索。",
   "Every outside host Vibarr contacts is listed below. Vibarr sends no analytics or crash reports. Without any setup it contacts TMDB (api.themoviedb.org) for movie and TV details, Apple iTunes Search (itunes.apple.com) for theme previews, and vibarr.com or github.com to check for updates, which you can switch off under Settings → General. Browsers load posters from image.tmdb.org. Everything else only happens after you set it up or ask for it.": "Vibarr 连接的每一个外部主机均列于下方。Vibarr 不会发送任何分析数据或崩溃报告。无需任何设置，它就会连接 TMDB (api.themoviedb.org) 获取电影与剧集详情，连接 Apple iTunes 搜索 (itunes.apple.com) 获取主题曲试听，并连接 vibarr.com 或 github.com 检查更新；您可以在“设置 → 常规”中关闭更新检查。浏览器会从 image.tmdb.org 加载海报。其余所有连接仅在您主动配置或请求后才会发生。",
   "Desktop Mode was locked off during setup and cannot be turned on again, not even in Settings.": "桌面模式已在初始设置时锁定，无法再次开启，即使在设置中也不行。",
+  "Photos & GIFs": "照片与 GIF",
+  "Permit invited users to browse and play slideshows from your Photos & GIFs library.": "允许受邀用户浏览您的照片与 GIF 媒体库并播放幻灯片。",
+  "Permit this user to browse and play slideshows from your Photos & GIFs library. Off by default.": "允许此用户浏览您的照片与 GIF 媒体库并播放幻灯片。默认关闭。",
+  "Permit browsing and playing slideshows from your Photos & GIFs library.": "允许浏览您的照片与 GIF 媒体库并播放幻灯片。",
 };
