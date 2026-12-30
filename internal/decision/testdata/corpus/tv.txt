@@ -1,0 +1,282 @@
+# ---- standard SxxExx ----
+Severance.S01E01.Good.News.About.Hell.2160p.ATVP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=e; t=Severance; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Apple TV+; g=KLYX
+Severance.S02E10.Cold.Harbor.1080p.ATVP.WEB-DL.DDP5.1.Atmos.H.264-NTx ## k=e; t=Severance; s=2; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Apple TV+; g=NTx
+The.Office.US.S05E14E15.Stress.Relief.720p.BluRay.x264-DEMUND ## k=e; t=The Office US; s=5; e=14; ee=15; ec=2; r=720p; src=bluray; c=h264; g=DEMUND
+The.Office.US.S03E01.Gay.Witch.Hunt.1080p.BluRay.x265.10bit.AAC.5.1-GRP ## k=e; t=The Office US; s=3; e=1; r=1080p; src=bluray; c=hevc; a=AAC; g=GRP
+The.Office.UK.S01E01.DVDRip.XviD-GRP ## k=e; t=The Office UK; s=1; e=1; src=dvdrip; g=GRP
+The.Office.S09E23.Finale.1080p.PCOK.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=The Office; s=9; e=23; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Peacock; g=NTx
+Doctor.Who.2005.S13E01.1080p.WEB.H264-GLHX ## k=e; t=Doctor Who; y=2005; s=13; e=1; r=1080p; src=web-dl; c=h264; g=GLHX
+Doctor.Who.1963.S12E01.Robot.Part.One.DVDRip.x264-GRP ## k=e; t=Doctor Who; y=1963; s=12; e=1; src=dvdrip; c=h264; g=GRP
+Doctor.Who.2023.S01E01.Space.Babies.2160p.DSNP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=e; t=Doctor Who; y=2023; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Disney+; g=KLYX
+Doctor.Who.S01E01.Rose.1080p.BluRay.x264-GRP ## k=e; t=Doctor Who; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+The.Flash.2014.S09E13.1080p.BluRay.x264-BORDANE ## k=e; t=The Flash; y=2014; s=9; e=13; r=1080p; src=bluray; c=h264; g=BORDANE
+The.Flash.1990.S01E01.Pilot.1080p.BluRay.x264-GRP ## k=e; t=The Flash; y=1990; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Shogun.2024.S01E10.A.Dream.of.a.Dream.2160p.DSNP.WEB-DL.DDP5.1.DV.HDR.H.265-NTx ## k=e; t=Shogun; y=2024; s=1; e=10; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1; svc=Disney+; g=NTx
+Shogun.1980.S01E01.1080p.BluRay.x264-GRP ## k=e; t=Shogun; y=1980; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Battlestar.Galactica.2003.S04E20.Daybreak.Part.2.1080p.BluRay.x264-GRP ## k=e; t=Battlestar Galactica; y=2003; s=4; e=20; r=1080p; src=bluray; c=h264; g=GRP
+Battlestar.Galactica.1978.S01E01.Saga.of.a.Star.World.1080p.BluRay.x264-GRP ## k=e; t=Battlestar Galactica; y=1978; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Hawaii.Five-0.2010.S10E22.Aloha.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Hawaii Five-0; y=2010; s=10; e=22; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Yellowstone.2018.S05E08.A.Knife.and.No.Coin.1080p.PCOK.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Yellowstone; y=2018; s=5; e=8; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Peacock; g=NTx
+Ghosts.US.S03E10.The.Wedding.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Ghosts US; s=3; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Ghosts.2019.S05E06.Last.Resort.1080p.iP.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=Ghosts; y=2019; s=5; e=6; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Ghosts.2021.S03E10.1080p.WEB.h264-ELEANOX ## k=e; t=Ghosts; y=2021; s=3; e=10; r=1080p; src=web-dl; c=h264; g=ELEANOX
+Shameless.US.S11E12.Father.Frank.Full.of.Grace.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Shameless US; s=11; e=12; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Shameless.UK.S11E26.720p.HDTV.x264-GRP ## k=e; t=Shameless UK; s=11; e=26; r=720p; src=hdtv; c=h264; g=GRP
+House.of.Cards.2013.S06E08.Chapter.73.2160p.NF.WEB-DL.DDP5.1.HDR.H.265-GRP ## k=e; t=House of Cards; y=2013; s=6; e=8; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1; svc=Netflix; g=GRP
+Kitchen.Nightmares.US.S08E10.1080p.HULU.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=Kitchen Nightmares US; s=8; e=10; r=1080p; src=web-dl; c=h264; a=AAC; svc=Hulu; g=GRP
+The.Mandalorian.S03E08.Chapter.24.The.Return.2160p.DSNP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=e; t=The Mandalorian; s=3; e=8; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Disney+; g=GRP
+House.of.the.Dragon.S02E08.The.Queen.Who.Ever.Was.2160p.MAX.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=e; t=House of the Dragon; s=2; e=8; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Max; g=KLYX
+Game.of.Thrones.S08E03.The.Long.Night.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.TrueHD.7.1.Atmos-GRP ## k=e; t=Game of Thrones; s=8; e=3; r=2160p; src=remux; c=hevc; hdr=DV,HDR10; a=TrueHD,Atmos; g=GRP
+Breaking.Bad.S05E14.Ozymandias.1080p.BluRay.x265.10bit.DTS-HD.MA.5.1-GRP ## k=e; t=Breaking Bad; s=5; e=14; r=1080p; src=bluray; c=hevc; a=DTS-HD MA; g=GRP
+Breaking.Bad.S01E01.Pilot.2160p.NF.WEB-DL.DDP5.1.HDR.H.265-GRP ## k=e; t=Breaking Bad; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1; svc=Netflix; g=GRP
+The.Wire.S01E01.The.Target.DVDRip.XviD-GRP ## k=e; t=The Wire; s=1; e=1; src=dvdrip; g=GRP
+The.Wire.S03E11.Middle.Ground.1080p.HMAX.WEB-DL.DD5.1.H.264-GRP ## k=e; t=The Wire; s=3; e=11; r=1080p; src=web-dl; c=h264; svc=Max; g=GRP
+Seinfeld.S04E11.The.Contest.1080p.NF.WEB-DL.AAC2.0.x264-GRP ## k=e; t=Seinfeld; s=4; e=11; r=1080p; src=web-dl; c=h264; a=AAC; svc=Netflix; g=GRP
+Friends.S05E08.The.One.with.All.the.Thanksgivings.1080p.BluRay.x264.DD5.1-GRP ## k=e; t=Friends; s=5; e=8; r=1080p; src=bluray; c=h264; g=GRP
+The.Simpsons.S35E01.Homers.Crossing.1080p.DSNP.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=The Simpsons; s=35; e=1; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Disney+; g=NTx
+South.Park.S26E01.Cupid.Ye.1080p.HMAX.WEB-DL.DD5.1.H.264-GRP ## k=e; t=South Park; s=26; e=1; r=1080p; src=web-dl; c=h264; svc=Max; g=GRP
+Stranger.Things.S04E09.Chapter.Nine.The.Piggyback.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=e; t=Stranger Things; s=4; e=9; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+Succession.S04E03.Connors.Wedding.1080p.HMAX.WEB-DL.DDP5.1.Atmos.H.264-TMRK ## k=e; t=Succession; s=4; e=3; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Max; g=TMRK
+The.Bear.S02E06.Fishes.2160p.HULU.WEB-DL.DDP5.1.DV.H.265-GRP ## k=e; t=The Bear; s=2; e=6; r=2160p; src=web-dl; c=hevc; hdr=DV; a=DDP5.1; svc=Hulu; f=dv_no_fallback; g=GRP
+The.Last.of.Us.S01E03.Long.Long.Time.1080p.HMAX.WEB-DL.DDP5.1.Atmos.H.264-CazStudio ## k=e; t=The Last of Us; s=1; e=3; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Max; g=CazStudio
+Ted.Lasso.S03E12.So.Long.Farewell.2160p.ATVP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=e; t=Ted Lasso; s=3; e=12; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Apple TV+; g=GRP
+Star.Trek.Strange.New.Worlds.S02E09.Subspace.Rhapsody.2160p.PMTP.WEB-DL.DDP5.1.DV.HDR.H.265-NTx ## k=e; t=Star Trek Strange New Worlds; s=2; e=9; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1; svc=Paramount+; g=NTx
+Letterkenny.S12E01.1080p.CRAV.WEB-DL.DD5.1.H.264-GRP ## k=e; t=Letterkenny; s=12; e=1; r=1080p; src=web-dl; c=h264; svc=Crave; g=GRP
+The.Boys.S04E08.Assassination.Run.2160p.AMZN.WEB-DL.DDP5.1.HDR10Plus.H.265-GRP ## k=e; t=The Boys; s=4; e=8; r=2160p; src=web-dl; c=hevc; hdr=HDR10+; a=DDP5.1; svc=Amazon; g=GRP
+Loki.S02E06.Glorious.Purpose.2160p.DSNP.WEB-DL.DDP5.1.Atmos.DV.HDR10.H.265-GRP ## k=e; t=Loki; s=2; e=6; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Disney+; g=GRP
+Mindhunter.S02E09.1080p.NF.WEBRip.DDP5.1.x264-NTK ## k=e; t=Mindhunter; s=2; e=9; r=1080p; src=webrip; c=h264; a=DDP5.1; svc=Netflix; g=NTK
+Ozark.S04E14.A.Hard.Way.to.Go.1080p.NF.WEB-DL.DDP5.1.Atmos.x264-GRP ## k=e; t=Ozark; s=4; e=14; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+Peaky.Blinders.S06E06.Lock.and.Key.1080p.iP.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=Peaky Blinders; s=6; e=6; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Taskmaster.S16E10.1080p.ALL4.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=Taskmaster; s=16; e=10; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Top.Gear.S22E08.720p.HDTV.x264-FTQ ## k=e; t=Top Gear; s=22; e=8; r=720p; src=hdtv; c=h264; g=FTQ
+QI.S21E01.720p.HDTV.x264-GRP ## k=e; t=QI; s=21; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Fargo.S05E10.Bisquik.1080p.HULU.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Fargo; s=5; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Hulu; g=NTx
+Chernobyl.S01E05.Vichnaya.Pamyat.INTERNAL.1080p.BluRay.x264-GRP ## k=e; t=Chernobyl; s=1; e=5; r=1080p; src=bluray; c=h264; g=GRP
+Westworld.S01E07.Trompe.L.Oeil.2160p.UHD.BluRay.x265.10bit.HDR.TrueHD.7.1.Atmos-GRP ## k=e; t=Westworld; s=1; e=7; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=TrueHD,Atmos; g=GRP
+Mr.Robot.S04E13.Series.Finale.Part.2.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTK ## k=e; t=Mr Robot; s=4; e=13; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTK
+Marvels.Agents.of.S.H.I.E.L.D.S07E13.What.We.Are.Fighting.For.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Marvels Agents of S.H.I.E.L.D.; s=7; e=13; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+S.W.A.T.2017.S06E22.Legacy.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=S.W.A.T.; y=2017; s=6; e=22; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Law.and.Order.SVU.S25E01.1080p.WEB.h264-ELEANOX ## k=e; t=Law and Order SVU; s=25; e=1; r=1080p; src=web-dl; c=h264; g=ELEANOX
+Greys.Anatomy.S20E01.We.Built.This.City.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Greys Anatomy; s=20; e=1; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Its.Always.Sunny.in.Philadelphia.S16E08.Dennis.Takes.a.Mental.Health.Day.1080p.WEB.H264-GRP ## k=e; t=Its Always Sunny in Philadelphia; s=16; e=8; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- titles that are numbers or look like tokens ----
+1923.S01E01.1923.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=1923; s=1; e=1; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+1883.S01E02.Behind.Us.a.Cliff.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=1883; s=1; e=2; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+24.S01E01.1080p.BluRay.x264-GRP ## k=e; t=24; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+The.100.S07E16.The.Last.War.1080p.WEB.h264-GRP ## k=e; t=The 100; s=7; e=16; r=1080p; src=web-dl; c=h264; g=GRP
+9-1-1.S07E01.Abandon.Ships.1080p.WEB.h264-ELEANOX ## k=e; t=9-1-1; s=7; e=1; r=1080p; src=web-dl; c=h264; g=ELEANOX
+9-1-1.Lone.Star.S04E18.In.Sickness.and.in.Health.1080p.WEB.h264-GRP ## k=e; t=9-1-1 Lone Star; s=4; e=18; r=1080p; src=web-dl; c=h264; g=GRP
+60.Minutes.S56E01.1080p.WEB.h264-GRP ## k=e; t=60 Minutes; s=56; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+90.Day.Fiance.S10E01.720p.WEB.h264-GRP ## k=e; t=90 Day Fiance; s=10; e=1; r=720p; src=web-dl; c=h264; g=GRP
+13.Reasons.Why.S04E10.Graduation.1080p.NF.WEB-DL.DDP5.1.x264-NTK ## k=e; t=13 Reasons Why; s=4; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=NTK
+3.Body.Problem.S01E08.Wallfacer.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=e; t=3 Body Problem; s=1; e=8; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Netflix; g=KLYX
+8.Out.of.10.Cats.Does.Countdown.S25E01.1080p.HDTV.H264-GRP ## k=e; t=8 Out of 10 Cats Does Countdown; s=25; e=1; r=1080p; src=hdtv; c=h264; g=GRP
+Catch-22.S01E06.1080p.HULU.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Catch-22; s=1; e=6; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Hulu; g=NTx
+Room.104.S04E12.Generations.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=Room 104; s=4; e=12; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+The.4400.S04E13.The.Great.Leap.Forward.720p.WEB-DL.DD5.1.H.264-GRP ## k=e; t=The 4400; s=4; e=13; r=720p; src=web-dl; c=h264; g=GRP
+Warehouse.13.S05E06.Endless.720p.HDTV.x264-GRP ## k=e; t=Warehouse 13; s=5; e=6; r=720p; src=hdtv; c=h264; g=GRP
+Babylon.5.S04E06.Into.the.Fire.1080p.HMAX.WEB-DL.DD2.0.H.264-GRP ## k=e; t=Babylon 5; s=4; e=6; r=1080p; src=web-dl; c=h264; svc=Max; g=GRP
+Beverly.Hills.90210.S10E27.Ode.to.Joy.DVDRip.XviD-GRP ## k=e; t=Beverly Hills 90210; s=10; e=27; src=dvdrip; g=GRP
+Zoey.101.S04E13.Chasing.Zoey.720p.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=Zoey 101; s=4; e=13; r=720p; src=web-dl; c=h264; a=AAC; g=GRP
+Studio.60.on.the.Sunset.Strip.S01E22.720p.WEB-DL.DD5.1.H.264-GRP ## k=e; t=Studio 60 on the Sunset Strip; s=1; e=22; r=720p; src=web-dl; c=h264; g=GRP
+Space.1999.S01E01.Breakaway.1080p.BluRay.x264-GRP ## k=e; t=Space 1999; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP; xi=t,y
+Blakes.7.S01E01.The.Way.Back.DVDRip.x264-GRP ## k=e; t=Blakes 7; s=1; e=1; src=dvdrip; c=h264; g=GRP
+SEAL.Team.S07E10.The.Last.Word.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTx ## k=e; t=SEAL Team; s=7; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Station.Eleven.S01E10.Unbroken.Circle.2160p.HMAX.WEB-DL.DDP5.1.Atmos.DV.H.265-GRP ## k=e; t=Station Eleven; s=1; e=10; r=2160p; src=web-dl; c=hevc; hdr=DV; a=DDP5.1,Atmos; svc=Max; f=dv_no_fallback; g=GRP
+The.Real.Housewives.of.Beverly.Hills.S13E01.1080p.AMZN.WEB-DL.DDP2.0.H.264-NTx ## k=e; t=The Real Housewives of Beverly Hills; s=13; e=1; r=1080p; src=web-dl; c=h264; a=DDP2.0; svc=Amazon; g=NTx
+Web.of.Lies.S01E01.720p.HDTV.x264-GRP ## k=e; t=Web of Lies; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Extras.S01E01.Ben.Stiller.1080p.BluRay.x264-GRP ## k=e; t=Extras; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Trailer.Park.Boys.S07E10.A.Shit.River.Runs.Through.It.1080p.NF.WEB-DL.DD5.1.x264-GRP ## k=e; t=Trailer Park Boys; s=7; e=10; r=1080p; src=web-dl; c=h264; svc=Netflix; g=GRP
+Max.Headroom.S01E01.Blipverts.DVDRip.x264-GRP ## k=e; t=Max Headroom; s=1; e=1; src=dvdrip; c=h264; g=GRP
+Proof.S01E10.720p.HDTV.x264-GRP ## k=e; t=Proof; s=1; e=10; r=720p; src=hdtv; c=h264; g=GRP
+Cam.Girls.S01E02.720p.WEB.h264-GRP ## k=e; t=Cam Girls; s=1; e=2; r=720p; src=web-dl; c=h264; g=GRP
+# ---- episode titles that contain tech-looking words ----
+Show.Name.S01E03.The.Real.Deal.1080p.WEB-DL.DD5.1.H.264-GRP ## k=e; t=Show Name; s=1; e=3; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S02E04.Sample.Size.1080p.AMZN.WEB-DL.DDP5.1.H.264-GRP ## k=e; t=Show Name; s=2; e=4; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=GRP
+Show.Name.S02E05.Cam.Girl.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=2; e=5; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E07.The.Trailer.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=7; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S03E02.Extended.Family.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=3; e=2; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E09.3D.Printer.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=9; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S04E01.Max.and.the.TS.Eliot.Society.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=4; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E05.The.Real.Thing.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; src=web-dl; c=h264; g=GRP
+Show.Name.S02E04.Sample.Size.WEB.x264-GRP ## k=e; t=Show Name; s=2; e=4; src=web-dl; c=h264; g=GRP
+Show.Name.S01E03.Cam.DVDRip.XviD-GRP ## k=e; t=Show Name; s=1; e=3; src=dvdrip; g=GRP
+Show.Name.S05E11.Hybrid.720p.BluRay.x264-GRP ## k=e; t=Show Name; s=5; e=11; r=720p; src=bluray; c=h264; g=GRP
+The.Sopranos.S06E21.Made.in.America.1080p.BluRay.x264-GRP ## k=e; t=The Sopranos; s=6; e=21; r=1080p; src=bluray; c=h264; g=GRP
+24.S01E01.12.00.A.M.-.1.00.A.M.1080p.BluRay.x264-GRP ## k=e; t=24; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Lost.S01E01.Pilot.Part.1.1080p.BluRay.x264-GRP ## k=e; t=Lost; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+28.Days.Later.S01E01.3.Days.Later.1080p.WEB.h264-GRP ## k=e; t=28 Days Later; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- fix releases on TV ----
+Black.Mirror.S03E01.Nosedive.REPACK.1080p.NF.WEB-DL.DD5.1.x264-GRP ## k=e; t=Black Mirror; s=3; e=1; r=1080p; src=web-dl; c=h264; svc=Netflix; f=repack; g=GRP
+Show.Name.S01E01.PROPER.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; f=proper; g=GRP
+Show.Name.S01E01.REAL.PROPER.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; f=real,proper; g=GRP
+Show.Name.S01E01.RERiP.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; f=repack; g=GRP
+Show.Name.S01E01.REPACK2.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; f=repack2,repack; g=GRP
+Show.Name.S01E01.Episode.Title.PROPER.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; f=proper; g=GRP
+Show.Name.S01E01.1080p.WEB.h264.REPACK-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; f=repack; g=GRP
+Show.Name.S01E01.iNTERNAL.720p.WEB.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.CONVERT.720p.WEB.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=web-dl; c=h264; g=GRP
+# ---- multi-episode ----
+Show.Name.S01E01E02E03.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; ee=3; ec=3; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01-E02.720p.WEB.x264-GRP ## k=e; t=Show Name; s=1; e=1; ee=2; ec=2; r=720p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01-02.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=1; ee=2; ec=2; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E01.E02.1080p.BluRay.x264-GRP ## k=e; t=Show Name; s=1; e=1; ee=2; ec=2; r=1080p; src=bluray; c=h264; g=GRP
+Show.Name.S02E10-E12.1080p.AMZN.WEB-DL.DDP5.1.H.264-GRP ## k=e; t=Show Name; s=2; e=10; ee=12; ec=3; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=GRP
+Show.Name.S01E01-E10.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; ee=10; ec=10; r=1080p; src=web-dl; c=h264; g=GRP; xi=ee
+Battlestar.Galactica.2003.S04E19E20E21.Daybreak.1080p.BluRay.x264-GRP ## k=e; t=Battlestar Galactica; y=2003; s=4; e=19; ee=21; ec=3; r=1080p; src=bluray; c=h264; g=GRP
+Lost.S03E22-E23.Through.the.Looking.Glass.720p.BluRay.x264-GRP ## k=e; t=Lost; s=3; e=22; ee=23; ec=2; r=720p; src=bluray; c=h264; g=GRP
+# ---- NxNN ----
+The.X-Files.1x01.Pilot.DVDRip.XviD-GRP ## k=e; t=The X-Files; s=1; e=1; src=dvdrip; g=GRP
+Seinfeld - 4x11 - The Contest ## k=e; t=Seinfeld; s=4; e=11
+Lost.3x22-23.Through.the.Looking.Glass.720p.BluRay.x264-GRP ## k=e; t=Lost; s=3; e=22; ee=23; ec=2; r=720p; src=bluray; c=h264; g=GRP; xi=ee; xq=ec
+Show.Name.10x05.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=10; e=5; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.1x02.1920x1080.WEB-DL.H264-GRP ## k=e; t=Show Name; s=1; e=2; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- spelled-out season / episode ----
+Show Name - Season 1 Episode 5 - Title 1080p WEB-DL ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl
+Show.Name.Season.2.Episode.03.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=2; e=3; r=720p; src=hdtv; c=h264; g=GRP
+Show Name S01 - E05 - Title [1080p] ## k=e; t=Show Name; s=1; e=5; r=1080p
+# ---- season packs ----
+Severance.S01.2160p.ATVP.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-KLYX ## k=e; t=Severance; s=1; pack=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Apple TV+; g=KLYX
+Breaking.Bad.S01-S05.1080p.BluRay.x265-GRP ## k=e; t=Breaking Bad; s=1; se=5; pack=1; r=1080p; src=bluray; c=hevc; g=GRP
+Breaking.Bad.Season.1-5.Complete.720p.BluRay.x264-GRP ## k=e; t=Breaking Bad; s=1; se=5; pack=1; r=720p; src=bluray; c=h264; g=GRP
+Chernobyl.2019.S01.COMPLETE.2160p.UHD.BluRay.x265.HDR-GRP ## k=e; t=Chernobyl; y=2019; s=1; pack=1; r=2160p; src=bluray; c=hevc; hdr=HDR10; g=GRP
+Friends.S01-S10.COMPLETE.1080p.BluRay.x264-GRP ## k=e; t=Friends; s=1; se=10; pack=1; r=1080p; src=bluray; c=h264; g=GRP
+Planet.Earth.II.S01.2160p.UHD.BluRay.x265.HDR.DTS-HD.MA.5.1-GRP ## k=e; t=Planet Earth II; s=1; pack=1; r=2160p; src=bluray; c=hevc; hdr=HDR10; a=DTS-HD MA; g=GRP
+Show.Name.Season.2.1080p.WEB-DL.DD5.1.H.264-GRP ## k=e; t=Show Name; s=2; pack=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show Name Season 3 Complete 720p HDTV x264-GRP ## k=e; t=Show Name; s=3; pack=1; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S03.Complete.German.DL.1080p.BluRay.x264-GRP ## k=e; t=Show Name; s=3; pack=1; r=1080p; src=bluray; c=h264; g=GRP
+The.Office.US.S01-S09.1080p.BluRay.x265.HEVC.10bit.AAC.5.1-GRP ## k=e; t=The Office US; s=1; se=9; pack=1; r=1080p; src=bluray; c=hevc; a=AAC; g=GRP
+Show.Name.S02.Part.1.1080p.NF.WEB-DL.DDP5.1.H.264-GRP ## k=e; t=Show Name; s=2; pack=1; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=GRP
+Show.Name.S01.REPACK.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; pack=1; r=1080p; src=web-dl; c=h264; f=repack; g=GRP
+The.Expanse.S04.2160p.AMZN.WEB-DL.DDP5.1.HDR.HEVC-GRP ## k=e; t=The Expanse; s=4; pack=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; a=DDP5.1; svc=Amazon; g=GRP
+Doctor.Who.2005.S04.1080p.BluRay.x264-GRP ## k=e; t=Doctor Who; y=2005; s=4; pack=1; r=1080p; src=bluray; c=h264; g=GRP
+Show Name (2019) Season 1 S01 (1080p BluRay x265 HEVC 10bit AAC 5.1 GRP) ## k=e; t=Show Name; y=2019; s=1; pack=1; r=1080p; src=bluray; c=hevc; a=AAC
+The.Wire.The.Complete.Series.1080p.BluRay.x264-GRP ## k=e; t=The Wire; pack=1; r=1080p; src=bluray; c=h264; g=GRP; xi=k,t,pack
+Band.of.Brothers.2001.Complete.Miniseries.1080p.BluRay.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; g=GRP
+Show.Name.S01.EXTRAS.1080p.BluRay.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; f=sample; g=GRP
+# ---- specials ----
+Doctor.Who.2005.S00E158.The.Church.on.Ruby.Road.1080p.iP.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=Doctor Who; y=2005; s=0; e=158; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Sherlock.S00E10.The.Abominable.Bride.1080p.BluRay.x264-GRP ## k=e; t=Sherlock; s=0; e=10; r=1080p; src=bluray; c=h264; g=GRP
+Top.Gear.Polar.Special.2007.720p.HDTV.x264-GRP ## k=m; t=Top Gear Polar Special; y=2007; r=720p; src=hdtv; c=h264; g=GRP
+MythBusters.S2014E05.720p.HDTV.x264-GRP ## k=e; t=MythBusters; s=2014; e=5; r=720p; src=hdtv; c=h264; g=GRP
+# ---- daily / air-date ----
+The.Daily.Show.2024.03.14.Jon.Stewart.1080p.WEB.h264-EDITA ## k=e; t=The Daily Show; date=2024-03-14; r=1080p; src=web-dl; c=h264; g=EDITA
+Jeopardy.2024.05.20.720p.HDTV.x264-NTx ## k=e; t=Jeopardy; date=2024-05-20; r=720p; src=hdtv; c=h264; g=NTx
+The.Late.Show.with.Stephen.Colbert.2023.11.02.Guest.Name.720p.WEB.h264-GRP ## k=e; t=The Late Show with Stephen Colbert; date=2023-11-02; r=720p; src=web-dl; c=h264; g=GRP
+Jimmy.Kimmel.Live.2024-01-15.1080p.WEB.h264-GRP ## k=e; t=Jimmy Kimmel Live; date=2024-01-15; r=1080p; src=web-dl; c=h264; g=GRP
+Real.Time.with.Bill.Maher.2024.04.05.1080p.WEB.h264-GRP ## k=e; t=Real Time with Bill Maher; date=2024-04-05; r=1080p; src=web-dl; c=h264; g=GRP
+60.Minutes.2024.04.07.1080p.WEB.h264-GRP ## k=e; t=60 Minutes; date=2024-04-07; r=1080p; src=web-dl; c=h264; g=GRP
+Conan.2019.12.05.Guest.Name.720p.WEB.x264-XLQ ## k=e; t=Conan; date=2019-12-05; r=720p; src=web-dl; c=h264; g=XLQ
+The.Tonight.Show.Starring.Jimmy.Fallon.2024.03.01.Guest.Name.1080p.PCOK.WEB-DL.AAC2.0.H.264-GRP ## k=e; t=The Tonight Show Starring Jimmy Fallon; date=2024-03-01; r=1080p; src=web-dl; c=h264; a=AAC; svc=Peacock; g=GRP
+WWE.Raw.2024.04.08.1080p.HDTV.h264-GRP ## k=e; t=WWE Raw; date=2024-04-08; r=1080p; src=hdtv; c=h264; g=GRP
+The Daily Show 2024 03 14 Jon Stewart 1080p WEB h264-EDITA ## k=e; t=The Daily Show; date=2024-03-14; r=1080p; src=web-dl; c=h264; g=EDITA
+Last.Week.Tonight.with.John.Oliver.S11E05.2024.03.17.1080p.HMAX.WEB-DL.DD5.1.H.264-GRP ## k=e; t=Last Week Tonight with John Oliver; s=11; e=5; r=1080p; src=web-dl; c=h264; svc=Max; g=GRP
+# ---- miniseries parts / XofY (formats the identity parser does not understand yet) ----
+Band.of.Brothers.Part.01.Currahee.1080p.BluRay.x264-GRP ## k=e; t=Band of Brothers; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP; xi=k,t,s,e
+BBC.Planet.Earth.III.1of8.Coasts.1080p.HDTV.x265.AAC.MVGang ## k=e; t=BBC Planet Earth III; s=1; e=1; r=1080p; src=hdtv; c=hevc; a=AAC; xi=k,t,s,e
+# ---- tracker tags / usenet suffixes ----
+Show.Name.S01E01.720p.HDTV.x264-GRP[eztv] ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.H264-GRP[rartv] ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.720p.HDTV.x264-GRP [eztv.re] ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP[TGx] ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-Obfuscated ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-xpost ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-AsRequested ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-NZBgeek ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-Scrambled ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-BUYMORE ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-WhiteRev ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-Rakuv ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP.mkv ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- renamed / spaced styles ----
+Show Name - S01E01 - Episode Title [WEBDL-1080p][AAC 2.0][x264]-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Show Name (2019) - S01E01 - Episode Title (1080p BluRay x265 Stillness) ## k=e; t=Show Name; y=2019; s=1; e=1; r=1080p; src=bluray; c=hevc; g=Stillness; xq=g
+Show Name S01E05 1080p AMZN WEB-DL DDP5 1 H 264-NTx ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Amazon; g=NTx
+Show Name S03E02 720p HDTV x264-GRP ## k=e; t=Show Name; s=3; e=2; r=720p; src=hdtv; c=h264; g=GRP
+Show Name S01E05 2160p WEB-DL DDP5 1 Atmos DV HDR H 265-GRP ## k=e; t=Show Name; s=1; e=5; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; g=GRP
+show.name.s01e05.1080p.web.h264-grp ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; g=grp
+Show_Name_S01E05_720p_HDTV_x264-GRP ## k=e; t=Show Name; s=1; e=5; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E01.Title.1080p.10bit.BluRay.AAC5.1.HEVC-Vandros ## k=e; t=Show Name; s=1; e=1; r=1080p; src=bluray; c=hevc; a=AAC; g=Vandros
+Show.Name.S01E02.1080p.WEB-DL.DD+5.1.H.264-GRP ## k=e; t=Show Name; s=1; e=2; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Show.Name.S01E02.1080p.WEB-DL.DD+2.0.H.264-GRP ## k=e; t=Show Name; s=1; e=2; r=1080p; src=web-dl; c=h264; a=DDP2.0; g=GRP
+Show.Name.S01E02.1080p.WEB-DL.EAC3.5.1.H.264-GRP ## k=e; t=Show Name; s=1; e=2; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Show.Name.S01E02.1080p.HEVC.x265-MeGusta ## k=e; t=Show Name; s=1; e=2; r=1080p; c=hevc; f=lq_group; g=MeGusta
+Show.Name.S01E02.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=2; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S01E02.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=2; src=hdtv; c=h264; g=GRP
+Show.Name.S01E02.480p.WEB.x264-GRP ## k=e; t=Show Name; s=1; e=2; r=480p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E02.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-GRP ## k=e; t=Show Name; s=1; e=2; r=1080p; src=remux; c=h264; a=DTS-HD MA; g=GRP
+Show.Name.S01E02.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=2; r=2160p; src=web-dl; c=hevc; g=GRP
+Show.Name.S01E02.1080p.WEBRip.x265-VARBO ## k=e; t=Show Name; s=1; e=2; r=1080p; src=webrip; c=hevc; g=VARBO
+Show.Name.S01E02.720p.WEBRip.2CH.x265.HEVC-PSA ## k=e; t=Show Name; s=1; e=2; r=720p; src=webrip; c=hevc; f=lq_group; g=PSA
+Show.Name.S01E02.AI.Upscale.1080p.x265-GRP ## k=e; t=Show Name; s=1; e=2; r=1080p; c=hevc; f=ai_upscale; g=GRP
+Show.Name.S01E05.The.Upscale.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; g=GRP
+Planet.Earth.III.S01E01.Coasts.2160p.iP.WEB-DL.AAC5.1.HLG.H.265-GRP ## k=e; t=Planet Earth III; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HLG; a=AAC; g=GRP
+# ---- foreign-language TV ----
+Lupin.S03E07.FRENCH.1080p.NF.WEB-DL.DDP5.1.Atmos.H.264-GRP ## k=e; t=Lupin; s=3; e=7; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+Dark.S03E08.GERMAN.1080p.NF.WEB-DL.DDP5.1.x264-GRP ## k=e; t=Dark; s=3; e=8; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=GRP
+La.Casa.de.Papel.S05E10.SPANISH.1080p.NF.WEB-DL.DDP5.1.Atmos.x264-GRP ## k=e; t=La Casa de Papel; s=5; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+Squid.Game.S02E07.KOREAN.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP ## k=e; t=Squid Game; s=2; e=7; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+Borgen.S04E08.DANiSH.1080p.NF.WEB-DL.DDP5.1.x264-GRP ## k=e; t=Borgen; s=4; e=8; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=GRP
+Babylon.Berlin.S04E12.German.DL.1080p.BluRay.x264-GRP ## k=e; t=Babylon Berlin; s=4; e=12; r=1080p; src=bluray; c=h264; g=GRP
+Das.Boot.S03E10.German.1080p.WEB.h264-WvK ## k=e; t=Das Boot; s=3; e=10; r=1080p; src=web-dl; c=h264; g=WvK
+Engrenages.S08E10.FRENCH.1080p.WEB.H264-GRP ## k=e; t=Engrenages; s=8; e=10; r=1080p; src=web-dl; c=h264; g=GRP
+Money.Heist.S05E10.DUBBED.1080p.NF.WEB-DL.DDP5.1.x264-GRP ## k=e; t=Money Heist; s=5; e=10; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=GRP
+Игра.престолов.S08E06.1080p.WEB-DL.H.264-GRP ## k=e; t=Игра престолов; s=8; e=6; r=1080p; src=web-dl; c=h264; g=GRP
+Élite.S08E08.SPANISH.1080p.NF.WEB-DL.DDP5.1.H.264-GRP ## k=e; t=Élite; s=8; e=8; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=GRP
+진격의.거인.S04E28.1080p.WEB.H264-GRP ## k=e; t=진격의 거인; s=4; e=28; r=1080p; src=web-dl; c=h264; g=GRP; xi=t
+# ---- number titles, stacked episodes, revisions, language tags ----
+Show.Name.S01E01E02E03.1080p.WEB-DL.H.264-GRP ## k=e; t=Show Name; s=1; e=1; ee=3; ec=3; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01-E04.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=1; ee=4; ec=4; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S02.COMPLETE.1080p.BluRay.x264-GRP ## k=e; t=Show Name; s=2; pack=1; r=1080p; src=bluray; c=h264; g=GRP
+Show.Name.S01.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-GRP ## k=e; t=Show Name; s=1; pack=1; r=1080p; src=remux; c=h264; a=DTS-HD MA; g=GRP
+Show.Name.S01E05.PROPER.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=5; r=720p; src=hdtv; c=h264; f=proper; g=GRP
+Show.Name.S01E05.REPACK.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; f=repack; g=GRP
+The.100.S01E01.1080p.BluRay.x264-GRP ## k=e; t=The 100; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+24.S01E01.1080p.BluRay.x264-GRP ## k=e; t=24; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+9-1-1.S07E01.1080p.WEB.h264-GRP ## k=e; t=9-1-1; s=7; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+1923.S01E01.2160p.WEB-DL.DDP5.1.DV.HDR.H.265-GRP ## k=e; t=1923; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1; g=GRP
+Room.104.S01E01.720p.WEB.h264-GRP ## k=e; t=Room 104; s=1; e=1; r=720p; src=web-dl; c=h264; g=GRP
+60.Minutes.2024.01.07.1080p.WEB.h264-GRP ## k=e; t=60 Minutes; date=2024-01-07; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.GERMAN.DL.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.MULTi.1080p.WEB.H264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.iNTERNAL.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.2019.S01E01.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR10Plus.H.265-GRP ## k=e; t=Show Name; y=2019; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10+; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+Doctor.Who.2005.S13E01.1080p.BluRay.x264-GRP ## k=e; t=Doctor Who; y=2005; s=13; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP-Scrambled ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.The.Cam.Girl.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E04.2049.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=4; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S03E02.Telesync.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=3; e=2; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; g=GRP
+Show.Name.S01E07.Screener.Night.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=7; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S02E09.Hybrid.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=2; e=9; r=720p; src=hdtv; c=h264; g=GRP
+Show.Name.S04E01.Sample.Size.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=4; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S05E06.3D.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=5; e=6; r=1080p; src=web-dl; c=h264; g=GRP
+The.Daily.Show.2024.11.05.Election.Night.Extended.1080p.WEB.h264-GRP ## k=e; t=The Daily Show; date=2024-11-05; r=1080p; src=web-dl; c=h264; ed=Extended; g=GRP
+Show.Name.S01E05.PROPER3.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; f=proper,repack2; g=GRP
+Show.Name.S01E05.REPACK3.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; f=repack,repack2; g=GRP
+# ---- dynamic-range tags before the resolution, dotted and hyphenated number titles ----
+Show.Name.S01E01.DV.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV; f=dv_no_fallback; g=GRP
+Show.Name.S01E01.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Show.Name.S01E01.DV.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; g=GRP
+Show.Name.S01E01.Episode.Title.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Show.Name.S02.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=2; pack=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Show.Name.2024.03.01.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; date=2024-03-01; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+11.22.63.S01E01.1080p.BluRay.x264-GRP ## k=e; t=11 22 63; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+The.4400.S01E01.720p.WEB.h264-GRP ## k=e; t=The 4400; s=1; e=1; r=720p; src=web-dl; c=h264; g=GRP
+1883.S01E01.2160p.WEB-DL.DDP5.1.H.265-GRP ## k=e; t=1883; s=1; e=1; r=2160p; src=web-dl; c=hevc; a=DDP5.1; g=GRP
+1899.S01E01.1080p.NF.WEB-DL.DDP5.1.Atmos.H.264-GRP ## k=e; t=1899; s=1; e=1; r=1080p; src=web-dl; c=h264; a=DDP5.1,Atmos; svc=Netflix; g=GRP
+90210.S01E01.720p.HDTV.x264-GRP ## k=e; t=90210; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+2.Broke.Girls.S01E01.720p.HDTV.x264-GRP ## k=e; t=2 Broke Girls; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Catch-22.S01E01.1080p.WEB.h264-GRP ## k=e; t=Catch-22; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Hawaii.Five-0.2010.S01E01.1080p.BluRay.x264-GRP ## k=e; t=Hawaii Five-0; y=2010; s=1; e=1; r=1080p; src=bluray; c=h264; g=GRP
+Show.Name.2024-03-01.1080p.WEB.h264-GRP ## k=e; t=Show Name; date=2024-03-01; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.720p.WEB-DL.DD+5.1.H.264-GRP ## k=e; t=Show Name; s=1; e=1; r=720p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Show.Name.S00E01.Special.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=0; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+# ---- edition, language and upscale tags between the episode number and the resolution ----
+Show.Name.S01E01.EXTENDED.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; ed=Extended; g=GRP
+Show.Name.S01E01.UNCUT.1080p.BluRay.x264-GRP ## k=e; t=Show Name; s=1; e=1; r=1080p; src=bluray; c=h264; ed=Uncut; g=GRP
+Show.Name.S01E01.MULTi.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Show.Name.S01E01.GERMAN.DL.DV.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; g=GRP
+Show.Name.S01E01.iNTERNAL.HDR.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Show.Name.S01E01.HDR10Plus.2160p.AMZN.WEB-DL.DDP5.1.H.265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=HDR10+; a=DDP5.1; svc=Amazon; g=GRP
+Show.Name.S01E01.DoVi.2160p.WEB.H265-GRP ## k=e; t=Show Name; s=1; e=1; r=2160p; src=web-dl; c=hevc; hdr=DV; f=dv_no_fallback; g=GRP

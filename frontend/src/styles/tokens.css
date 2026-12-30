@@ -1,0 +1,539 @@
+/* Vibarr Design System — Midnight Slate-Navy & Luminous Indigo Palette
+   Base: #0f172a | Cards: rgba(17,24,39,.65) glass | Raised: #1e293b
+   Primary Accent: Indigo (#6366f1 / #818cf8 / #a5b4fc) | Amber (#f59e0b / #fbbf24) | Emerald (#22c55e) */
+
+:root {
+  /* Background & Surface Scale */
+  --bg-primary: #0f172a;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1e293b;
+  --bg-hover: #334155;
+
+  --canvas: #0f172a;
+  --canvas-content: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.85) 100%);
+  --surface: rgba(17, 24, 39, 0.65);
+  --surface-solid: #111827;
+  --surface-raised: #1e293b;
+  --hero-from: #131b2e;
+  --hero-to: #1b2540;
+  --sidebar-bg: linear-gradient(180deg, rgba(16, 21, 34, 0.99) 0%, rgba(11, 15, 26, 0.99) 40%, rgba(13, 17, 28, 0.99) 100%);
+  --topbar-bg: linear-gradient(180deg, rgba(16, 21, 32, 0.99) 0%, rgba(12, 17, 28, 0.99) 55%, rgba(14, 19, 30, 0.99) 100%);
+  --input-bg: rgba(15, 23, 42, 0.6);
+
+  /* Borders */
+  --stroke: rgba(71, 85, 105, 0.35);
+  --stroke-strong: rgba(71, 85, 105, 0.5);
+  --stroke-indigo: rgba(99, 102, 241, 0.14);
+  --stroke-gold: rgba(99, 102, 241, 0.34);
+  --border: rgba(99, 102, 241, 0.25);
+  --border-subtle: rgba(99, 102, 241, 0.08);
+  --inner-sheen: 0 0 0 1px rgba(99, 102, 241, 0.04);
+
+  /* Typography */
+  --text: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --muted: #94a3b8;
+  --text-muted: #94a3b8;
+  --dim: #8b9ab0;
+  --text-dim: #8b9ab0;
+
+  /* Luminous Indigo Accent (Primary UI) */
+  --indigo: #6366f1;
+  --indigo-hover: #818cf8;
+  --indigo-soft: rgba(99, 102, 241, 0.12);
+  --indigo-text: #a5b4fc;
+  --indigo-glow: rgba(99, 102, 241, 0.35);
+  --accent: #6366f1;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+  --accent-hover-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+
+  /* Amber / Gold Accent (Stars, Poster Hover, Request CTA, Owner Badge) */
+  --gold: #f59e0b;
+  --gold-hover: #fbbf24;
+  --gold-text: #fbbf24;
+  --gold-soft: rgba(245, 158, 11, 0.14);
+  --gold-glow: rgba(245, 158, 11, 0.28);
+  --amber: #f59e0b;
+  --amber-glow: rgba(245, 158, 11, 0.28);
+  --amber-gradient: linear-gradient(135deg, #fbbf24 0%, #f59e0b 35%, #d97706 100%);
+
+  /* Semantic Status */
+  --cyan: #60a5fa;
+  --cyan-text: #93c5fd;
+  --cyan-soft: rgba(96, 165, 250, 0.14);
+  --emerald: #22c55e;
+  --emerald-text: #4ade80;
+  --emerald-soft: rgba(34, 197, 94, 0.14);
+  --success: #22c55e;
+  --coral: #ef4444;
+  --coral-soft: rgba(239, 68, 68, 0.14);
+  --danger: #ef4444;
+
+  --card-bg: var(--surface);
+  --btn-primary-text: #ffffff;
+  --sidebar-text: #e2e8f0;
+  --shadow: 0 2px 16px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(99, 102, 241, 0.04);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(99, 102, 241, 0.08);
+  --topbar-h: 40px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+/* Headings break into even lines and paragraphs do not leave one word alone on the last line. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Japanese wraps between phrases instead of mid-word. */
+:lang(ja) { line-break: strict; word-break: auto-phrase; }
+
+/* Glass Card & Hero Surfaces */
+.v-card {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.09);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.v-card.gold-edge {
+  border-color: rgba(99, 102, 241, 0.34);
+}
+
+.v-hero {
+  background:
+    radial-gradient(circle at 90% 15%, rgba(99, 102, 241, 0.16), transparent 50%),
+    linear-gradient(142deg, var(--hero-from) 0%, var(--hero-to) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.24);
+  border-radius: 16px;
+  padding: 24px 26px;
+  color: #f8fafc;
+  box-shadow: var(--shadow-lg);
+  min-width: 0;
+}
+
+.v-kicker {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--indigo-text);
+  margin: 0 0 6px;
+}
+
+/* Page Header Bar */
+.v-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.v-page-head h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.v-page-head p {
+  margin: 5px 0 0;
+  font-size: 0.87rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.v-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Segmented Pill Switcher */
+.v-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(17, 24, 39, 0.72);
+  border: 1px solid var(--stroke);
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.v-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 35px;
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.v-seg button:hover { color: var(--text); background: rgba(99, 102, 241, 0.08); }
+.v-seg button.active {
+  background: var(--accent-gradient);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+}
+
+/* Labeled Field Primitive */
+.v-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.v-field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.v-field-hint {
+  font-size: 0.76rem;
+  color: var(--dim);
+  line-height: 1.45;
+}
+
+/* Inputs & Textareas (42px height, 8px radius, indigo focus ring) */
+.v-input {
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid rgba(71, 85, 105, 0.4);
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  padding: 0 13px;
+  font-size: 0.88rem;
+  min-width: 0;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.v-input::placeholder { color: var(--dim); }
+.v-input:focus {
+  outline: none;
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.12);
+}
+.v-textarea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(71, 85, 105, 0.4);
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.v-textarea:focus {
+  outline: none;
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.12);
+}
+
+/* Primary Indigo Gradient Button */
+.v-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 17px;
+  border-radius: 10px;
+  border: 1px solid rgba(165, 180, 252, 0.2);
+  background: var(--accent-gradient);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.v-btn:hover:where(:not(:disabled, [aria-disabled="true"])) {
+  background: var(--accent-hover-gradient);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.34);
+}
+.v-btn:active { transform: translateY(0); }
+/* A switched-off button looks switched off in every button style and ignores hover. */
+.v-btn:disabled, .v-btn[aria-disabled="true"],
+.v-btn-ghost:disabled, .v-btn-ghost[aria-disabled="true"],
+.v-btn-danger:disabled, .v-btn-danger[aria-disabled="true"] { opacity: 0.48; cursor: not-allowed; transform: none; }
+
+.v-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(71, 85, 105, 0.45);
+  background: rgba(30, 41, 59, 0.55);
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.v-btn-ghost:hover:where(:not(:disabled, [aria-disabled="true"])) {
+  border-color: rgba(99, 102, 241, 0.45);
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.1);
+}
+.v-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v-btn-danger:hover:where(:not(:disabled, [aria-disabled="true"])) { background: rgba(239, 68, 68, 0.2); }
+
+/* Small button size for page bars, card headers and table rows */
+.v-btn.sm-b, .v-btn-ghost.sm-b, .v-btn-danger.sm-b {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+/* Page bar: Back, "Section › Page" and the page's own actions on the right */
+.crumb-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid rgba(99, 102, 241, 0.12);
+  box-shadow: var(--shadow);
+}
+.crumb-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; }
+.crumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.crumb-back:hover { border-color: var(--indigo); color: var(--indigo-text); }
+.crumb-path { display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; color: var(--muted); }
+.crumb-path strong { color: var(--text); }
+.c-sep { opacity: 0.4; }
+.c-ic { color: var(--indigo-hover); }
+/* Phones: the top bar already names the page, so the page bar keeps Back and the page's own buttons. */
+@media (max-width: 640px) {
+  .crumb-path { display: none; }
+}
+
+/* Status & Protocol Pills */
+.v-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--muted);
+  border: 1px solid rgba(71, 85, 105, 0.35);
+  white-space: nowrap;
+}
+.v-pill.gold, .v-pill.indigo { background: var(--indigo-soft); color: var(--indigo-text); border-color: rgba(99, 102, 241, 0.35); }
+.v-pill.amber { background: var(--gold-soft); color: var(--gold-text); border-color: rgba(245, 158, 11, 0.35); }
+.v-pill.cyan { background: var(--cyan-soft); color: var(--cyan-text); border-color: rgba(96, 165, 250, 0.34); }
+.v-pill.emerald { background: var(--emerald-soft); color: var(--emerald-text); border-color: rgba(34, 197, 94, 0.34); }
+.v-pill.coral { background: var(--coral-soft); color: #f87171; border-color: rgba(239, 68, 68, 0.34); }
+
+/* Visual Integration / Choice Tile */
+.v-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(17, 24, 39, 0.72);
+  border: 1px solid rgba(71, 85, 105, 0.32);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.v-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.45);
+  background: rgba(30, 41, 59, 0.65);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+.v-tile.selected {
+  border-color: #6366f1;
+  background: rgba(99, 102, 241, 0.12);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.16), 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+/* Custom Toggle Switch (Indigo Active) */
+.v-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.v-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.v-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #334155;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.v-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f8fafc;
+  transition: transform 0.2s ease;
+}
+.v-switch input:checked + .v-switch-track {
+  background: #6366f1;
+  border-color: #818cf8;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.35);
+}
+.v-switch input:checked + .v-switch-track::after {
+  transform: translateX(20px);
+}
+
+/* Slide-down guided drawer */
+.v-drawer {
+  background: rgba(17, 24, 39, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(99, 102, 241, 0.32);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-lg);
+  animation: vFadeRise 0.2s ease;
+}
+@keyframes vFadeRise {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* A dialog that receives focus on open is a focus anchor, not a control. */
+[role="dialog"]:focus { outline: none; }
+
+/* Keyboard focus stays visible on every control, including the hidden switch input. */
+:focus-visible {
+  outline: 2px solid var(--indigo-hover);
+  outline-offset: 2px;
+}
+.v-switch input:focus-visible + .v-switch-track {
+  outline: 2px solid var(--indigo-hover);
+  outline-offset: 2px;
+}
+
+/* Transparent button covering a whole card: the card's main action, with the card's
+   own buttons stacked above it so they are not nested inside another control. */
+.v-card-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.v-card-open:focus-visible { outline-offset: -2px; }
+
+/* Read by screen readers, not shown. */
+.v-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch screens: standard buttons keep a finger-sized height even where a view makes them compact. */
+@media (pointer: coarse) {
+  .v-btn, .v-btn-ghost, .v-btn-danger,
+  .crumb-back, .chip-btn, .seg-btn, .lvl-chip, .bl-chip, .sh-pill, .ct-pill, .host-chip, .sug-chip { min-height: 40px; }
+  .pc-ic-btn, .pw-eye, .ic-del, .ct-dens-btn { min-width: 40px; min-height: 40px; }
+}
+/* Phone browsers zoom the whole page when a field with text under 16px gets focus. */
+@media (pointer: coarse) and (max-width: 932px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea { font-size: 16px !important; }
+}

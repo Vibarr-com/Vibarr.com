@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd service definition for Vibarr.
+  To run Vibarr automatically when you sign in:
+    cp deploy/com.vibarr.server.plist ~/Library/LaunchAgents/com.vibarr.server.plist
+    launchctl load -w ~/Library/LaunchAgents/com.vibarr.server.plist
+  Before that, open Vibarr once and create the owner account: the setup asks for a one-time token
+  that a program started by launchd has no window to show. To set up without a window, add
+  VIBARR_SETUP_TOKEN (at least 16 characters of your own) to EnvironmentVariables below.
+  Adjust ProgramArguments[0] if you installed the CLI binary to /opt/homebrew/bin/vibarr
+  or /usr/local/bin/vibarr instead of /Applications/Vibarr.app.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.vibarr.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Applications/Vibarr.app/Contents/MacOS/vibarr</string>
+    <string>--no-browser</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>VIBARR_NO_BROWSER</key>
+    <string>1</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>ProcessType</key>
+  <string>Standard</string>
+</dict>
+</plist>

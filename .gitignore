@@ -1,0 +1,40 @@
+bin/
+data/
+dist/
+*.db
+!internal/db/testdata/**/*.db
+*.db-wal
+*.db-shm
+*.log
+coverage.out
+.pytest_cache/
+frontend/node_modules/
+frontend/.vite/
+.DS_Store
+.env
+
+# Local build outputs (go build ./cmd/vibarr at repo root)
+/vibarr
+/vibarr.exe
+*.exe
+*.test
+*.out
+
+# Secrets, local env, databases & backups
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.vbrbak
+*.decstream
+
+# Local scratch / editors
+tmp/
+scratch/
+.idea/
+.vscode/
+*.swp
+
+# Release downloads built by scripts/build_release.sh
+dist-release/

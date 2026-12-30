@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
+# Windows Package Manager (WinGet) manifest template for Vibarr.
+# Render {{VERSION}}, {{SHA256_WINDOWS_X64_MSI}}, and {{SHA256_WINDOWS_ARM64_MSI}} at release time.
+PackageIdentifier: Vibarr.Vibarr
+PackageVersion: "{{VERSION}}"
+PackageLocale: en-US
+Publisher: Vibarr
+PublisherUrl: https://vibarr.com
+PublisherSupportUrl: https://github.com/Vibarr-com/Vibarr.com/issues
+PackageName: Vibarr
+PackageUrl: https://vibarr.com
+License: GPL-3.0-only
+LicenseUrl: https://github.com/Vibarr-com/Vibarr.com/blob/v{{VERSION}}/LICENSE
+ShortDescription: Single-binary self-hosted media automation platform.
+Description: >-
+  Vibarr is a fast, privacy-first, single-binary self-hosted media automation
+  platform with an embedded web interface, built-in Usenet and BitTorrent
+  downloaders, Queue Guard, Direct-Play Web Player, hardware-accelerated video
+  optimization, Live TV, and multi-user household permissions.
+Moniker: vibarr
+Tags:
+  - media
+  - media-server
+  - self-hosted
+  - automation
+InstallerType: wix
+Scope: machine
+UpgradeBehavior: install
+ReleaseNotesUrl: https://github.com/Vibarr-com/Vibarr.com/releases/tag/v{{VERSION}}
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/Vibarr-com/Vibarr.com/releases/download/v{{VERSION}}/vibarr-{{VERSION}}-windows-x64.msi
+    InstallerSha256: "{{SHA256_WINDOWS_X64_MSI}}"
+  - Architecture: arm64
+    InstallerUrl: https://github.com/Vibarr-com/Vibarr.com/releases/download/v{{VERSION}}/vibarr-{{VERSION}}-windows-arm64.msi
+    InstallerSha256: "{{SHA256_WINDOWS_ARM64_MSI}}"
+ManifestType: singleton
+ManifestVersion: 1.6.0

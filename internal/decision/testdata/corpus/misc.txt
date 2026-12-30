@@ -1,0 +1,103 @@
+# ---- obfuscated / hash-named releases (identity cannot be recovered from the name alone) ----
+9f8e7d6c5b4a3210fedcba9876543210 ## k=?
+4c2f8a1e-9b3d-4e7a-8f1c-2d5e6a9b0c1d ## k=?; xq=g
+xK9mP2qR7vL4nW8jB5cT1yH6 ## k=?
+aBcDeFgHiJkLmNoPqRsTuVwXyZ012345 ## k=?
+b7e23ec29af22b0b4e41da31e868d57226121c84 ## k=?
+N1b2tR8sWq0xYzLmPp4K ## k=?
+abc.xyz.s8f7g6h5j4k3 ## k=?
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-GRP-Obfuscated ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-GRP-xpost ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-GRP-AsRequested ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-GRP-NZBgeek ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-GRP-Scrambled ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-GRP-postbot ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-BUYMORE ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-WhiteRev ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-Chamele0n ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-4Planet ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP-Obfuscated-xpost ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.x264-GRP.nzb ## k=?; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.1080p.BluRay.DTS-HD.MA.5.1.x264-GRP[rarbg] ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; a=DTS-HD MA; g=GRP
+Movie.Title.2020.1080p.WEBRip.x265-VARBO[TGx] ## k=m; t=Movie Title; y=2020; r=1080p; src=webrip; c=hevc; g=VARBO
+Movie.Title.2020.1080p.BluRay.x264.DTS-VXT [PublicHD] ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=VXT
+# ---- site prefixes ----
+www.ExampleTracker.com - Movie.Title.2019.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP; xi=t
+[ www.Example.cd ] - Movie.Title.2019.1080p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=bluray; c=h264; g=GRP
+[ Example911.com ] Movie.Title.2019.FRENCH.1080p.WEB.H264-GRP ## k=m; t=Movie Title; y=2019; r=1080p; src=web-dl; c=h264; g=GRP
+[exampletorrent.com] Movie.Title.2019.FRENCH.720p.BluRay.x264-GRP ## k=m; t=Movie Title; y=2019; r=720p; src=bluray; c=h264; g=GRP
+www.ExampleIndex.org    -    Show.Name.S01E05.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; g=GRP; xi=t
+[TGx] Show.Name.S01E05.1080p.WEB.h264-GRP ## k=e; t=Show Name; s=1; e=5; r=1080p; src=web-dl; c=h264; g=GRP
+[rartv] Show.Name.S01E05.720p.HDTV.x264-GRP ## k=e; t=Show Name; s=1; e=5; r=720p; src=hdtv; c=h264; g=GRP
+www.ExampleMV.cafe - Movie Title (2023) Tamil HQ HDRip - 720p - x264 - AAC - 1.4GB - ESub ## k=m; t=Movie Title; y=2023; r=720p; c=h264; a=AAC; xi=t
+# ---- samples, trailers, extras ----
+Dune.2021.1080p.BluRay.x264-GRP-sample ## k=?; r=1080p; src=bluray; c=h264; f=sample
+Dune.2021.1080p.BluRay.x264-GRP.Sample ## k=?; r=1080p; src=bluray; c=h264; f=sample
+Dune.Part.Two.2024.Trailer.1080p.WEB-DL.H264-GRP ## k=?; r=1080p; src=web-dl; c=h264; f=sample; g=GRP
+Dune.Part.Two.2024.Official.Trailer.2.2160p.WEB.h265-GRP ## k=?; r=2160p; src=web-dl; c=hevc; f=sample; g=GRP
+Dune.2021.Featurette.1080p.WEB-DL.H264-GRP ## k=?; r=1080p; src=web-dl; c=h264; f=sample; g=GRP
+The.Lord.of.the.Rings.The.Two.Towers.2002.EXTRAS.1080p.BluRay.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; f=sample; g=GRP
+Movie.Title.2019.Bonus.Disc.1080p.BluRay.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; f=sample; g=GRP
+Movie.Title.2019.Behind.the.Scenes.1080p.WEB-DL.H264-GRP ## k=?; r=1080p; src=web-dl; c=h264; f=sample; g=GRP
+Movie.Title.2019.Deleted.Scenes.1080p.BluRay.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; f=sample; g=GRP
+The.Interview.2014.1080p.BluRay.x264-SPURKS ## k=m; t=The Interview; y=2014; r=1080p; src=bluray; c=h264; g=SPURKS
+The.Extra.Man.2010.1080p.BluRay.x264-GRP ## k=m; t=The Extra Man; y=2010; r=1080p; src=bluray; c=h264; g=GRP
+Trailer.Park.Boys.The.Movie.2006.1080p.BluRay.x264-GRP ## k=m; t=Trailer Park Boys The Movie; y=2006; r=1080p; src=bluray; c=h264; g=GRP
+Bonus.Track.2023.1080p.WEB.h264-GRP ## k=m; t=Bonus Track; y=2023; r=1080p; src=web-dl; c=h264; g=GRP
+Sample.This.2012.720p.WEB-DL.x264-GRP ## k=m; t=Sample This; y=2012; r=720p; src=web-dl; c=h264; g=GRP
+# ---- group edge cases ----
+Movie.Title.2020.1080p.BluRay.x264.DTS-X.7.1-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; a=DTS:X; g=GRP
+Movie.Title.2020.2160p.UHD.BluRay.x265.DTS-X ## k=m; t=Movie Title; y=2020; r=2160p; src=bluray; c=hevc; a=DTS:X
+Movie.Title.2020.1080p.NF.WEB-DL.DDP5.1.x264-T6K ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; svc=Netflix; g=T6K
+Movie.Title.2020.1080p.BluRay.x264-CtrlHQ ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=CtrlHQ
+Movie.Title.2020.1080p.BluRay.x264-DOM ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=DOM
+Movie.Title.2020.1080p.BluRay.x264-EbQ ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=EbQ
+Movie.Title.2020.720p.HDTV.x264-2HQ ## k=m; t=Movie Title; y=2020; r=720p; src=hdtv; c=h264; g=2HQ
+Movie.Title.2020.1080p.WEB-DL.DD5.1.H264-EVQ ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; g=EVQ
+Movie.Title.2020.1080p.BluRay.x265-Kestrel ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=hevc; g=Kestrel
+Movie.Title.2020.1080p.WEB-DL.H.264-ETRG ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; f=lq_group; g=ETRG
+Movie.Title.2020.1080p.BluRay.x264-JOY ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; f=lq_group; g=JOY
+Movie.Title.2020.1080p.BluRay.H.264-UTR ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; f=lq_group; g=UTR
+Movie.Title.2020.1080p.WEB-DL.DDP5.1.H.264-KiNGZ ## k=m; t=Movie Title; y=2020; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=KiNGZ
+Movie.Title.2020.1080p.BluRay.x264-HANDCAR ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=HANDCAR
+Movie.Title.2020.1080p.BluRay.x264-NTx ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=NTx
+# ---- resolution edge cases ----
+Movie.Title.2020.1920x1080.BluRay.x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2020.3840x2160.WEB-DL.H.265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; g=GRP
+Movie.Title.2020.1280x720.HDTV.x264-GRP ## k=m; t=Movie Title; y=2020; r=720p; src=hdtv; c=h264; g=GRP
+Movie.Title.2020.(4K).HDR.WEB-DL.H.265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=web-dl; c=hevc; hdr=HDR10; g=GRP
+Movie.Title.2020.2160p.4K.UHD.HDR.BluRay.x265-GRP ## k=m; t=Movie Title; y=2020; r=2160p; src=bluray; c=hevc; hdr=HDR10; g=GRP
+Movie.Title.2020.UHD.BluRay.2160p.DTS-HD.MA.5.1.HEVC.REMUX-FraMeHoLD ## k=m; t=Movie Title; y=2020; r=2160p; src=remux; c=hevc; a=DTS-HD MA; g=FraMeHoLD
+Movie.Title.2020.SD.DVDRip.XviD-GRP ## k=m; t=Movie Title; y=2020; src=dvdrip; g=GRP
+Movie.Title.2020.540p.WEB-DL.x264-GRP ## k=m; t=Movie Title; y=2020; src=web-dl; c=h264; g=GRP
+# ---- separators and whitespace ----
+  Movie.Title.2020.1080p.BluRay.x264-GRP   ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie-Title-2020-1080p-BluRay-x264-GRP ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264; g=GRP
+Movie Title [2020] 1080p BluRay x264 [GRP] ## k=m; t=Movie Title; y=2020; r=1080p; src=bluray; c=h264
+# ---- repost suffixes, containers and odd separators ----
+Movie.Title.2021.1080p.BluRay.x264-GRP-Obfuscated.mkv ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2021.1080p.BluRay.x264-GRP-postbot ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; c=h264; g=GRP
+Movie_Title_2021_1080p_BluRay_x264-GRP ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; c=h264; g=GRP
+Movie Title (2021) [1080p] [BluRay] [5.1] [YTS.MX] ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; f=lq_group; g=YTS.MX
+Movie.Title.2021.2160p.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-GRP.mkv ## k=m; t=Movie Title; y=2021; r=2160p; src=web-dl; c=hevc; hdr=DV,HDR10; a=DDP5.1,Atmos; g=GRP
+Show.Name.S01E01.1080p.WEB.h264-GRP[rartv] ## k=e; t=Show Name; s=1; e=1; r=1080p; src=web-dl; c=h264; g=GRP
+Show.Name.S01E01.720p.HDTV.x264-GRP[eztv.re].mkv ## k=e; t=Show Name; s=1; e=1; r=720p; src=hdtv; c=h264; g=GRP
+Movie.Title.2021.1080p.BluRay.x264-GRP (1) ## k=m; t=Movie Title; y=2021; r=1080p; src=bluray; c=h264; g=GRP
+# ---- audio and source spellings, hashed posts, cut-off names ----
+Movie.Title.2021.1080p.BluRay.DD5.1.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2021.1080p.BluRay.DTS.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; g=GRP
+Movie.Title.2021.1080p.BluRay.DTS-X.7.1.x264-GRP ## k=?; r=1080p; src=bluray; c=h264; a=DTS:X; g=GRP
+Movie.Title.2021.2160p.UHD.BluRay.REMUX.HDR.HEVC.DTS-HD.MA.7.1-GRP ## k=?; r=2160p; src=remux; c=hevc; hdr=HDR10; a=DTS-HD MA; g=GRP
+Movie.Title.2021.1080p.WEB-DL.EAC3.5.1.H.264-GRP ## k=?; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2021.1080p.WEB-DL.DDP.5.1.H.264-GRP ## k=?; r=1080p; src=web-dl; c=h264; a=DDP5.1; g=GRP
+Movie.Title.2021.1080p.WEB-DL.AAC.2.0.H.264-GRP ## k=?; r=1080p; src=web-dl; c=h264; a=AAC; g=GRP
+Movie.Title.2021.1080p.BDRemux.AVC.DTS-HD.MA.5.1-GRP ## k=?; r=1080p; src=remux; c=h264; a=DTS-HD MA; g=GRP
+Movie.Title.2021.1080p.Web.Rip.x264-GRP ## k=?; r=1080p; src=webrip; c=h264; g=GRP
+Movie.Title.2021.1080p.WEBDL.x264-GRP ## k=?; r=1080p; src=web-dl; c=h264; g=GRP
+Movie.Title.2021.PDTV.x264-GRP ## k=?; c=h264; g=GRP
+Movie.Title.2021.4K.UHD.BluRay.x265-GRP ## k=?; r=2160p; src=bluray; c=hevc; g=GRP
+Movie.Title.2021.UHD.BluRay.x265-GRP ## k=?; r=2160p; src=bluray; c=hevc; g=GRP
+Movie.Title.2021.1080p.BluRay.x264 ## k=?; r=1080p; src=bluray; c=h264
+Movie Title 2021 1080p BluRay x264 DTS-HD MA 5.1 ## k=?; r=1080p; src=bluray; c=h264; a=DTS-HD MA
+a1b2c3d4e5f60718293a4b5c6d7e8f90 ## k=?
+Movie.Title.2021.1080p.BluRay.H264-GRP.sample.mkv ## k=?; r=1080p; src=bluray; c=h264; f=sample

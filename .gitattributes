@@ -1,0 +1,18 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+*.png binary
+*.ico binary
+*.webp binary
+*.woff2 binary
+*.rar binary
+*.r[0-9][0-9] binary
+*.7z binary
+*.7z.* binary
+*.zip binary
+*.gz binary
+*.par2 binary
+*.iso binary
+*.mkv binary
+*.mp4 binary

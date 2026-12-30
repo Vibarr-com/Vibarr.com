@@ -1,0 +1,56 @@
+services:
+  vibarr:
+    image: ghcr.io/vibarr-com/vibarr.com:latest
+    # Developers: replace the line above with "build: ." to build from this folder.
+    container_name: vibarr
+    ports:
+      - "9705:9705"
+    volumes:
+      - vibarr-config:/config
+      # ONE /data mount for downloads AND media so imports are instant hardlinks/moves
+      # (never two separate mounts like /downloads + /movies: hardlinks cannot cross mounts).
+      # Suggested layout on the host, mirrored inside every container that uses it:
+      #   ./data/staging/        <- download clients write here (point SABnzbd/NZBGet/qBittorrent/
+      #                             Transmission at /data/staging with the SAME ./data:/data mount)
+      #   ./data/media/movies/   <- Vibarr movie library
+      #   ./data/media/tv/       <- Vibarr TV library
+      - ./data:/data
+    environment:
+      - TZ=${TZ:-UTC}
+      # The user and group that own your ./data folder on the host (run "id" there to see yours).
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - UMASK=${UMASK:-002}
+      # Multi-GPU NVIDIA: set NVIDIA_VISIBLE_DEVICES=all (or 0,1) with nvidia-container-toolkit
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+      # ── Reverse proxy on a subpath (e.g. https://example.com/vibarr) ───────────
+      # - VIBARR_BASE_URL=/vibarr
+      # - VIBARR_COOKIE_SECURE=true          # when the proxy serves HTTPS
+      # - VIBARR_TRUSTED_ORIGINS=https://example.com
+    # ── Intel Quick Sync / Arc & AMD VAAPI Multi-GPU Passthrough ──────────────
+    # Uncomment to pass all host /dev/dri/renderD* GPU nodes into Vibarr:
+    # (The entrypoint adds Vibarr to the render/video groups that own these nodes automatically.)
+    # devices:
+    #   - /dev/dri:/dev/dri
+    #
+    # ── NVIDIA Multi-GPU Passthrough (requires nvidia-container-toolkit) ──────
+    # Uncomment to pass all NVIDIA GPUs (or set count: 2 / device_ids: ['0','1']):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu, video, compute, utility]
+    # A tiny init process reaps helper programs (ffmpeg, unpack tools) that exit while Vibarr runs.
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+
+volumes:
+  vibarr-config:
+    name: vibarr-config
