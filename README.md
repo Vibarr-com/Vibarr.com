@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://vibarr.com">
-  <img src="docs/assets/banner.svg" alt="Vibarr — All-in-One Self-Hosted Media Platform" width="100%" />
+  <img src="docs/assets/banner.png" alt="Vibarr — All-in-One Self-Hosted Media Platform" width="100%" />
 </a>
 
 <br /><br />
