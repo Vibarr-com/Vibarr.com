@@ -20,12 +20,13 @@
 
 <p>
   <a href="https://vibarr.com"><strong>Website</strong></a> ·
+  <a href="https://vibarr.com/download/#docker"><strong>Docker Builder</strong></a> ·
   <a href="#screenshots"><strong>Screenshots</strong></a> ·
   <a href="#why-vibarr"><strong>Features</strong></a> ·
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
-  <a href="https://vibarr.com/#install"><strong>All Installers</strong></a> ·
-  <a href="docs/CONFIGURATION.md"><strong>Flags &amp; Config</strong></a> ·
-  <a href="https://github.com/Vibarr-com/Vibarr.com/discussions"><strong>Discussions</strong></a>
+  <a href="https://vibarr.com/docs/#mcp"><strong>MCP Server</strong></a> ·
+  <a href="https://vibarr.com/faq/"><strong>FAQ</strong></a> ·
+  <a href="https://vibarr.com/sponsor/"><strong>Donate</strong></a>
 </p>
 
 </div>
@@ -113,6 +114,7 @@
 | **Movies, TV &amp; Anime** | Multi-version slots (4K DV Remux + 1080p Direct-Play), plain-English Intent Profiles, **Pilot Seasons**, Auto-Franchise Collections, Anti-CAM Digital Release Gate, Watchlist/RSS Import Lists, and `.ics` Calendar feeds. |
 | **Cinema Player &amp; Live TV** | Path-jailed HTTP Range direct play, hardware transcoding (`NVENC`/`QSV`/`VAAPI`/`VideoToolbox`) with 10s GPU benchmark, live SRT/VTT sync &amp; uploads, **Watch Party**, **Shuffle TV**, signed external-player links (`VLC`/`Infuse`/`IINA`/`MPV`), **Live TV 2-Up/4-Up Multiview**, and **1-Click DVR**. |
 | **Household &amp; Sharing** | Owner / Member / Kid RBAC, invite links &amp; QR codes, weekly request quotas, fail-closed **Kid-Safe allowlists**, bedtime &amp; screen-time curfews, 1-click Panic Lockdown, supporter/expiration controls, and peer-to-peer **Library Exchange**. |
+| **Built-In MCP Server** | Native JSON-RPC 2.0 Model Context Protocol endpoint (`POST /api/v1/mcp`) with scoped `vbr_` API keys (read-only or `mcp:write`) and enforced owner/kid boundaries — connect AI assistants with zero extra bridge containers ([MCP docs](https://vibarr.com/docs/#mcp)). |
 | **Security &amp; Backups** | AES-256-GCM credential vault at rest, Argon2id, TOTP 2FA &amp; Passkeys, dial-time SSRF protection, Gluetun VPN kill-switch, `VACUUM INTO` verified backups, encrypted `.vbrbak` offsite mirror, and 100%-secret-scrubbed Support Bundles. |
 
 > See the full feature tour and comparison at **[vibarr.com/#features](https://vibarr.com/#features)**.
@@ -128,6 +130,8 @@ Instant language switching across Setup, Login, Invites, Classic Mode, and Deskt
 ## Quick Start
 
 ### Docker Compose (Recommended)
+
+> **Custom setup?** Use the interactive **[Docker Command Builder](https://vibarr.com/download/#docker)** on [vibarr.com](https://vibarr.com/download/#docker) to generate tailored `docker-compose.yml` and `docker run` commands for NVIDIA/Intel/AMD GPUs, Unraid (`99:100`), reverse proxies, custom ports, or Gluetun VPN.
 
 ```yaml
 services:
@@ -162,7 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/Vibarr-com/Vibarr.com/main/scripts/
 
 ### All Platforms &amp; Native Installers
 
-Download `.msi` (Windows), `.dmg`/`.pkg` (macOS), `.deb`/`.rpm` (Linux), FreeBSD archives, or the [Unraid template](deploy/unraid-template.xml) from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)** — or follow the step-by-step guides at **[vibarr.com/#install](https://vibarr.com/#install)**.
+Download `.msi` (Windows), `.dmg`/`.pkg` (macOS), `.deb`/`.rpm` (Linux), FreeBSD archives, or the [Unraid template](deploy/unraid-template.xml) from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)** — or follow the step-by-step guides at **[vibarr.com/download](https://vibarr.com/download/)**.
 
 - **Full CLI flags, environment variables, data locations &amp; recovery switches:** [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
 - **Build from source &amp; developer checks:** [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -174,7 +178,7 @@ Download `.msi` (Windows), `.dmg`/`.pkg` (macOS), `.deb`/`.rpm` (Linux), FreeBSD
 **Vibarr sends zero analytics, zero telemetry, and zero crash reports.**
 
 - Default outbound connections are strictly limited to TMDB metadata/images (`api.themoviedb.org`, `image.tmdb.org`), zero-telemetry `version.json` update checks (`vibarr.com` / `github.com`), and optional Apple iTunes 30-second theme previews (`itunes.apple.com`) — switch off update checks under **Settings → General → Check for Updates** and theme previews under **Settings → General → Online Theme Music Previews**.
-- Inspect every outbound host Vibarr has contacted inside **Settings → Security &amp; Keys → Network Ledger**, or read our full security model at **[vibarr.com/#security](https://vibarr.com/#security)**.
+- Inspect every outbound host Vibarr has contacted inside **Settings → Security &amp; Keys → Network Ledger**, or read our full security model at **[vibarr.com/security](https://vibarr.com/security/)**.
 - **Report a vulnerability privately:** [GitHub Private Vulnerability Reporting](https://github.com/Vibarr-com/Vibarr.com/security/advisories/new)
 
 ---
@@ -185,7 +189,9 @@ Download `.msi` (Windows), `.dmg`/`.pkg` (macOS), `.deb`/`.rpm` (Linux), FreeBSD
     <a href="https://vibarr.com">vibarr.com</a> ·
     <a href="https://github.com/Vibarr-com/Vibarr.com/releases">Releases</a> ·
     <a href="https://github.com/Vibarr-com/Vibarr.com/discussions">Discussions</a> ·
-    <a href="https://vibarr.com/#faq">FAQ</a> ·
+    <a href="https://vibarr.com/faq/">FAQ</a> ·
+    <a href="https://vibarr.com/download/#docker">Docker Builder</a> ·
+    <a href="https://vibarr.com/sponsor/">Donate</a> ·
     <a href="LICENSE">GPL-3.0 License</a>
   </p>
 </div>
