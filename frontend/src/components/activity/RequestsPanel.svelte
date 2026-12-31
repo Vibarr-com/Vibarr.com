@@ -101,6 +101,14 @@
     }
   }
 
+  function reqTone(st) {
+    if (st === 'available' || st === 'fulfilled') return 'emerald';
+    if (st === 'denied' || st === 'warning') return 'coral';
+    if (st === 'pending' || st === 'paused' || st === 'queued') return 'amber';
+    if (st === 'unpacking' || st === 'importing' || st === 'partial') return 'cyan';
+    return 'indigo';
+  }
+
   function reqStageLabel(stage) {
     switch (stage) {
       case 'available': return t('Ready');
@@ -425,6 +433,7 @@
   function statusLabel(status) {
     // "Open" alone is translated as the button verb.
     if (status === 'open') return t('Still open');
+    if (status === 'fulfilled') return t('Ready');
     const text = String(status || '').replaceAll('_', ' ');
     return t(text.charAt(0).toUpperCase() + text.slice(1));
   }
@@ -870,13 +879,7 @@
                 </div>
               </div>
             </div>
-            <span
-              class="v-pill"
-              class:amber={st === 'pending' || st === 'paused' || st === 'queued'}
-              class:emerald={st === 'approved' || st === 'available' || st === 'downloading'}
-              class:cyan={st === 'unpacking' || st === 'importing' || st === 'partial'}
-              class:coral={st === 'denied' || st === 'warning'}
-            >
+            <span class="v-pill {reqTone(st)}">
               {#if rp && rq.status === 'approved'}{reqStageLabel(st)}{:else}{statusLabel(rq.status)}{/if}
             </span>
           </div>
@@ -1252,6 +1255,9 @@
   .prog-fill.stalled { background: linear-gradient(90deg, #ef4444, #f59e0b); }
   @media (max-width: 780px) { .form-grid-3 { grid-template-columns: 1fr; } .span-2 { grid-column: span 1; } }
   @media (max-width: 640px) {
+    .req-filters { width: 100%; }
+    .req-sel { flex: 1 1 130px; min-width: 0; }
+    .req-search-wrap { width: 100%; flex: 1 1 100%; }
     .req-grid { grid-template-columns: 1fr; }
     .req-prog-meta { flex-direction: column; align-items: flex-start; }
   }

@@ -1523,7 +1523,7 @@
     border-radius: 16px;
     background: rgb(15, 23, 42);
   }
-  .cp-shell.cp-mobile-theater ~ :global(.pl-cast-note:has(+ .pl-issue-form)),
+  .cp-shell.cp-mobile-theater ~ :global(.pl-cast-note),
   .cp-shell.cp-mobile-theater ~ :global(.odm-info-note:has(+ .odm-issue-box)) {
     position: fixed;
     left: max(10px, env(safe-area-inset-left));

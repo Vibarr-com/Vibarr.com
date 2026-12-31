@@ -1444,7 +1444,7 @@
   $effect(() => {
     void libraryTick;
     if (searchQuery.trim() !== libraryQuery) return;
-    if (moreForView && !loadingMore && !loading && drawnAllLoaded && !activeSource.startsWith('peer:')) {
+    if (moreForView && !loadingMore && !loadMoreError && !loading && drawnAllLoaded && !activeSource.startsWith('peer:')) {
       queueMicrotask(() => { loadMoreLibrary(); });
     }
   });
@@ -1940,6 +1940,7 @@
   const LIBRARY_PAGE = 240;
   let libraryQuery = $state('');
   let libraryHasMore = $state(false);
+  let loadMoreError = $state(false);
   let libraryNextOffset = $state(0);
   let libraryFileTitles = $state(0);
   let loadingMore = $state(false);
@@ -1976,6 +1977,7 @@
     if (!libraryHasMore || loadingMore || loading || firstPagePending) return;
     const mySeq = libraryLoadSeq;
     loadingMore = true;
+    loadMoreError = false;
     try {
       const params = { offset: String(libraryNextOffset) };
       if (libraryQuery) params.q = libraryQuery;
@@ -1987,7 +1989,7 @@
         return;
       }
       if (!res.ok) {
-        libraryHasMore = false;
+        loadMoreError = true;
         return;
       }
       const d = await res.json();
@@ -1997,7 +1999,7 @@
       libraryHasMore = Boolean(d.has_more);
       libraryTick += 1;
     } catch {
-      if (mySeq === libraryLoadSeq) libraryHasMore = false;
+      if (mySeq === libraryLoadSeq) loadMoreError = true;
     } finally {
       loadingMore = false;
     }
@@ -2013,6 +2015,7 @@
     firstPagePending = true;
     libraryQuery = q;
     loadError = '';
+    loadMoreError = false;
     try {
       const res = await fetch(libraryPageURL(q ? { q } : {}), { signal: libraryAbort.signal });
       if (mySeq !== libraryLoadSeq) return;
@@ -3071,7 +3074,14 @@
             {/each}
           </div>
           {#if shownCards.length < filteredCards.length || libraryHasMore}
-            <div class="watch-more" bind:this={moreSentinel}>{t('Loading more titles…')}</div>
+            <div class="watch-more" bind:this={moreSentinel}>
+              {#if loadMoreError}
+                <span class="watch-more-err" role="alert">{t('Could not load more titles.')}</span>
+                <button type="button" class="v-btn-ghost sm-p" disabled={loadingMore} onclick={() => loadMoreLibrary()}>{t('Retry')}</button>
+              {:else}
+                {t('Loading more titles…')}
+              {/if}
+            </div>
           {/if}
         {/if}
       {:else}
@@ -3103,7 +3113,14 @@
               {/each}
             </div>
             {#if shownFiles.length < filteredRawFiles.length || moreForView}
-              <div class="watch-more" bind:this={moreSentinel}>{t('Loading more titles…')}</div>
+              <div class="watch-more" bind:this={moreSentinel}>
+                {#if loadMoreError}
+                  <span class="watch-more-err" role="alert">{t('Could not load more titles.')}</span>
+                  <button type="button" class="v-btn-ghost sm-p" disabled={loadingMore} onclick={() => loadMoreLibrary()}>{t('Retry')}</button>
+                {:else}
+                  {t('Loading more titles…')}
+                {/if}
+              </div>
             {/if}
           {/if}
         </section>
@@ -3207,7 +3224,8 @@
 {/if}
 
 <style>
-  .watch-more { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; }
+  .watch-more { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .watch-more-err { color: #fca5a5; }
   .pl-header-nav {
     display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
     padding: 3px; border-radius: 999px;

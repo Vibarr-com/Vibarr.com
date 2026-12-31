@@ -480,13 +480,17 @@
           </div>
           <div class="compose-btns">
             <button type="button" class="v-btn-ghost" onclick={saveVpnProviderProfile} disabled={vpnSaving || !vpnLoaded}>
-              <Save size={14} /> Save Provider Profile
+              <Save size={14} /> {vpnSaving ? t('Saving…') : t('Save Provider Profile')}
             </button>
             <button type="button" class="v-btn" onclick={generateVpnCompose} disabled={composeGenerating}>
               <FileCode2 size={14} /> {composeGenerating ? 'Generating…' : 'Generate Gluetun Docker Compose'}
             </button>
           </div>
         </div>
+
+        {#if gluetunError}
+          <div class="probe-banner err" role="alert"><ShieldAlert size={15} /><span>{gluetunError}</span></div>
+        {/if}
 
         {#if composeError}
           <div class="probe-banner err"><AlertTriangle size={15} /><span>{composeError}</span></div>

@@ -385,7 +385,7 @@
   {#if requiresPasswordSession}
     <div class="warn-strip" role="status">
       <AlertTriangle size={15} />
-      <span>{t('Sign in with your owner password session to export, verify, or restore encrypted .vbrbak archives. Local SQLite snapshots above remain available.')}</span>
+      <span>{t('Sign in with your owner password session to export, verify, or restore encrypted .vbrbak archives. Local snapshots below remain available.')}</span>
     </div>
   {/if}
 
@@ -474,14 +474,14 @@
       <span class="sec-ic indigo"><Lock size={16} /></span>
       <div>
         <span class="sec-cap">ENCRYPTED OFFSITE EXPORT (.VBRBAK)</span>
-        <p class="sub">Export an authenticated, gzip-compressed database snapshot for cloud storage or USB cold backup. Encrypted with Argon2id (64 MiB · 3 passes) + STREAM AES-256-GCM.</p>
+        <p class="sub">Download a compressed, password-protected backup file (.vbrbak) to store safely in the cloud or on a USB drive.</p>
       </div>
     </div>
 
     <form class="bk-form" onsubmit={exportEncrypted}>
       <div class="form-row-2">
         <label class="v-field">
-          <span class="v-field-label">Encryption Passphrase (min 12 chars, exact bytes)</span>
+          <span class="v-field-label">Encryption Passphrase (at least 12 characters)</span>
           <div class="pw-box">
             <input
               id="vbrbak-export-pass"
@@ -529,7 +529,7 @@
 
       <div class="warn-strip">
         <AlertTriangle size={15} />
-        <span>Vibarr cannot recover a lost passphrase — store it in your password manager. Leading/trailing spaces are kept verbatim.</span>
+        <span>Vibarr cannot recover a lost passphrase — save it in your password manager. Spaces at the start or end count as part of the passphrase.</span>
       </div>
 
       {#if exportError}
@@ -550,7 +550,7 @@
       <span class="sec-ic crimson"><RotateCcw size={16} /></span>
       <div>
         <span class="sec-cap crimson-t">RESTORE FROM .VBRBAK (DANGER ZONE)</span>
-        <p class="sub">Two-step atomic online SQLite restore. Vibarr verifies integrity, schema safety, and active owner access before creating an automatic <code>pre_restore</code> safety snapshot.</p>
+        <p class="sub">Two-step safe restore. Vibarr checks that the backup file is valid and includes an owner account, then saves an automatic safety backup before replacing your data.</p>
       </div>
     </div>
 
@@ -676,7 +676,7 @@
       <span class="sec-ic"><ShieldCheck size={16} /></span>
       <div>
         <span class="sec-cap">INTEGRITY-VERIFIED LOCAL SNAPSHOTS {#if backups.length > 0}· {backups.length} ({totalSnapshotKB >= 1024 ? `${fmtNum((totalSnapshotKB / 1024), 1)} MB` : `${totalSnapshotKB} KB`}){/if}</span>
-        <p class="sub">Every snapshot runs atomic <code>VACUUM INTO</code> + <code>PRAGMA integrity_check</code> before it is published.</p>
+        <p class="sub">Every local snapshot is automatically checked for file corruption before it is saved.</p>
         <p class="sub">Older snapshots rotate out: the newest 10 manual, 10 AI, 5 pre-restore and 2 before-update snapshots are kept.</p>
       </div>
       <button type="button" class="v-btn-ghost sm-b" onclick={loadBackups} aria-label={t('Refresh snapshots')}><RefreshCw size={14} /></button>
@@ -688,7 +688,7 @@
         <button type="button" class="v-btn-ghost sm-b" onclick={loadBackups}>Retry</button>
       </div>
     {:else if backups.length === 0}
-      <p class="empty-msg">No snapshots yet. Click “Create Verified Backup” above to generate your first point-in-time SQLite snapshot.</p>
+      <p class="empty-msg">No snapshots yet. Click “Create Verified Backup” above to save your first backup.</p>
     {:else}
       <div class="bk-list">
         {#each backups as b (b.filename)}

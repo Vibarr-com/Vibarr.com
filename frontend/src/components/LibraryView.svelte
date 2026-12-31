@@ -1,7 +1,7 @@
 <script>
   import { untrack } from 'svelte';
   import { t, tf } from '../lib/i18n.svelte.js';
-  import { confirmAction } from '../lib/stores/confirm.svelte.js';
+  import { confirmAction, confirmState } from '../lib/stores/confirm.svelte.js';
   import { portal } from '../lib/portal.js';
   import { apiGet, apiPost, apiPut, apiPatch, apiDelete, apiErrorMessage, ApiError } from '../lib/api/client.js';
   import { compareTitles, matchesLibraryQuery, mergeById } from '../lib/stores/libraryLoader.js';
@@ -289,7 +289,7 @@
   }
 
   function handleWindowKeydown(e) {
-    if (e.key === 'Escape' && detailTarget && !searchModalTarget && !removeTarget && !onDemandTarget) {
+    if (e.key === 'Escape' && !e.defaultPrevented && !confirmState.open && detailTarget && !searchModalTarget && !removeTarget && !onDemandTarget) {
       closeDetail();
     }
   }
@@ -1350,7 +1350,7 @@
             </div>
             <div class="slot-right">
               <span class="v-pill" class:emerald={sl.status === 'available'} class:indigo={sl.status === 'grabbed'} class:amber={sl.status === 'missing'}>
-                {sl.status}
+                {movieStatusLabel(sl.status)}
               </span>
               {#if playerEnabled && onPlayPath && sl.status === 'available' && sl.file_path}
                 <button type="button" class="mini-btn play" title={t('Play')} onclick={() => { const p = sl.file_path; const r = sl.root_id || ''; closeDetail(); onPlayPath(p, r); }}>
@@ -1548,7 +1548,7 @@
                         <span class="v-pill cyan" title={t('Stream')}><Zap size={10} /> <span class="ep-pill-txt">{t('Stream')}</span></span>
                       {:else}
                         <span class="v-pill" class:indigo={ep.status === 'grabbed'} class:amber={ep.status === 'missing'}>
-                          {ep.status}
+                          {movieStatusLabel(ep.status)}
                         </span>
                       {/if}
                       {#if epPlayable}

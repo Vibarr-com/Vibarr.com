@@ -235,7 +235,7 @@
     <div class="card-top">
       <div>
         <h3>Generate Scoped API Key</h3>
-        <p class="sub">Keys use the <code>vbr_</code> prefix and are stored SHA-256 hashed — displayed once upon creation.</p>
+        <p class="sub">Copy your new key right away. It's only shown once. Keys start with <code>vbr_</code> and are stored securely as a one-way hash.</p>
       </div>
     </div>
     <div class="form-grid-2">

@@ -338,6 +338,7 @@
       stopThemeAudio(true);
       actionError = '';
       busy = false;
+      moreMenuOpen = false;
       slotAny = true;
       slot4k = false;
       slot1080 = false;
@@ -710,6 +711,10 @@
       selectedPerson = null;
       return;
     }
+    if (moreMenuOpen) {
+      moreMenuOpen = false;
+      return;
+    }
     if (showIssueDrawer) {
       showIssueDrawer = false;
       return;
@@ -781,7 +786,7 @@
 
           <div class="md-meta">
             <div class="md-pills">
-              <span class="v-pill" class:amber={item.media_type === 'movie'} class:gold={item.media_type === 'tv'}>
+              <span class="v-pill" class:gold={item.media_type === 'movie'} class:cyan={item.media_type === 'tv'}>
                 {item.media_type === 'tv' ? t('TV SERIES') : t('MOVIE')}
               </span>
               {#if item.year}<span class="v-pill tnum">{item.year}</span>{/if}
@@ -1109,7 +1114,7 @@
               {/if}
               {#if canAdd && !inLibrary}
                 <button type="button" class="v-btn" disabled={busy || noMovieSlots} onclick={doAdd}>
-                  <Plus size={15} /> {t('Add to Library')}
+                  <Plus size={15} /> {busy ? t('Adding…') : t('Add to Library')}
                 </button>
               {/if}
               {#if item.tmdb_id > 0}

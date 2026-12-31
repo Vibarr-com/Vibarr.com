@@ -189,6 +189,13 @@
     return 'amber';
   }
 
+  function statusText(it, today) {
+    if (it.status === 'available') return t('Downloaded');
+    if (it.status === 'grabbed') return t('Grabbed');
+    if (it.date > today) return t('Upcoming');
+    return t('Missing');
+  }
+
   function pillText(it) {
     if (it.kind === 'episode') {
       return `${it.title} S${pad2(it.season_number)}E${pad2(it.episode_number)}`;
@@ -566,7 +573,7 @@
                         {#if it.air_date_guarded}
                           <span class="v-pill violet"><CalendarClock size={11} /> Guarded</span>
                         {/if}
-                        <span class="v-pill {itemTone(it, todayStr)}">{it.status}</span>
+                        <span class="v-pill {itemTone(it, todayStr)}">{statusText(it, todayStr)}</span>
                       </div>
                     </button>
                   {/each}
@@ -637,7 +644,7 @@
                   </div>
                 </div>
                 <div class="di-pills">
-                  <span class="v-pill {tone}">{it.status}</span>
+                  <span class="v-pill {tone}">{statusText(it, todayStr)}</span>
                   {#if it.air_date_guarded}
                     <span class="v-pill violet"><CalendarClock size={11} /> Guarded</span>
                   {/if}

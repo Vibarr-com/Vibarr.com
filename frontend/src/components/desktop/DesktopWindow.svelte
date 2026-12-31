@@ -214,15 +214,6 @@
           <Columns2 size={12} /> <span>{t('Split')}</span>
         </button>
       {/if}
-      <button
-        type="button"
-        class="osw-act-btn"
-        onclick={() => onToggleFloat?.()}
-        aria-label={floating ? t('Maximize window') : t('Float window')}
-        title={floating ? t('Maximize window') : t('Float & Drag Window')}
-      >
-        {#if floating}<Maximize2 size={12} />{:else}<Minimize2 size={12} />{/if}
-      </button>
     </div>
   </header>
 

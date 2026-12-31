@@ -12,6 +12,7 @@
 <script>
   import EmptyState from './EmptyState.svelte';
   import { t, tf, timeAgo } from '../lib/i18n.svelte.js';
+  import { confirmAction } from '../lib/stores/confirm.svelte.js';
   import { scrollMotion } from '../lib/a11y.js';
   import { onMount } from 'svelte';
   import {
@@ -379,11 +380,15 @@
     focusEditor();
   }
 
-  function pickProvider(prov) {
+  async function pickProvider(prov) {
     if (editingId && edKind !== prov.id) {
-      if (!confirm(tf('Switch this notification platform from {from} to {to}? You may need to update the URL format.', { from: activeProvider.name, to: prov.name }))) {
-        return;
-      }
+      const ok = await confirmAction({
+        title: t('Switch Notification Platform'),
+        message: tf('Switch this notification platform from {from} to {to}? You may need to update the URL format.', { from: activeProvider.name, to: prov.name }),
+        confirmLabel: t('Switch'),
+        tone: 'warning',
+      });
+      if (!ok) return;
     }
     edKind = prov.id;
     if (!editingId && (!edName.trim() || PROVIDERS.some((p) => edName.trim() === `${p.name} Alerts`))) {
@@ -451,7 +456,7 @@
     edError = '';
     if (edSaving) return;
     if (!edAllEvents && edEvents.length === 0) {
-      edError = 'Pick at least one event or enable "Subscribe to All Dispatchable Events (*)".';
+      edError = 'Pick at least one event or enable "Send me every type of alert".';
       return;
     }
     edSaving = true;
@@ -534,9 +539,13 @@
 
   async function deleteWebhook(hk) {
     if (deletingId === hk.id) return;
-    if (!confirm(tf('Delete notification channel “{name}”? You will stop receiving alerts on this endpoint.', { name: hk.name }))) {
-      return;
-    }
+    const ok = await confirmAction({
+      title: t('Delete Notification Channel'),
+      message: tf('Delete notification channel “{name}”? You will stop receiving alerts on this endpoint.', { name: hk.name }),
+      confirmLabel: t('Delete'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     deletingId = hk.id;
     try {
       const res = await fetch(`/api/v1/webhooks/${hk.id}`, { method: 'DELETE' });
@@ -635,7 +644,7 @@
           {#if edKind === 'email'}
             {t('Recipient Email Address')} {t(editingId ? '(leave blank to keep saved recipient)' : '(uses Built-in Email SMTP)')}
           {:else}
-            {activeProvider.name} {t('Endpoint URL')} {t(editingId ? '(leave blank to keep saved secret URL)' : '(validated per platform, no redirects)')}
+            {activeProvider.name} {t('Endpoint URL')}{#if editingId} {t('(leave blank to keep saved secret URL)')}{/if}
           {/if}
         </span>
         <input
@@ -668,7 +677,7 @@
         <label class="all-toggle">
           <input id="notif-ev-all" name="notif_ev_all" type="checkbox" bind:checked={edAllEvents} />
           <div>
-            <strong>Subscribe to All Dispatchable Events (*)</strong>
+            <strong>Send me every type of alert</strong>
             <span>Uncheck to select specific request, library, download, automation, or system events.</span>
           </div>
         </label>

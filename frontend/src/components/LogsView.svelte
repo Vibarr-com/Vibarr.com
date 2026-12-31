@@ -1,5 +1,6 @@
 <script>
   import { t } from '../lib/i18n.svelte.js';
+  import { confirmAction } from '../lib/stores/confirm.svelte.js';
   import { formatBytes, downloadTextFile } from '../lib/format.js';
   import { apiGet, apiPatch, apiPost, apiErrorMessage } from '../lib/api/client.js';
   import { onMount, onDestroy, tick } from 'svelte';
@@ -139,32 +140,24 @@
     }
   }
 
-  let confirmClearLogs = $state(false);
-  let clearConfirmTimer = null;
   const seenSeqs = new Set();
 
   async function clearServerLogs() {
-    if (!confirmClearLogs) {
-      confirmClearLogs = true;
-      if (clearConfirmTimer) clearTimeout(clearConfirmTimer);
-      clearConfirmTimer = setTimeout(() => {
-        confirmClearLogs = false;
-        clearConfirmTimer = null;
-      }, 4500);
-      return;
-    }
-    if (clearConfirmTimer) {
-      clearTimeout(clearConfirmTimer);
-      clearConfirmTimer = null;
-    }
-    confirmClearLogs = false;
+    if (clearing) return;
+    const ok = await confirmAction({
+      title: t('Clear Logs'),
+      message: t('Delete all saved log lines? This cannot be undone.'),
+      confirmLabel: t('Clear'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     clearing = true;
     try {
       const data = await apiPost('/api/v1/system/logs/clear');
       logStatus = data;
       lines = [];
       seenSeqs.clear();
-      onNotice?.('Cleared in-memory ring and truncated disk log files.');
+      onNotice?.(t('Logs cleared.'));
     } catch (ex) {
       onNotice?.(apiErrorMessage(ex, 'Failed to clear logs.'));
     } finally {
@@ -241,7 +234,6 @@
   });
 
   onDestroy(() => {
-    if (clearConfirmTimer) clearTimeout(clearConfirmTimer);
     if (es) es.close();
   });
 </script>
@@ -261,8 +253,8 @@
         <button type="button" class="v-btn-ghost sm-b" onclick={connectLogStream}>{t('Reconnect')}</button>
       {/if}
       <button type="button" class="v-btn-ghost sm-b" onclick={downloadLog} disabled={visibleLines.length === 0}><Download size={13} /> Download .log</button>
-      <button type="button" class="v-btn-ghost sm-b" class:warn-confirm={confirmClearLogs} onclick={clearServerLogs} disabled={clearing}>
-        <Trash2 size={13} /> {clearing ? 'Clearing…' : confirmClearLogs ? 'Confirm Clear?' : 'Clear Logs'}
+      <button type="button" class="v-btn-ghost sm-b" onclick={clearServerLogs} disabled={clearing}>
+        <Trash2 size={13} /> {clearing ? t('Clearing…') : t('Clear Logs')}
       </button>
     </div>
   </div>
@@ -519,7 +511,6 @@
   }
   .toggle-row strong { font-size: 0.86rem; }
   .form-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; }
-  .warn-confirm { border-color: rgba(239, 68, 68, 0.55) !important; color: #fca5a5 !important; background: rgba(239, 68, 68, 0.14) !important; }
   @media (max-width: 600px) {
     .log-line { flex-wrap: wrap; gap: 4px 8px; padding: 4px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
   }

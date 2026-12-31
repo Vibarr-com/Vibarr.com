@@ -858,7 +858,6 @@
 {#if section === 'requests'}
   <div class="v-page-head">
     <div>
-      <p class="v-kicker">{isOwner ? 'HOUSEHOLD REQUESTS' : t('MY REQUESTS')}</p>
       <h2>{isOwner ? t('Household Requests') : t('My Requests')}</h2>
       <p>{isOwner ? t('Approve requests from household users or AI assistants to auto-add with multi-version slots.') : t('Ask for a movie or show and follow it here until it is ready to watch.')}</p>
     </div>

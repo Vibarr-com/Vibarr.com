@@ -501,7 +501,7 @@
         </div>
         <span class="oobe-win-title"><Monitor size={13} /> {t('Vibarr Setup — Desktop Mode Preview (Alpha · becomes interactive after setup)')}</span>
         <button type="button" class="oobe-win-back" onclick={() => { selectedShell = 'classic'; }}>
-          <PanelLeft size={12} /> {t('Back to Interface Mode')}
+          <PanelLeft size={12} /> {t('Use Classic instead')}
         </button>
       </div>
     {/if}
@@ -636,7 +636,7 @@
 
         {:else if step === 1}
           <form class="step-body" onsubmit={submitAccount}>
-            <h2>{t('Welcome to Vibarr')}</h2>
+            <h2>{t('Create Your Admin Account')}</h2>
             <p class="lede">{t("Let's create your admin account to get started.")}</p>
 
             <label class="s-field">

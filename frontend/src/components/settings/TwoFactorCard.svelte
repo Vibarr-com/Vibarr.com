@@ -199,7 +199,7 @@
   <div class="card-top">
     <div>
       <h3>Two-Factor Authentication (TOTP)</h3>
-      <p class="sub">QR codes are generated 100% in your browser — zero external image services.</p>
+      <p class="sub">Use an authenticator app (like Google Authenticator or 1Password) for a 6-digit code at sign-in.</p>
     </div>
     <span class="v-pill" class:emerald={totpEnabled} class:gold={!totpEnabled}>{totpEnabled ? 'Active' : 'Not Enabled'}</span>
   </div>
@@ -225,26 +225,37 @@
       </form>
     </div>
   {:else}
-    <div class="tfa-stack">
+    <form class="tfa-stack" onsubmit={(e) => { e.preventDefault(); if (!totpEnabled) start2FASetup(); }}>
       {#if totpEnabled}
         <span class="ok-inline"><CheckCircle2 size={16} /> {t('Authenticator active on this account.')}</span>
+        <p class="sub">Replace needs a code. Rotate and Disable need your password and a code.</p>
       {/if}
       <div class="btn-row">
-        <input id="recovery-confirm-password" name="recovery_confirm_password" class="v-input" type="password" autocomplete="current-password" placeholder={t('Current password')} aria-label={t('Current password')} bind:value={recoveryPassword} style="max-width: 240px;" />
+        <label class="v-field tfa-field">
+          <span class="v-field-label">{t('Current password')}</span>
+          <input id="recovery-confirm-password" name="recovery_confirm_password" class="v-input" type="password" autocomplete="current-password" placeholder={t('Current password')} bind:value={recoveryPassword} />
+        </label>
         {#if totpEnabled}
-          <input id="recovery-confirm-code" name="recovery_confirm_code" class="v-input tnum" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder={t('Fresh 6-digit authenticator code')} aria-label={t('Fresh 6-digit authenticator code')} bind:value={recoveryCode} style="max-width: 240px;" />
+          <label class="v-field tfa-field">
+            <span class="v-field-label">{t('Fresh 6-digit authenticator code')}</span>
+            <input id="recovery-confirm-code" name="recovery_confirm_code" class="v-input tnum" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" bind:value={recoveryCode} />
+          </label>
         {/if}
       </div>
       <div class="btn-row">
         {#if !totpEnabled}
-          <button type="button" class="v-btn" onclick={start2FASetup} disabled={totpBusy}><Lock size={15} /> {totpBusy ? 'Preparing…' : 'Enable 2FA Authenticator'}</button>
+          <button type="submit" class="v-btn" disabled={totpBusy}><Lock size={15} /> {totpBusy ? 'Preparing…' : 'Enable 2FA Authenticator'}</button>
         {:else}
           <button type="button" class="v-btn-ghost" onclick={start2FASetup} disabled={totpBusy || disabling2FA}><Lock size={15} /> {totpBusy ? t('Preparing…') : t('Replace Authenticator')}</button>
           <button type="button" class="v-btn-ghost" onclick={genRecovery} disabled={recoveryBusy || disabling2FA}>{recoveryBusy ? 'Rotating…' : 'Rotate Recovery Key'}</button>
-          <button type="button" class="v-btn-danger" onclick={disable2FA} disabled={disabling2FA || totpBusy}>{disabling2FA ? t('Disabling…') : t('Disable 2FA')}</button>
         {/if}
       </div>
-    </div>
+      {#if totpEnabled}
+        <div class="tfa-danger-row">
+          <button type="button" class="v-btn-danger" onclick={disable2FA} disabled={disabling2FA || totpBusy}>{disabling2FA ? t('Disabling…') : t('Disable 2FA')}</button>
+        </div>
+      {/if}
+    </form>
   {/if}
 
   {#if recoveryKey}
@@ -271,6 +282,14 @@
   .card-top h3 { margin: 0; font-size: 1.04rem; font-weight: 700; }
   .sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
   .tfa-stack { display: flex; flex-direction: column; gap: 12px; }
+  .tfa-field { flex: 1 1 200px; max-width: 240px; }
+  .tfa-danger-row {
+    display: flex;
+    align-items: center;
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px solid var(--stroke);
+  }
   .secret-plate {
     margin-top: 16px;
     display: flex;

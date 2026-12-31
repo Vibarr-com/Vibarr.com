@@ -2,7 +2,7 @@
   import { t } from '../lib/i18n.svelte.js';
   import { router } from '../lib/stores/router.svelte.js';
   import { onMount, tick, untrack } from 'svelte';
-  import { SlidersHorizontal, ArrowLeft } from '@lucide/svelte';
+  import { ArrowLeft } from '@lucide/svelte';
   import SaveBar from './appshell/SaveBar.svelte';
   import GeneralSettings from './settings/GeneralSettings.svelte';
   import IndexersSettings from './settings/IndexersSettings.svelte';
@@ -204,8 +204,7 @@
   {#if isOwner}
   <div class="crumb-bar">
     <div class="crumb-left">
-      <button type="button" class="crumb-back" onclick={onBack}><ArrowLeft size={14} /> Back</button>
-      <span class="crumb-path"><SlidersHorizontal size={14} class="c-ic" /> {t(tabSection)} <span class="c-sep">›</span> <strong>{t(tabMeta[tab] || 'General')}</strong></span>
+      <button type="button" class="crumb-back" onclick={onBack}><ArrowLeft size={14} /> {t('Back')}</button>
     </div>
   </div>
   {/if}
@@ -247,17 +246,7 @@
     position: sticky;
     top: calc(var(--topbar-h, 40px) + 8px);
     z-index: 12;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 8px 14px;
     margin-bottom: 20px;
-    border-radius: 12px;
-    background: #0f172a;
-    border: 1px solid rgba(99, 102, 241, 0.24);
-    box-shadow: 0 10px 24px rgba(2, 6, 23, 0.65);
   }
   .settings-single :global(.v-card),
   .settings-single :global(input),

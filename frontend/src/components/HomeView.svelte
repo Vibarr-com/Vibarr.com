@@ -1298,11 +1298,10 @@
     <section class="activity-block">
       <div class="ab-head">
         <div>
-          <p class="v-kicker">COMMAND CENTER</p>
-          <h2>{isOwner ? 'Stack Overview' : 'Your Media Hub'}</h2>
+          <h2>{t(isOwner ? 'Library Overview' : 'Your Media Hub')}</h2>
         </div>
         {#if isOwner && queueGuardEnabled}
-          <button type="button" class="v-btn-ghost sm-btn" onclick={() => onNav?.('guard-stalled')}>Queue Guard</button>
+          <button type="button" class="v-btn-ghost sm-btn" onclick={() => onNav?.('guard-stalled')}>{t('Queue Guard')}</button>
         {/if}
       </div>
 
@@ -1310,12 +1309,12 @@
         {#if showMoviesCard}
           <button type="button" class="v-card ring-card" onclick={() => onNav?.('media-collection')}>
             <div class="dbl-ring gold"><Film size={21} /></div>
-            <h3>Movies</h3>
-            <p class="card-desc">Tracked &amp; ready</p>
+            <h3>{t('Movies')}</h3>
+            <p class="card-desc">{t('Tracked & ready')}</p>
             <div class="stat-duo tnum">
-              <div><strong>{lib.movies}</strong><span>Titles</span></div>
+              <div><strong>{lib.movies}</strong><span>{t('Titles')}</span></div>
               <div class="sep"></div>
-              <div><strong>{lib.movie_slots_available}</strong><span>Ready</span></div>
+              <div><strong>{lib.movie_slots_available}</strong><span>{t('Ready')}</span></div>
             </div>
           </button>
         {/if}
@@ -1323,12 +1322,12 @@
         {#if showTVCard}
           <button type="button" class="v-card ring-card" onclick={() => onNav?.('media-tv')}>
             <div class="dbl-ring gold"><Tv size={21} /></div>
-            <h3>TV &amp; Anime</h3>
-            <p class="card-desc">Series &amp; episodes</p>
+            <h3>{t('TV & Anime')}</h3>
+            <p class="card-desc">{t('Series & episodes')}</p>
             <div class="stat-duo tnum">
-              <div><strong>{lib.series}</strong><span>Series</span></div>
+              <div><strong>{lib.series}</strong><span>{t('Series')}</span></div>
               <div class="sep"></div>
-              <div><strong>{lib.episodes_available}</strong><span>Ready</span></div>
+              <div><strong>{lib.episodes_available}</strong><span>{t('Ready')}</span></div>
             </div>
           </button>
         {/if}
@@ -1336,12 +1335,12 @@
         {#if showIndexersCard}
           <button type="button" class="v-card ring-card" onclick={() => onNav?.('config-indexers')}>
             <div class="dbl-ring cyan"><Compass size={21} /></div>
-            <h3>Index Master</h3>
+            <h3>{t('Index Master')}</h3>
             <p class="card-desc">{torrentsEnabled && usenetEnabled ? 'Newznab & Torznab' : torrentsEnabled ? 'Torznab Feeds' : 'Newznab Feeds'}</p>
             <div class="stat-duo tnum">
-              <div><strong>{healthyIndexers}</strong><span>Healthy</span></div>
+              <div><strong>{healthyIndexers}</strong><span>{t('Healthy')}</span></div>
               <div class="sep"></div>
-              <div><strong>{totalIndexers}</strong><span>Total</span></div>
+              <div><strong>{totalIndexers}</strong><span>{t('Total')}</span></div>
             </div>
           </button>
         {/if}
@@ -1349,12 +1348,12 @@
         {#if showDownloadsCard}
           <button type="button" class="v-card ring-card" onclick={() => onNav?.('media-queue')}>
             <div class="dbl-ring emerald"><Download size={21} /></div>
-            <h3>Downloads</h3>
-            <p class="card-desc">Active &amp; recent</p>
+            <h3>{t('Downloads')}</h3>
+            <p class="card-desc">{t('Active & recent')}</p>
             <div class="stat-duo tnum">
-              <div><strong>{activeDownloads}</strong><span>Active</span></div>
+              <div><strong>{activeDownloads}</strong><span>{t('Active')}</span></div>
               <div class="sep"></div>
-              <div><strong>{totalClients}</strong><span>Clients</span></div>
+              <div><strong>{totalClients}</strong><span>{t('Clients')}</span></div>
             </div>
           </button>
         {/if}
@@ -1362,12 +1361,12 @@
         {#if showMemberRequestsCard}
           <button type="button" class="v-card ring-card" onclick={() => onNav?.('requests-queue')}>
             <div class="dbl-ring cyan"><Inbox size={21} /></div>
-            <h3>My Requests</h3>
-            <p class="card-desc">Household Request Queue</p>
+            <h3>{t('My Requests')}</h3>
+            <p class="card-desc">{t('Household Request Queue')}</p>
             <div class="stat-duo tnum">
-              <div><strong>{summary?.requests?.pending_mine ?? 0}</strong><span>Pending</span></div>
+              <div><strong>{summary?.requests?.pending_mine ?? 0}</strong><span>{t('Pending')}</span></div>
               <div class="sep"></div>
-              <div><strong>{summary?.upcoming?.total ?? 0}</strong><span>Upcoming</span></div>
+              <div><strong>{summary?.upcoming?.total ?? 0}</strong><span>{t('Upcoming')}</span></div>
             </div>
           </button>
         {/if}
@@ -1375,12 +1374,12 @@
         {#if showMemberPlayerCard}
           <button type="button" class="v-card ring-card" onclick={() => onNav?.('media-player')}>
             <div class="dbl-ring emerald"><PlayCircle size={21} /></div>
-            <h3>Web Player</h3>
-            <p class="card-desc">Direct-Play Streaming</p>
+            <h3>{t('Web Player')}</h3>
+            <p class="card-desc">{t('Direct-Play Streaming')}</p>
             <div class="stat-duo tnum">
-              <div><strong>{continueWatching.length}</strong><span>In Progress</span></div>
+              <div><strong>{continueWatching.length}</strong><span>{t('In Progress')}</span></div>
               <div class="sep"></div>
-              <div><strong>{totalAvailable}</strong><span>Playable</span></div>
+              <div><strong>{totalAvailable}</strong><span>{t('Playable')}</span></div>
             </div>
           </button>
         {/if}

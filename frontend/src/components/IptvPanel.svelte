@@ -95,6 +95,8 @@
   const GUIDE_STEP = 60;
   const GUIDE_MAX = 250;
   let guideLimit = $state(GUIDE_STEP);
+  let channelsPagerEl = $state(null);
+  let guidePagerEl = $state(null);
 
   // ── Sources manager state ─────────────────────────────────────────────────
   let playlists = $state([]);
@@ -174,6 +176,36 @@
     void groupFilter;
     void favOnly;
     guideLimit = GUIDE_STEP;
+  });
+
+  $effect(() => {
+    const el = channelsPagerEl;
+    const more = hasMoreChannels;
+    const busyLoad = loadingMore;
+    const err = loadError;
+    void channels.length;
+    if (!el || !more || busyLoad || err || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        loadChannels(true, { append: true, refreshSummary: false });
+      }
+    }, { rootMargin: '420px 0px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  });
+
+  $effect(() => {
+    const el = guidePagerEl;
+    const more = guideRows.length > visibleGuideRows.length;
+    void guideLimit;
+    if (!el || !more || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        guideLimit += GUIDE_STEP;
+      }
+    }, { rootMargin: '420px 0px' });
+    obs.observe(el);
+    return () => obs.disconnect();
   });
 
   function applyFilterChange() {
@@ -1536,10 +1568,10 @@
         {/each}
       </div>
       {#if hasMoreChannels}
-        <div class="pager-bar">
+        <div class="pager-bar" bind:this={channelsPagerEl}>
           <span class="muted tnum">{t('Showing')} {channels.length.toLocaleString(uiLocale())} {t('of')} {matchedTotal.toLocaleString(uiLocale())} {t('channels')}</span>
           <button type="button" class="v-btn-ghost sm-p" disabled={loadingMore} onclick={() => loadChannels(true, { append: true, refreshSummary: false })}>
-            {t('Load {count} more channels').replace('{count}', String(Math.min(PAGE_STEP, matchedTotal - channels.length)))}
+            {loadingMore ? t('Loading…') : t('Load {count} more channels').replace('{count}', String(Math.min(PAGE_STEP, matchedTotal - channels.length)))}
           </button>
         </div>
       {/if}
@@ -1607,7 +1639,7 @@
           </div>
         </div>
         {#if guideRows.length > visibleGuideRows.length}
-          <div class="pager-bar">
+          <div class="pager-bar" bind:this={guidePagerEl}>
             <span class="muted tnum">{t('Showing')} {visibleGuideRows.length} {t('of')} {guideRows.length} {t('guide channels')}</span>
             <button type="button" class="v-btn-ghost sm-p" onclick={() => (guideLimit += GUIDE_STEP)}>
               {t('Load {count} more guide channels').replace('{count}', String(Math.min(GUIDE_STEP, guideRows.length - visibleGuideRows.length)))}

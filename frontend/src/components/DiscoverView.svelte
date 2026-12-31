@@ -464,7 +464,10 @@
   // Infinite scroll observer on bottom sentinel element.
   $effect(() => {
     const el = sentinelEl;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const busy = loadingPage;
+    const more = hasMore;
+    void pageItems.length;
+    if (!el || busy || !more || typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -1084,13 +1087,9 @@
   }
   @media (max-width: 720px) {
     .pref-bar {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      flex-wrap: wrap;
+      overflow-x: visible;
     }
-    .pref-bar::-webkit-scrollbar { display: none; }
-    .pref-bar > :global(*) { flex-shrink: 0; }
   }
   .pref-ic { display: inline-flex; color: #818cf8; padding: 0 2px; }
   .pref-sel {
@@ -1294,7 +1293,7 @@
     background: linear-gradient(160deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
   }
   .wall-type { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px; font-size: 0.62rem; font-weight: 800; background: rgba(15, 23, 42, 0.82); color: #fbbf24; }
-  .wall-type.tv { color: #a5b4fc; }
+  .wall-type.tv { color: var(--cyan); }
   .wall-quick-acts {
     position: absolute;
     left: 8px;

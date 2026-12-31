@@ -8,11 +8,18 @@ const source = readFileSync(fileURLToPath(new URL('./LibraryView.svelte', import
 function escapeClosesTitle(open) {
   const handler = source.match(/\n  function handleWindowKeydown\([\s\S]*?\n  }\n/)[0];
   return new Function('open', `
-    const { detailTarget = null, searchModalTarget = null, removeTarget = null, onDemandTarget = null } = open;
+    const {
+      detailTarget = null,
+      searchModalTarget = null,
+      removeTarget = null,
+      onDemandTarget = null,
+      confirmState = { open: false },
+      defaultPrevented = false,
+    } = open;
     let closed = false;
     function closeDetail() { closed = true; }
     ${handler}
-    handleWindowKeydown({ key: 'Escape' });
+    handleWindowKeydown({ key: 'Escape', defaultPrevented });
     return closed;
   `)(open);
 }
@@ -28,5 +35,7 @@ describe('Escape in the library title window', () => {
     expect(escapeClosesTitle({ detailTarget, searchModalTarget: {} })).toBe(false);
     expect(escapeClosesTitle({ detailTarget, removeTarget: {} })).toBe(false);
     expect(escapeClosesTitle({ detailTarget, onDemandTarget: {} })).toBe(false);
+    expect(escapeClosesTitle({ detailTarget, confirmState: { open: true } })).toBe(false);
+    expect(escapeClosesTitle({ detailTarget, defaultPrevented: true })).toBe(false);
   });
 });

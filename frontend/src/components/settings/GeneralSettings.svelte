@@ -342,7 +342,7 @@
     {:else if draft.auth_mode === 'proxy_auth'}
       <div class="probe-banner ok" style="margin-top: 12px;">
         <ShieldCheck size={15} />
-        <span><strong>Reverse Proxy SSO:</strong> Configure your proxy IP/CIDR and identity header under <strong>2FA &amp; Privacy → Reverse Proxy &amp; Hosting</strong>. Password login and API keys stay active as break-glass recovery.</span>
+        <span><strong>{t('Reverse Proxy SSO:')}</strong> {t('Configure your proxy IP/CIDR and identity header under')} <strong>{t('2FA & Privacy → Reverse Proxy & Hosting')}</strong>. {t('Password login and API keys stay active as break-glass recovery.')}</span>
       </div>
     {/if}
 

@@ -301,8 +301,8 @@
 <section class="v-card">
   <div class="card-top">
     <div>
-      <h3>Reverse Proxy &amp; Self-Hosted Networking</h3>
-      <p class="sub">Peer-gated <code>X-Forwarded-*</code> trust, auto-Secure HTTPS cookies, subpath Base URL, and CSRF origins for Nginx, Caddy, Traefik, and Cloudflare Tunnel.</p>
+      <h3>Reverse Proxy &amp; Hosting</h3>
+      <p class="sub">Connect Vibarr behind Nginx, Caddy, Traefik, or Cloudflare Tunnel so it knows your public address, visitor IPs, and HTTPS status.</p>
     </div>
     {#if hostingMeta}
       <span class="v-pill tnum" class:emerald={hostingMeta.trusted_peer}>
@@ -344,14 +344,14 @@
         </select>
       </label>
       <div class="v-field">
-        <label class="v-field-label" for="host-trusted-proxies">Trusted Proxy CIDRs (comma-separated)</label>
+        <label class="v-field-label" for="host-trusted-proxies">Proxy IP Addresses (advanced)</label>
         <input id="host-trusted-proxies" name="host_trusted_proxies" class="v-input mono" type="text" bind:value={hostingProxiesText} placeholder="127.0.0.1/32, ::1/128" disabled={!hostingLoaded} />
         <div class="host-chips-row" style="margin-top: 4px;">
           {#each trustedProxyPresets as pr}
             <button type="button" class="host-chip" disabled={!hostingLoaded} onclick={() => applyProxyPreset(pr)}>{t(pr.label)}</button>
           {/each}
         </div>
-        <span class="v-field-hint">Only peers inside these CIDRs may supply <code>X-Forwarded-*</code> or ForwardAuth identity headers.</span>
+        <span class="v-field-hint">Only proxies at these IP addresses or ranges can pass visitor IPs or reverse-proxy sign-in headers.</span>
         {#if hasWideProxyCIDR}
           <span class="v-field-hint" style="color:#fbbf24;" role="status">
             {t('Warning: A subnet wider than a single proxy IP (/32 or /128) trusts every device in that range to supply forwarded IP and Reverse Proxy Auth identity headers. Pin your proxy’s exact IP if using Reverse Proxy Auth.')}
@@ -359,7 +359,7 @@
         {/if}
       </div>
       <label class="v-field">
-        <span class="v-field-label">Trusted HTTPS Origins (CSRF Allowlist)</span>
+        <span class="v-field-label">Your Public HTTPS Address(es)</span>
         <input id="host-trusted-origins" name="host_trusted_origins" class="v-input mono" type="text" bind:value={hostingOriginsText} placeholder="https://vibarr.example.com" disabled={!hostingLoaded} />
       </label>
       <label class="v-field">

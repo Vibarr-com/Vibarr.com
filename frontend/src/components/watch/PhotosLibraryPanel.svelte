@@ -49,6 +49,7 @@
   let loadingMore = $state(false);
   let shuffleBusy = $state(false);
   let loadError = $state('');
+  let loadMoreError = $state('');
 
   // Lightbox & Slideshow state
   let lightboxOpen = $state(false);
@@ -114,10 +115,12 @@
     const nextOffset = append ? offset + PAGE_LIMIT : 0;
     if (append) {
       loadingMore = true;
+      loadMoreError = '';
     } else {
       loading = items.length === 0;
+      loadError = '';
+      loadMoreError = '';
     }
-    loadError = '';
 
     const qs = buildPhotosLibraryQuery({
       rootId: activeAlbum?.root_id || selectedRootId,
@@ -136,7 +139,11 @@
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         if (seq !== reqSeq) return;
-        loadError = d.detail || `${t('Could not load photos library')} (HTTP ${res.status}).`;
+        if (append) {
+          loadMoreError = d.detail || t('Could not load more photos.');
+        } else {
+          loadError = d.detail || t('Could not load photos library.');
+        }
         return;
       }
       const d = await res.json();
@@ -164,7 +171,11 @@
       }
     } catch {
       if (!destroyed && seq === reqSeq) {
-        loadError = t('Network error loading photos library.');
+        if (append) {
+          loadMoreError = t('Could not load more photos.');
+        } else {
+          loadError = t('Network error loading photos library.');
+        }
       }
     } finally {
       if (!destroyed && seq === reqSeq) {
@@ -191,6 +202,7 @@
   function openAlbum(album) {
     activeAlbum = album;
     viewTab = 'all';
+    items = [];
     void loadLibrary();
   }
 
@@ -393,7 +405,7 @@
     if (typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
-      if (hasMore && !loading && !loadingMore) {
+      if (hasMore && !loading && !loadingMore && !loadMoreError) {
         void loadLibrary({ append: true });
       }
     }, { rootMargin: '420px 0px' });
@@ -410,6 +422,10 @@
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
+      if (showInfo) {
+        showInfo = false;
+        return;
+      }
       closeLightbox();
       return;
     }
@@ -621,12 +637,12 @@
     </p>
   {/if}
 
-  {#if loading && items.length === 0 && albums.length === 0}
+  {#if loading && items.length === 0 && (viewTab !== 'albums' || albums.length === 0)}
     <div class="v-card ph-empty">
       <RefreshCw size={22} class="ph-spin" />
       <p>{t('Loading your photos and GIFs…')}</p>
     </div>
-  {:else if loadError}
+  {:else if loadError && items.length === 0}
     <div class="v-card ph-empty">
       <p class="ph-err" role="alert">{loadError}</p>
       <button type="button" class="v-btn ph-sm" onclick={() => loadLibrary()}>
@@ -743,18 +759,32 @@
 
     {#if hasMore}
       <div class="ph-more" use:autoLoadMorePhotos>
-        <button
-          type="button"
-          class="v-btn-ghost ph-more-btn"
-          disabled={loadingMore}
-          onclick={() => loadLibrary({ append: true })}
-        >
-          {#if loadingMore}
-            <RefreshCw size={14} class="ph-spin" /> {t('Loading…')}
-          {:else}
-            {t('Load more')} ({fmtNum(items.length)} / {fmtNum(total)})
-          {/if}
-        </button>
+        {#if loadMoreError}
+          <div class="ph-more-err" role="alert">
+            <span class="ph-err">{loadMoreError}</span>
+            <button
+              type="button"
+              class="v-btn-ghost ph-sm"
+              disabled={loadingMore}
+              onclick={() => loadLibrary({ append: true })}
+            >
+              <RefreshCw size={14} /> {t('Retry')}
+            </button>
+          </div>
+        {:else}
+          <button
+            type="button"
+            class="v-btn-ghost ph-more-btn"
+            disabled={loadingMore}
+            onclick={() => loadLibrary({ append: true })}
+          >
+            {#if loadingMore}
+              <RefreshCw size={14} class="ph-spin" /> {t('Loading…')}
+            {:else}
+              {t('Load more')} ({fmtNum(items.length)} / {fmtNum(total)})
+            {/if}
+          </button>
+        {/if}
       </div>
     {/if}
   {/if}
@@ -1085,6 +1115,7 @@
   .ph-tile:hover .ph-tile-cap, .ph-tile:focus-visible .ph-tile-cap { opacity: 1; }
 
   .ph-more { display: flex; justify-content: center; padding: 6px 0; }
+  .ph-more-err { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 0.84rem; }
   .ph-more-btn { height: 38px; padding: 0 18px; display: inline-flex; align-items: center; gap: 7px; }
 
   /* Full-Screen Lightbox */

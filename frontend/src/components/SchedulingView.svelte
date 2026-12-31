@@ -4,11 +4,12 @@
   import { friendlySummary } from './scheduleSummary.js';
   import { onMount, onDestroy } from 'svelte';
   import {
-    ArrowLeft, CalendarClock, Recycle, History, Play, Plus, X, Trash2,
+    ArrowLeft, CalendarClock, Recycle, History, Play, Plus, Save, X, Trash2,
     ShieldCheck, AlertTriangle, Eye, Clock, CheckCircle2, RotateCcw, BookmarkCheck, HardDrive
   } from '@lucide/svelte';
   import NumericSelect from './NumericSelect.svelte';
   import { router } from '../lib/stores/router.svelte.js';
+  import { confirmAction } from '../lib/stores/confirm.svelte.js';
 
   let { initialTab = 'schedules', workspaceProfile = null, onBack, onNotice } = $props();
 
@@ -305,7 +306,15 @@
   // A scheduled run deletes only when both this schedule and the rule are live.
   async function toggleCleanupSchedule(sc) {
     const isDry = sc.payload?.dry_run !== false;
-    if (isDry && !confirm(t('Let scheduled cleanup delete files? Each run will move files that match your armed rules to the recycle bin, and permanently delete recycle bin files whose restore time has passed.'))) return;
+    if (isDry) {
+      const ok = await confirmAction({
+        title: t('Storage Cleanup'),
+        message: t('Let scheduled cleanup delete files? Each run will move files that match your armed rules to the recycle bin, and permanently delete recycle bin files whose restore time has passed.'),
+        confirmLabel: t('Arm Live'),
+        tone: 'warning',
+      });
+      if (!ok) return;
+    }
     await updateSchedule(sc, { payload: { ...(sc.payload || {}), dry_run: !isDry } });
   }
 
@@ -350,7 +359,13 @@
 
   async function purgeTrash(item) {
     if (busyTrashId === item.id) return;
-    if (!confirm(tf('Permanently delete “{name}” from the Recycle Bin? This cannot be undone.', { name: item.title_name || item.original_rel_path }))) return;
+    const ok = await confirmAction({
+      title: t('Delete Forever'),
+      message: tf('Permanently delete “{name}” from the Recycle Bin? This cannot be undone.', { name: item.title_name || item.original_rel_path }),
+      confirmLabel: t('Delete Forever'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     busyTrashId = item.id;
     try {
       const res = await fetch(`/api/v1/cleanup/trash/${item.id}`, { method: 'DELETE' });
@@ -448,9 +463,13 @@
     if (togglingRuleId === r.id) return;
     const nextDry = !r.dry_run;
     if (!nextDry) {
-      if (!confirm(`${t('Arm this cleanup rule for LIVE file deletion? Matching media will be pruned when the rule runs.')}\n\n${r.name}`)) {
-        return;
-      }
+      const ok = await confirmAction({
+        title: t('Arm Live'),
+        message: `${t('Arm this cleanup rule for LIVE file deletion? Matching media will be pruned when the rule runs.')}\n\n${r.name}`,
+        confirmLabel: t('Arm Live'),
+        tone: 'warning',
+      });
+      if (!ok) return;
     }
     togglingRuleId = r.id;
     try {
@@ -480,7 +499,13 @@
 
   async function deleteRule(r) {
     if (deletingRuleId) return;
-    if (!confirm(`${t('Delete this cleanup rule? Its settings cannot be recovered.')}\n\n${r.name}`)) return;
+    const ok = await confirmAction({
+      title: t('Delete rule'),
+      message: `${t('Delete this cleanup rule? Its settings cannot be recovered.')}\n\n${r.name}`,
+      confirmLabel: t('Delete'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     deletingRuleId = r.id;
     try {
       const res = await fetch(`/api/v1/cleanup/rules/${r.id}`, { method: 'DELETE' });
@@ -853,8 +878,16 @@
                     <button
                       type="button"
                       class="v-btn-ghost xs-b"
-                      onclick={() => {
-                        if (isDry && !confirm(t('Arm Automated Missing Hunt for LIVE grabs? Accepted releases will be pushed to your enabled download clients automatically.'))) return;
+                      onclick={async () => {
+                        if (isDry) {
+                          const ok = await confirmAction({
+                            title: t('Automated Missing Hunt'),
+                            message: t('Arm Automated Missing Hunt for LIVE grabs? Accepted releases will be pushed to your enabled download clients automatically.'),
+                            confirmLabel: t('Arm Live'),
+                            tone: 'warning',
+                          });
+                          if (!ok) return;
+                        }
                         updateSchedule(sc, { payload: { ...(sc.payload || {}), dry_run: !isDry, max_items_per_run: sc.payload?.max_items_per_run ?? 3 } });
                       }}
                     >
@@ -1031,7 +1064,7 @@
 
           <div class="form-foot">
             <button type="button" class="v-btn-ghost xs-b" onclick={() => (showAddRule = false)}>Cancel</button>
-            <button type="submit" class="v-btn xs-b"><Plus size={13} /> Save Dry-Run Rule</button>
+            <button type="submit" class="v-btn xs-b" disabled={creatingRule}><Save size={13} /> {#if creatingRule}{t('Saving…')}{:else}Save Rule (Preview Only){/if}</button>
           </div>
         </form>
       {/if}

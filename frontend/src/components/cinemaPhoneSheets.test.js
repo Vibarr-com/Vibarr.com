@@ -53,7 +53,7 @@ describe('panels opened from the full-screen phone player', () => {
   });
 
   it('shows why a report failed while the form is still open', () => {
-    for (const note of ['.pl-cast-note:has(+ .pl-issue-form)', '.odm-info-note:has(+ .odm-issue-box)']) {
+    for (const note of ['.pl-cast-note', '.odm-info-note:has(+ .odm-issue-box)']) {
       expect(rulesFor(`.cp-shell.cp-mobile-theater ~ ${note}`)).toMatch(/position:\s*fixed/);
     }
   });

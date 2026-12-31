@@ -43,15 +43,15 @@ describe('letting the cleanup schedule delete files', () => {
   }
 
   it('sends the live mode only after a yes and keeps the other settings', async () => {
-    const make = load('toggleCleanupSchedule', ['confirm', 't', 'updateSchedule']);
+    const make = load('toggleCleanupSchedule', ['confirmAction', 't', 'updateSchedule']);
     const sent = [];
     const save = (sc, patch) => sent.push(patch);
     const sc = { id: 4, task: 'smart_cleanup', payload: { dry_run: true, rule_ids: [2] } };
-    await make(() => false, (s) => s, save)(sc);
+    await make(async () => false, (s) => s, save)(sc);
     expect(sent).toEqual([]);
-    await make(() => true, (s) => s, save)(sc);
+    await make(async () => true, (s) => s, save)(sc);
     expect(sent).toEqual([{ payload: { dry_run: false, rule_ids: [2] } }]);
-    await make(() => { throw new Error('no question when switching off'); }, (s) => s, save)({ ...sc, payload: { dry_run: false } });
+    await make(async () => { throw new Error('no question when switching off'); }, (s) => s, save)({ ...sc, payload: { dry_run: false } });
     expect(sent[1]).toEqual({ payload: { dry_run: true } });
   });
 

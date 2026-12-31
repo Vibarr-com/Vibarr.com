@@ -6,6 +6,7 @@
     Download, Bell, Palette, Lock, PanelLeft, LogOut, KeyRound, Plus,
     ArrowLeftRight, X, Search, Cloud, AlertTriangle, CheckCircle2,
     Activity, Eye, SlidersHorizontal, EyeOff, AppWindow, Settings, LifeBuoy,
+    ArrowUpCircle,
   } from '@lucide/svelte';
   import { SNAP_PRESETS, vpnPillState } from './desktopConfig.js';
 
@@ -283,7 +284,7 @@
           <span>{systemPulse.live_watchers} {t('Watching')}</span>
         {:else}
           <Activity size={12} />
-          <span>{systemPulse ? `${Math.round(systemPulse.mem_alloc_mb || 0)} MB` : t('Pulse')}</span>
+          <span>{t('Pulse')}</span>
         {/if}
       </button>
 
@@ -540,30 +541,20 @@
       data-no-i18n
     >
       {#each LANGUAGES as l (l.code)}
-        <option value={l.code}>{l.flag} {l.name}</option>
+        <option value={l.code}>{l.flag} {l.short}</option>
       {/each}
     </select>
 
     {#if updateStatus?.update_available}
-      <button type="button" class="dt-ic-btn dt-update-btn" class:urgent={updateStatus.security_urgent} onclick={() => { closeMenus(); onOpenUpdate?.(); }} title={updateStatus.security_urgent ? t('Security Update Available') : t('Update Available')} aria-label={updateStatus.security_urgent ? t('Security Update Available') : t('Update Available')}>
-        <Sparkles size={13} />
+      <button type="button" class="dt-pill dt-update-btn" class:urgent={updateStatus.security_urgent} onclick={() => { closeMenus(); onOpenUpdate?.(); }} title={updateStatus.security_urgent ? t('Security Update Available') : t('Update Available')} aria-label={updateStatus.security_urgent ? t('Security Update Available') : t('Update Available')}>
+        <ArrowUpCircle size={13} />
+        <span>{t('Update')}</span>
       </button>
     {/if}
 
-    <button
-      type="button"
-      class="dt-ic-btn"
-      disabled={!lockAvailable}
-      onclick={() => { if (!lockAvailable) return; closeMenus(); onLockScreen?.(); }}
-      title={lockAvailable ? t('Lock Desktop Screen') : t('Password lock disabled in Local Bypass / No Login mode')}
-      aria-label={lockAvailable ? t('Lock Desktop Screen') : t('Password lock disabled')}
-    >
-      <Lock size={13} />
-    </button>
-
     <button type="button" class="dt-pill dt-mode-pill" onclick={() => { closeMenus(); onSwitchToClassic?.(); }} title={t('Switch to Classic Interface Mode')}>
       <PanelLeft size={12} />
-      <span>{t('Interface')}</span>
+      <span>{t('Classic view')}</span>
     </button>
 
     <div class="dt-menu-wrap">
