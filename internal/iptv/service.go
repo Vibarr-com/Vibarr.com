@@ -329,12 +329,14 @@ var (
 	iptv6to4Prefix       = netip.MustParsePrefix("2002::/16")
 	iptvAWSIMDS6         = netip.MustParseAddr("fd00:ec2::254")
 	iptvAzureWireV4      = netip.MustParseAddr("168.63.129.16")
+	iptvAlibabaIMDSV4    = netip.MustParseAddr("100.100.100.200")
 )
 
-// CheckDialAddress blocks cloud metadata (169.254.0.0/16, 168.63.129.16, fd00:ec2::254, NAT64-mapped),
-// link-local (fe80::/10), multicast, and unspecified (0.0.0.0 / ::) targets after DNS
-// resolution (defeating DNS rebinding). Loopback and RFC1918 LAN addresses remain allowed
-// so local tuners and proxies (HDHomeRun, Dispatcharr, Threadfin, Docker) work cleanly.
+// CheckDialAddress blocks cloud metadata (169.254.0.0/16, 168.63.129.16, 100.100.100.200,
+// fd00:ec2::254, NAT64-mapped), scoped IPv6, link-local (fe80::/10), multicast, and unspecified
+// (0.0.0.0 / ::) targets after DNS resolution (defeating DNS rebinding). Loopback and RFC1918 LAN
+// addresses remain allowed so local tuners and proxies (HDHomeRun, Dispatcharr, Threadfin, Docker)
+// work cleanly.
 func CheckDialAddress(address string) error {
 	host, _, err := net.SplitHostPort(address)
 	if err != nil {
@@ -345,27 +347,30 @@ func CheckDialAddress(address string) error {
 		return fmt.Errorf("invalid dial IP %q", host)
 	}
 	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		return fmt.Errorf("iptv dial blocked for scoped IPv6 address %s", addr.String())
+	}
 	if iptvNAT64LocalPrefix.Contains(addr) {
 		return fmt.Errorf("iptv dial blocked for local NAT64 address %s", addr.String())
 	}
 	if iptvNAT64Prefix.Contains(addr) {
 		b := addr.As16()
 		embedded := netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
-		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == iptvAzureWireV4 {
+		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == iptvAzureWireV4 || embedded == iptvAlibabaIMDSV4 {
 			return fmt.Errorf("iptv dial blocked for NAT64 forbidden address %s (%s)", addr.String(), embedded.String())
 		}
 	}
 	if iptv6to4Prefix.Contains(addr) {
 		b := addr.As16()
 		embedded := netip.AddrFrom4([4]byte{b[2], b[3], b[4], b[5]})
-		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == iptvAzureWireV4 {
+		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == iptvAzureWireV4 || embedded == iptvAlibabaIMDSV4 {
 			return fmt.Errorf("iptv dial blocked for 6to4 forbidden address %s (%s)", addr.String(), embedded.String())
 		}
 	}
 	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() {
 		return fmt.Errorf("iptv dial blocked for forbidden address %s", addr.String())
 	}
-	if addr == iptvAWSIMDS6 || addr == iptvAzureWireV4 {
+	if addr == iptvAWSIMDS6 || addr == iptvAzureWireV4 || addr == iptvAlibabaIMDSV4 {
 		return fmt.Errorf("iptv dial blocked for metadata address %s", addr.String())
 	}
 	return nil

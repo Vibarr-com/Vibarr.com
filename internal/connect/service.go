@@ -136,10 +136,22 @@ type QuickPollResult struct {
 
 type Service struct {
 	db           *db.Manager
+	graceMu      sync.RWMutex
+	graceFn      func(context.Context, int) int
 	seenMu       sync.Mutex
 	seenDraining bool
 	seenWG       sync.WaitGroup
 	lastSeenUp   map[int64]time.Time
+}
+
+// SetGraceResolver sets the resolver used to compute effective account-expiry grace days.
+func (s *Service) SetGraceResolver(fn func(context.Context, int) int) {
+	if s == nil {
+		return
+	}
+	s.graceMu.Lock()
+	s.graceFn = fn
+	s.graceMu.Unlock()
 }
 
 // CloseAsync stops admitting new throttled device last_seen_at writes without blocking.
@@ -713,7 +725,7 @@ func (s *Service) PollQuickConnect(ctx context.Context, pollSecret, clientIP str
 }
 
 // AuthenticateDevice validates a watch-only Device Token (`vbr_dev_...`) in constant time.
-func (s *Service) AuthenticateDevice(ctx context.Context, rawToken, clientIP string) (*AuthenticatedDevice, error) {
+func (s *Service) AuthenticateDevice(ctx context.Context, rawToken, clientIP string, appVersion ...string) (*AuthenticatedDevice, error) {
 	tok := strings.TrimSpace(rawToken)
 	if !strings.HasPrefix(tok, DeviceTokenPrefix) || len(tok) > 128 {
 		return nil, ErrDeviceUnauthorized
@@ -726,7 +738,15 @@ func (s *Service) AuthenticateDevice(ctx context.Context, rawToken, clientIP str
 	if subtle.ConstantTimeCompare([]byte(storedHash), []byte(wantHash)) != 1 {
 		return nil, ErrDeviceUnauthorized
 	}
-	s.touchLastSeen(authed.Device.ID, clientIP)
+	var rawVer string
+	if len(appVersion) > 0 {
+		rawVer = appVersion[0]
+	}
+	ver := sanitizeText(rawVer, 32)
+	s.touchLastSeen(authed.Device.ID, clientIP, ver, authed.Device.AppVersion)
+	if ver != "" {
+		authed.Device.AppVersion = ver
+	}
 	return authed, nil
 }
 
@@ -754,12 +774,13 @@ func (s *Service) loadActiveDevice(ctx context.Context, cond string, arg any) (*
 		autoApp           int
 		canStreamOnDemand int
 		canDownload       int
+		canViewPhotos     int
 		vpnWarnDismissed  int
 	)
 	err := s.db.ReadMain().QueryRowContext(ctx, `
 		SELECT d.id, d.user_id, d.device_name, d.platform, d.app_version, d.token_prefix, d.token_hash, d.last_ip, d.last_seen_at, d.created_at,
 		       u.id, u.username, u.role, u.weekly_quota, u.quota_period, u.max_streams, u.expires_at, u.grace_days, u.auto_approve, u.max_rating,
-		       u.can_stream_ondemand, u.can_download, u.ondemand_vpn_warn_dismissed
+		       u.can_stream_ondemand, u.can_download, u.can_view_photos, u.ondemand_vpn_warn_dismissed
 		FROM watch_devices d
 		INNER JOIN users u ON u.id = d.user_id
 		WHERE `+cond+` AND d.revoked_at = '' AND u.disabled = 0`,
@@ -767,7 +788,7 @@ func (s *Service) loadActiveDevice(ctx context.Context, cond string, arg any) (*
 	).Scan(
 		&dev.ID, &dev.UserID, &dev.DeviceName, &dev.Platform, &dev.AppVersion, &dev.TokenPrefix, &storedHash, &dev.LastIP, &dev.LastSeenAt, &dev.CreatedAt,
 		&u.ID, &u.Username, &u.Role, &u.WeeklyQuota, &u.QuotaPeriod, &u.MaxStreams, &u.ExpiresAt, &u.GraceDays, &autoApp, &u.MaxRating,
-		&canStreamOnDemand, &canDownload, &vpnWarnDismissed,
+		&canStreamOnDemand, &canDownload, &canViewPhotos, &vpnWarnDismissed,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, "", ErrDeviceUnauthorized
@@ -775,8 +796,13 @@ func (s *Service) loadActiveDevice(ctx context.Context, cond string, arg any) (*
 	if err != nil {
 		return nil, "", err
 	}
+	s.graceMu.RLock()
+	graceFn := s.graceFn
+	s.graceMu.RUnlock()
 	effGrace := u.GraceDays
-	if effGrace < 0 {
+	if graceFn != nil {
+		effGrace = graceFn(ctx, u.GraceDays)
+	} else if effGrace < 0 {
 		effGrace = 3
 	}
 	if hardExp, _, _ := auth.EvaluateAccountExpiry(u.Role, u.ExpiresAt, effGrace, time.Now().UTC()); hardExp {
@@ -786,6 +812,7 @@ func (s *Service) loadActiveDevice(ctx context.Context, cond string, arg any) (*
 	u.MaxStreams = auth.ClampMaxStreams(u.MaxStreams)
 	u.CanStreamOnDemand = u.Role == "owner" || canStreamOnDemand != 0
 	u.CanDownload = u.Role == "owner" || canDownload != 0
+	u.CanViewPhotos = u.Role == "owner" || canViewPhotos != 0
 	u.OnDemandVPNWarnDismissed = vpnWarnDismissed != 0
 	u.AutoApprove = autoApp != 0
 	u.AuthMethod = "watch_device"
@@ -794,12 +821,15 @@ func (s *Service) loadActiveDevice(ctx context.Context, cond string, arg any) (*
 	return &AuthenticatedDevice{Device: dev, User: &u}, storedHash, nil
 }
 
-// touchLastSeen records last_seen_at at most once every 5 minutes per device.
+// touchLastSeen records last_seen_at at most once every 5 minutes per device, or immediately
+// when a device reports a new app version.
 // Register on seenWG while holding seenMu so DrainAsync/CloseAsync can never race with Add(1).
-func (s *Service) touchLastSeen(deviceID int64, clientIP string) {
+func (s *Service) touchLastSeen(deviceID int64, clientIP, appVersion, currentVersion string) {
+	ver := sanitizeText(appVersion, 32)
+	versionChanged := ver != "" && ver != currentVersion
 	s.seenMu.Lock()
 	lastUp := s.lastSeenUp[deviceID]
-	shouldUpdate := !s.seenDraining && time.Since(lastUp) > 5*time.Minute
+	shouldUpdate := !s.seenDraining && (versionChanged || time.Since(lastUp) > 5*time.Minute)
 	if shouldUpdate {
 		s.lastSeenUp[deviceID] = time.Now()
 		s.seenWG.Add(1)
@@ -810,15 +840,18 @@ func (s *Service) touchLastSeen(deviceID int64, clientIP string) {
 	}
 	ip := sanitizeText(clientIP, 64)
 	now := nowRFC3339()
-	go func(id int64, ipAddr, ts string) {
+	go func(id int64, ipAddr, ts, appVer string) {
 		defer s.seenWG.Done()
 		uCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 		_ = s.db.WriteMain(uCtx, func(tx *sql.Tx) error {
-			_, err := tx.ExecContext(uCtx, "UPDATE watch_devices SET last_ip = ?, last_seen_at = ? WHERE id = ?", ipAddr, ts, id)
+			_, err := tx.ExecContext(uCtx,
+				"UPDATE watch_devices SET last_ip = ?, last_seen_at = ?, app_version = CASE WHEN ? <> '' THEN ? ELSE app_version END WHERE id = ?",
+				ipAddr, ts, appVer, appVer, id,
+			)
 			return err
 		})
-	}(deviceID, ip, now)
+	}(deviceID, ip, now, ver)
 }
 
 // RotateDeviceToken replaces the token of an active device. The old token stops working at once.

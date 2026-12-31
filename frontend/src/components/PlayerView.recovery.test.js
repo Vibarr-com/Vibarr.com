@@ -17,6 +17,7 @@ function playerAfterError(state) {
     fileKey: (f) => f.rel_path, activeHLSSessionId: '', sessionRestartedAt: 0, playTimeSec: 0,
     castSession: null, liveStartSec: 600, videoEl: { currentTime: 120, error: { code: 2 } },
     playbackQuality: 'auto', playbackMode: 'transcode', fallbackTriedFor: '', playbackError: '', pendingSeek: 0,
+    isOwner: true,
     errorRetry: { key: '', n: 0, at: 0 }, t: (s) => s, startLivePlaybackFor, autoFlagHardDecodeFailure, ...state,
   });
   vm.runInContext(source.slice(node.start, node.end), ctx);

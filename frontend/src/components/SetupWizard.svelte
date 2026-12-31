@@ -26,6 +26,18 @@
   let lockDesktopOff = $state(Boolean(savedShellChoice?.lockDesktopOff));
   let cloudCaps = $state(null);
   let finishing = $state(false);
+  let appVersion = $state('');
+
+  $effect(() => {
+    let active = true;
+    fetch('./api/v1/health', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d?.version) appVersion = String(d.version).replace(/^v/i, '');
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  });
 
   const canOfferDesktop = $derived(isDesktopScreen && !desktopDisabledByEnv);
   const desktopSelected = $derived(!desktopDisabledByEnv && !lockDesktopOff && selectedShell === 'desktop');
@@ -84,13 +96,18 @@
   let recoveryRefused = $state(false);
   let copiedRecovery = $state(false);
   let confirmedSaved = $state(false);
+  let allowOwnerResetFile = $state(false);
 
   // Step 6: Doctor / Ready
   let doctor = $state(null);
   let showAllChecks = $state(false);
-  // The finish step leads with what needs attention; passing checks stay behind a toggle.
+  // The finish step leads with real host/environment issues; expected first-run "not configured yet"
+  // warnings (indexers, downloaders, backups) are handled in the post-setup checklist and stay under "Show all checks".
+  const firstRunExpectedWarn = /^(indexers?\s+readiness|downloader\s+readiness|backup\s+freshness|connected\s+apps)$/i;
   let wizardChecks = $derived((doctor?.checks || []).filter((c) => savedSettings?.module_media_convert || !/gpu|transcod|ffmpeg/i.test(c.name || '')));
-  let attentionChecks = $derived(wizardChecks.filter((c) => c.status === 'warn' || c.status === 'error'));
+  let attentionChecks = $derived(
+    wizardChecks.filter((c) => c.status === 'error' || (c.status === 'warn' && !firstRunExpectedWarn.test((c.name || '').trim())))
+  );
 
   const showInterfaceStep = $derived(canOfferDesktop || desktopDisabledByEnv || step === 0.5 || selectedShell === 'desktop');
   const steps = $derived.by(() => {
@@ -245,6 +262,7 @@
       const patch = {
         ui_shell_mode: shellMode,
         desktop_locked_off: lockDesktopOff && shellMode === 'classic',
+        owner_reset_file_enabled: allowOwnerResetFile,
         setup_completed: true,
       };
       const res = await fetch('/api/v1/settings', {
@@ -302,8 +320,17 @@
     saveSetupShellChoice(selectedShell, lockDesktopOff);
   });
 
-  async function init2FA() {
-    if (!recoveryPassword || settingUp2FA) return;
+  async function init2FA(fromUser = false) {
+    if (settingUp2FA) return;
+    if (!recoveryPassword) {
+      if (fromUser) {
+        error = t('Enter your account password to display the authenticator QR code.');
+        if (typeof document !== 'undefined') {
+          document.getElementById('setupwizard-2fa-password')?.focus();
+        }
+      }
+      return;
+    }
     settingUp2FA = true;
     error = '';
     try {
@@ -486,7 +513,7 @@
         <div class="rail-logo-ring"><img src="./logo/256.png" alt="Vibarr" /></div>
         <div class="rail-brand-text">
           <h1 class="rail-title">Vibarr</h1>
-          <span class="rail-sub">{t('SETUP')}</span>
+          <span class="rail-sub">{t('SETUP')}{#if appVersion} · v{appVersion}{/if}</span>
         </div>
         <select id="setup-language" name="setup_language" class="rail-lang" aria-label={t('Interface Language')} title={t('Interface Language')} value={getLang()} onchange={(e) => setLang(e.currentTarget.value)} data-no-i18n>
           {#each LANGUAGES as l (l.code)}
@@ -513,7 +540,7 @@
         {/each}
       </ol>
 
-      <div class="rail-foot">{t('Powered by Vibarr')} · vibarr.com</div>
+      <div class="rail-foot">{t('Powered by Vibarr')}{#if appVersion} v{appVersion}{/if} · vibarr.com</div>
     </aside>
 
     <!-- Right Centered Frosted Glass Card -->
@@ -637,7 +664,7 @@
                 <span class="s-label"><Shield size={14} class="ic-gold" /> {t('One-Time Setup Token')}</span>
                 <input id="setupwizard-setup-token" name="setup_token" class="v-input" type="text" bind:value={setupToken} required placeholder={t('Paste token from server startup logs')} autocomplete="off" />
                 <span class="s-hint">{t('The one-time token is printed in the Vibarr startup logs. It proves that you run this server.')}</span>
-                <span class="s-hint">{t('Where to find it: Docker: run "docker logs vibarr". Unraid: Docker tab, click the Vibarr icon, then Logs. Linux service: run "sudo journalctl -u vibarr".')}</span>
+                <span class="s-hint">{t('Where to find it: Docker: run "docker logs vibarr". Unraid: Docker tab, click the Vibarr icon, then Logs. Linux service: run "sudo journalctl -u vibarr". macOS: ~/Library/Application Support/Vibarr/vibarr-app.log. Windows: the "Start Vibarr Server" window. Homebrew: $(brew --prefix)/var/log/vibarr.log.')}</span>
               </label>
             {/if}
 
@@ -678,8 +705,8 @@
               <label class="s-field">
                 <span class="s-label"><Lock size={14} class="ic-gold" /> {t('Enter your account password to display the authenticator QR code.')}</span>
                 <div class="step-actions" style="margin-top: 4px;">
-                  <input id="setupwizard-2fa-password" name="setupwizard_2fa_password" class="v-input" type="password" autocomplete="current-password" placeholder={t('Current password')} bind:value={recoveryPassword} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); init2FA(); } }} />
-                  <button type="button" class="v-btn-ghost" disabled={settingUp2FA} onclick={init2FA}>{settingUp2FA ? t('Loading…') : t('Show QR Code')}</button>
+                  <input id="setupwizard-2fa-password" name="setupwizard_2fa_password" class="v-input" type="password" autocomplete="current-password" placeholder={t('Current password')} bind:value={recoveryPassword} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); init2FA(true); } }} />
+                  <button type="button" class="v-btn-ghost" disabled={settingUp2FA} onclick={() => init2FA(true)}>{settingUp2FA ? t('Loading…') : t('Show QR Code')}</button>
                 </div>
               </label>
             {/if}
@@ -756,13 +783,38 @@
             {/if}
 
             <div class="rec-panel">
-              <div class="rec-warn">
-                <ShieldCheck size={18} class="ic-gold" />
-                <p>
-                  {t('Locked out later? On the machine that runs Vibarr, put a text file named')}
-                  <code class="rec-file">reset-owner-password</code>
-                  {t('in the config folder with the new password on its first line, then restart Vibarr. The file is deleted after use and two-factor sign-in is switched off until you set it up again.')}
-                </p>
+              <div class="rec-reset-opt">
+                <label class="rec-reset-toggle" for="setup-allow-owner-reset-file">
+                  <input
+                    id="setup-allow-owner-reset-file"
+                    name="setup_allow_owner_reset_file"
+                    type="checkbox"
+                    bind:checked={allowOwnerResetFile}
+                  />
+                  <span class="rec-reset-copy">
+                    <span class="rec-reset-head">
+                      <strong>{t('Allow local file password reset')}</strong>
+                      <span class="v-pill cyan">{t('Off by default for security')}</span>
+                    </span>
+                    <span class="rec-reset-desc">
+                      {t('Allow resetting the owner password by placing a file named')}
+                      <code class="rec-file">reset-owner-password</code>
+                      {t('in the config folder and restarting Vibarr. This choice is locked when setup finishes and cannot be changed afterward.')}
+                    </span>
+                  </span>
+                </label>
+
+                {#if allowOwnerResetFile}
+                  <div class="rec-reset-danger" role="alert">
+                    <AlertTriangle size={17} />
+                    <p>
+                      <strong>{t('Security warning:')}</strong>
+                      {t('Anyone with write access to the Vibarr config folder can replace the owner password and turn off two-factor sign-in by placing a')}
+                      <code class="rec-file">reset-owner-password</code>
+                      {t('file there and restarting Vibarr. Once setup completes, this setting is permanently locked and cannot be turned off.')}
+                    </p>
+                  </div>
+                {/if}
               </div>
 
               {#if totpVerified}
@@ -1092,8 +1144,23 @@
     flex-direction: column;
     gap: 14px;
   }
-  .rec-warn { display: flex; gap: 10px; align-items: flex-start; font-size: 0.83rem; color: #b7c8e0; line-height: 1.5; }
-  .rec-warn p { margin: 0; }
+  .rec-reset-opt { display: flex; flex-direction: column; gap: 10px; }
+  .rec-reset-toggle {
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.22); cursor: pointer;
+  }
+  .rec-reset-toggle input { width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; }
+  .rec-reset-copy { display: flex; flex-direction: column; gap: 5px; }
+  .rec-reset-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: #f8fafc; }
+  .rec-reset-desc { font-size: 0.8rem; color: #b7c8e0; line-height: 1.5; }
+  .rec-reset-danger {
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 10px;
+    background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(248, 113, 113, 0.42);
+    color: #fecaca; font-size: 0.81rem; line-height: 1.5;
+  }
+  .rec-reset-danger :global(svg) { flex-shrink: 0; margin-top: 2px; color: #f87171; }
+  .rec-reset-danger p { margin: 0; }
+  .rec-reset-danger strong { color: #fee2e2; }
   .rec-file { font-family: ui-monospace, monospace; color: var(--gold); overflow-wrap: anywhere; }
   .rec-plate {
     padding: 16px;

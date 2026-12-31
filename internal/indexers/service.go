@@ -142,6 +142,7 @@ var (
 	indexerCGNATPrefix      = netip.MustParsePrefix("100.64.0.0/10")
 	indexerAWSIMDS6         = netip.MustParseAddr("fd00:ec2::254")
 	indexerAzureWireV4      = netip.MustParseAddr("168.63.129.16")
+	indexerAlibabaIMDSV4    = netip.MustParseAddr("100.100.100.200")
 )
 
 func unwrapIndexerAddr(a netip.Addr) (netip.Addr, bool) {
@@ -239,27 +240,30 @@ func CheckDialAddress(address string) error {
 		return fmt.Errorf("invalid dial IP %q", host)
 	}
 	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		return fmt.Errorf("dial blocked for scoped IPv6 address %s", addr.String())
+	}
 	if indexerLocalNAT64Prefix.Contains(addr) {
 		return fmt.Errorf("dial blocked for local NAT64 address %s", addr.String())
 	}
 	if indexerNAT64Prefix.Contains(addr) {
 		b := addr.As16()
 		embedded := netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
-		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == indexerAzureWireV4 {
+		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == indexerAzureWireV4 || embedded == indexerAlibabaIMDSV4 {
 			return fmt.Errorf("dial blocked for NAT64 forbidden address %s (%s)", addr.String(), embedded.String())
 		}
 	}
 	if indexerSixToFourPrefix.Contains(addr) {
 		b := addr.As16()
 		embedded := netip.AddrFrom4([4]byte{b[2], b[3], b[4], b[5]})
-		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == indexerAzureWireV4 {
+		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() || embedded == indexerAzureWireV4 || embedded == indexerAlibabaIMDSV4 {
 			return fmt.Errorf("dial blocked for 6to4 forbidden address %s (%s)", addr.String(), embedded.String())
 		}
 	}
 	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() {
 		return fmt.Errorf("dial blocked for forbidden address %s", addr.String())
 	}
-	if addr == indexerAWSIMDS6 || addr == indexerAzureWireV4 {
+	if addr == indexerAWSIMDS6 || addr == indexerAzureWireV4 || addr == indexerAlibabaIMDSV4 {
 		return fmt.Errorf("dial blocked for metadata address %s", addr.String())
 	}
 	return nil

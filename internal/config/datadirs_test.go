@@ -81,26 +81,56 @@ func TestConfigFolderOnTheWindowsDriveIsNotTheContainerVolume(t *testing.T) {
 	cases := []struct {
 		name                   string
 		goos                   string
+		osDefault              string
 		writable, holdsInstall func(string) bool
 		want                   bool
 	}{
-		{`an unrelated C:\config folder`, "windows", yes, no, false},
-		{"no such folder on Windows", "windows", no, no, false},
-		{"an install already living there on Windows keeps working", "windows", yes, yes, true},
-		{"container volume on Linux", "linux", yes, no, true},
-		{"no volume on Linux", "linux", no, no, false},
-		{"macOS", "darwin", yes, no, true},
-		{"FreeBSD", "freebsd", yes, no, true},
+		{`an unrelated C:\config folder`, "windows", `C:\ProgramData\Vibarr`, yes, no, false},
+		{"no such folder on Windows", "windows", `C:\ProgramData\Vibarr`, no, no, false},
+		{"an install already living there on Windows keeps working", "windows", `C:\ProgramData\Vibarr`, yes, yes, true},
+		{"container volume on Linux", "linux", "/home/u/.config/vibarr", yes, no, true},
+		{"no volume on Linux", "linux", "/home/u/.config/vibarr", no, no, false},
+		{"macOS", "darwin", filepath.Join(t.TempDir(), "Library", "Application Support", "Vibarr"), yes, no, true},
+		{"FreeBSD", "freebsd", "/home/u/.config/vibarr", yes, no, true},
 	}
 	for _, tc := range cases {
-		if got := hasContainerConfigDir(tc.goos, tc.writable, tc.holdsInstall); got != tc.want {
+		if got := hasContainerConfigDir(tc.goos, tc.osDefault, tc.writable, tc.holdsInstall); got != tc.want {
 			t.Errorf("%s: container config folder = %v, want %v", tc.name, got, tc.want)
 		}
 	}
 	probed := false
-	hasContainerConfigDir("windows", func(string) bool { probed = true; return true }, no)
+	hasContainerConfigDir("windows", `C:\ProgramData\Vibarr`, func(string) bool { probed = true; return true }, no)
 	if probed {
 		t.Fatal("Windows must not write a probe file into a config folder on the current drive")
+	}
+}
+
+func TestContainerConfigDirDoesNotShadowExistingOSDefaultInstall(t *testing.T) {
+	const osDefault = "/home/user/.config/vibarr"
+	writable := func(dir string) bool { return dir == containerConfigDir }
+
+	// Empty writable /config must not shadow an existing install in the OS default directory.
+	onlyOSDefault := func(dir string) bool { return dir == osDefault }
+	for _, goos := range []string{"linux", "darwin"} {
+		if hasContainerConfigDir(goos, osDefault, writable, onlyOSDefault) {
+			t.Errorf("%s: empty writable /config shadowed existing install in %s", goos, osDefault)
+		}
+	}
+
+	// An existing install in /config still wins even if osDefault also has a database.
+	both := func(dir string) bool { return dir == containerConfigDir || dir == osDefault }
+	for _, goos := range []string{"linux", "darwin", "windows"} {
+		if !hasContainerConfigDir(goos, osDefault, writable, both) {
+			t.Errorf("%s: existing install in /config was not selected", goos)
+		}
+	}
+
+	// Fresh container with writable /config and no OS default install still selects /config on Unix.
+	none := func(string) bool { return false }
+	for _, goos := range []string{"linux", "darwin"} {
+		if !hasContainerConfigDir(goos, osDefault, writable, none) {
+			t.Errorf("%s: writable /config without existing OS install should be selected", goos)
+		}
 	}
 }
 

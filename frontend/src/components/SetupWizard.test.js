@@ -45,8 +45,14 @@ describe('recovery key wording', () => {
     expect(block).toContain("sign in with your password and this key instead of the 6-digit code.')");
   });
 
-  it('names the reset file that does bring back a lost password', () => {
+  it('names the reset file and defaults local file reset to off with a warning when enabled', () => {
+    expect(source).toContain('let allowOwnerResetFile = $state(false);');
+    expect(block).toContain('id="setup-allow-owner-reset-file"');
+    expect(block).toContain('name="setup_allow_owner_reset_file"');
     expect(block).toContain('<code class="rec-file">reset-owner-password</code>');
+    expect(block).toContain('{#if allowOwnerResetFile}');
+    expect(block).toContain("t('Security warning:')");
+    expect(source).toContain('owner_reset_file_enabled: allowOwnerResetFile,');
   });
 
   it('asks for a key only when two-factor sign-in is on', () => {

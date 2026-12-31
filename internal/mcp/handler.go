@@ -97,10 +97,10 @@ type Deps struct {
 }
 
 // hasOwnerPrivilege reports whether u carries active owner privileges: an owner
-// session cookie or proxy_auth identity (never local_bypass or no_auth), or an owner API
-// key explicitly granted ScopeAdmin.
+// session cookie or proxy_auth identity (never local_bypass, no_auth, or pin_session),
+// or an owner API key explicitly granted ScopeAdmin.
 func hasOwnerPrivilege(u *auth.User) bool {
-	if u == nil || !u.IsOwner() || u.AuthMethod == "local_bypass" || u.AuthMethod == "no_auth" {
+	if u == nil || !u.IsOwner() || u.AuthMethod == "local_bypass" || u.AuthMethod == "no_auth" || u.AuthMethod == "pin_session" {
 		return false
 	}
 	if u.AuthMethod == "api_key" {

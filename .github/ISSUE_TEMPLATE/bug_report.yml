@@ -1,0 +1,79 @@
+name: Bug Report
+description: Report a bug, crash, or unexpected behavior in Vibarr
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+        **Security issues:** Please do **not** report vulnerabilities here — use [GitHub Security Advisories](https://github.com/Vibarr-com/Vibarr.com/security/advisories/new) instead.
+
+  - type: input
+    id: version
+    attributes:
+      label: Vibarr Version
+      description: Shown in Settings → System or via `vibarr --version`.
+      placeholder: "e.g. v0.0.454"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Install Method
+      options:
+        - Docker / Docker Compose
+        - Unraid
+        - macOS (.dmg / Vibarr.app)
+        - macOS (Homebrew)
+        - Windows (.msi / .exe)
+        - Linux (.deb — Debian / Ubuntu)
+        - Linux (.rpm — Fedora / RHEL / Rocky)
+        - Linux / FreeBSD (tarball / binary)
+        - Built from source
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Browser / Client
+      description: Host OS, reverse proxy (if any), and browser or Watch client.
+      placeholder: "e.g. Unraid 7.0, Cloudflare Tunnel, Safari on macOS 15"
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What Happened?
+      description: Clear summary of the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click '...'
+        3. See error '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (Sanitized)
+      description: Paste any relevant error messages or log lines. Please remove passwords, API keys, setup tokens, and private URLs/IPs first.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before Submitting
+      options:
+        - label: I searched existing issues to make sure this isn't already reported.
+          required: true
+        - label: I removed any passwords, API keys, tokens, or personal data from my logs/screenshots.
+          required: true

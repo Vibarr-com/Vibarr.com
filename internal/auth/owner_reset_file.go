@@ -28,6 +28,21 @@ type OwnerResetOutcome struct {
 	Detail   string
 }
 
+// isOwnerResetFileEnabled returns true only when owner_reset_file_enabled is explicitly set to true.
+func (s *Service) isOwnerResetFileEnabled(ctx context.Context) bool {
+	if s == nil || s.db == nil || s.db.Main == nil {
+		return false
+	}
+	var raw string
+	err := s.db.ReadMain().QueryRowContext(ctx,
+		"SELECT value_json FROM settings WHERE namespace = 'general' AND key = 'owner_reset_file_enabled'",
+	).Scan(&raw)
+	if err != nil {
+		return false
+	}
+	return strings.TrimSpace(raw) == "true"
+}
+
 // ConsumeOwnerResetFile applies a pending owner reset from the config folder, if one is waiting.
 // Every reset file is deleted before the password is changed so that a reset can never repeat on the
 // next start; when one cannot be deleted nothing is changed.
@@ -48,6 +63,11 @@ func (s *Service) ConsumeOwnerResetFile(ctx context.Context, configDir string) O
 	discarded := ""
 	for _, path := range paths[1:] {
 		discarded += fmt.Sprintf(" %s was also found; it was deleted without being used.", filepath.Base(path))
+	}
+	if !s.isOwnerResetFileEnabled(ctx) {
+		out.Detail = "Nothing was changed: local file password reset is permanently disabled on this server. It can only be enabled during initial setup."
+		writeOwnerResetResult(configDir, out.Detail)
+		return out
 	}
 	if readErr != nil {
 		out.Detail = "Nothing was changed: " + readErr.Error()

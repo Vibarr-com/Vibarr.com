@@ -62,6 +62,24 @@ func TestSelfScopeBehindProxyUsesListenPort(t *testing.T) {
 	}
 }
 
+func TestSelfScopeBlocksCDPPortOnAnyHost(t *testing.T) {
+	sc := selfScope{host: "media.example.com", listenPort: 9705, cdpPort: "41234"}
+	if !sc.ports()["41234"] {
+		t.Fatalf("ports() missing cdpPort 41234: %+v", sc.ports())
+	}
+	for raw, want := range map[string]bool{
+		"http://127.0.0.1:41234/json/list":   true,
+		"ws://127.0.0.1:41234/devtools/page": true,
+		"http://rebind.evil.test:41234/json": true,
+		"ws://rebind.evil.test:41234/":       true,
+		"http://rebind.evil.test:8080/":      false,
+	} {
+		if got := sc.matches(context.Background(), mustURL(t, raw)); got != want {
+			t.Errorf("matches(%q) = %v, want %v", raw, got, want)
+		}
+	}
+}
+
 func TestListenPortIsLearnedFromTheConnection(t *testing.T) {
 	m := NewManager(t.TempDir())
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

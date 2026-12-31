@@ -50,36 +50,51 @@ func doSetupReq(h http.Handler, method, path, body, remoteAddr string, headers m
 	return rec
 }
 
-// A forwarder that adds no headers makes an internet visitor look like this machine or like a
-// device at home, so every first-run setup must prove it comes from whoever runs the server.
-func TestFirstRunSetupNeedsTheTokenAtHomeToo(t *testing.T) {
-	srv, h := newFreshSetupTestServer(t)
+// Direct localhost and private LAN visits with a local Host header and zero forwarding headers
+// can complete first-run setup without hunting for the log token, while DNS-rebinding public Host
+// headers, reverse-proxied visits, and public WAN peers still require the one-time setup token.
+func TestFirstRunSetupLocalConvenienceAndRebindGuard(t *testing.T) {
+	t.Setenv("VIBARR_SETUP_TOKEN", "")
+	_, h := newFreshSetupTestServer(t)
+
+	// Rebound public Host header on loopback MUST still require the token.
+	rebindHdr := map[string]string{"Host": "attacker.example.com"}
+	var st map[string]any
+	rec := doSetupReq(h, http.MethodGet, "/api/v1/auth/status", "", "127.0.0.1:43210", rebindHdr)
+	if err := json.Unmarshal(rec.Body.Bytes(), &st); err != nil {
+		t.Fatalf("auth/status = %d %s", rec.Code, rec.Body.String())
+	}
+	if st["setup_required"] != true || st["setup_token_required"] != true {
+		t.Errorf("rebound host auth/status = %v, want setup_token_required=true", st)
+	}
+	rec = doSetupReq(h, http.MethodPost, "/api/v1/auth/setup", `{"username":"attacker","password":"StrongPassword!1"}`, "127.0.0.1:43210", rebindHdr)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("rebound host setup without token = %d %s, want 403", rec.Code, rec.Body.String())
+	}
+
+	// Direct localhost and private LAN visits do not require the token.
 	for _, tc := range []struct{ name, peer, host string }{
 		{"this machine", "127.0.0.1:43210", "localhost:9705"},
 		{"home network", "192.168.1.50:43210", "192.168.1.10:9705"},
-		{"another site's name", "127.0.0.1:43210", "attacker.example.com"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			hdr := map[string]string{"Host": tc.host}
-			var st map[string]any
-			rec := doSetupReq(h, http.MethodGet, "/api/v1/auth/status", "", tc.peer, hdr)
-			if err := json.Unmarshal(rec.Body.Bytes(), &st); err != nil {
-				t.Fatalf("auth/status = %d %s", rec.Code, rec.Body.String())
+			var localSt map[string]any
+			r := doSetupReq(h, http.MethodGet, "/api/v1/auth/status", "", tc.peer, map[string]string{"Host": tc.host})
+			if err := json.Unmarshal(r.Body.Bytes(), &localSt); err != nil {
+				t.Fatalf("auth/status = %d %s", r.Code, r.Body.String())
 			}
-			if st["setup_required"] != true || st["setup_token_required"] != true {
-				t.Errorf("auth/status = %v, want setup and its token required", st)
-			}
-			rec = doSetupReq(h, http.MethodPost, "/api/v1/auth/setup", `{"username":"attacker","password":"StrongPassword!1"}`, tc.peer, hdr)
-			if rec.Code != http.StatusForbidden {
-				t.Fatalf("setup without the token = %d %s, want 403", rec.Code, rec.Body.String())
+			if localSt["setup_required"] != true || localSt["setup_token_required"] != false {
+				t.Errorf("direct local auth/status = %v, want setup_token_required=false", localSt)
 			}
 		})
 	}
-	rec := doSetupReq(h, http.MethodPost, "/api/v1/auth/setup",
-		`{"username":"owner","password":"StrongPassword!1","setup_token":"`+srv.SetupToken()+`"}`,
+
+	// Direct localhost setup completes cleanly without a token.
+	rec = doSetupReq(h, http.MethodPost, "/api/v1/auth/setup",
+		`{"username":"owner","password":"StrongPassword!1"}`,
 		"127.0.0.1:43210", map[string]string{"Host": "localhost:9705"})
 	if rec.Code != http.StatusCreated {
-		t.Fatalf("setup with the token = %d %s, want 201", rec.Code, rec.Body.String())
+		t.Fatalf("direct local setup without token = %d %s, want 201", rec.Code, rec.Body.String())
 	}
 }
 

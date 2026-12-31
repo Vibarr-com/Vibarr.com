@@ -40,6 +40,7 @@
     initialTime = 0,
     initialLiveChannel = false,
     initialTitleId = 0,
+    initialEpisodeId = 0,
     initialMediaType = '',
     initialTab = '',
     isOwner = false,
@@ -998,7 +999,9 @@
       return;
     }
     autoFlagHardDecodeFailure(selected, err);
-    playbackError = `${t('Your browser cannot play this file format directly')} (${selected?.ext?.toUpperCase() || '?'}). ${t('Check Watch → Settings → Live Playback Transcoder or convert it under Media Convert.')}`;
+    playbackError = isOwner
+      ? `${t('Your browser cannot play this file format directly')} (${selected?.ext?.toUpperCase() || '?'}). ${t('Check Watch → Settings → Live Playback Transcoder or convert it under Media Convert.')}`
+      : `${t('Your browser cannot play this file format directly')} (${selected?.ext?.toUpperCase() || '?'}). ${t('Ask the server owner to enable live transcoding.')}`;
   }
 
   let streamURL = $derived.by(() => {
@@ -1346,7 +1349,7 @@
   let appliedInitialTitleKey = $state('');
   $effect(() => {
     if (loading || !initialTitleId) return;
-    const targetKey = `${initialMediaType || ''}:${initialTitleId}`;
+    const targetKey = `${initialMediaType || ''}:${initialTitleId}:${initialEpisodeId || 0}`;
     if (appliedInitialTitleKey === targetKey) return;
     const pool = initialMediaType === 'movie'
       ? catalog.movies
@@ -1360,8 +1363,17 @@
       viewMode = 'posters';
       openTitleKey = hit.key;
       // A link to a file starts that file by itself.
-      if (!initialPath && Number(initialTime) > 0 && hit.media_type === 'movie' && hit.primary) {
-        void pickFile(hit.primary, Number(initialTime));
+      if (!initialPath) {
+        if (hit.media_type === 'tv' && Number(initialEpisodeId) > 0) {
+          const ep = (hit.episodes || []).find((e) => Number(e.episode_id) === Number(initialEpisodeId));
+          if (ep?.primary) {
+            void pickFile(ep.primary, Number(initialTime) > 0 ? Number(initialTime) : null);
+          } else if (ep && canStreamOnDemand && ep.canStream) {
+            openOnDemandEpisode(hit, ep);
+          }
+        } else if (Number(initialTime) > 0 && hit.media_type === 'movie' && hit.primary) {
+          void pickFile(hit.primary, Number(initialTime));
+        }
       }
     }
   });
@@ -1465,9 +1477,26 @@
     return apiUrl(`/api/v1/player/download?path=${encodeURIComponent(file.rel_path)}${rootQS(file)}`);
   }
 
-  function downloadLocalFile(file) {
+  async function downloadLocalFile(file) {
     const url = localDownloadURL(file);
     if (!url || typeof document === 'undefined') return;
+    try {
+      const r = await fetch(url, { method: 'HEAD' });
+      if (!r.ok) {
+        if (r.status === 403) {
+          canDownload = false;
+          onNotice?.(t('Downloads are not enabled for your account.'));
+        } else if (r.status === 404) {
+          onNotice?.(t('This media file could not be found on the server.'));
+        } else {
+          onNotice?.(t('Could not start download. Please try again.'));
+        }
+        return;
+      }
+    } catch {
+      onNotice?.(t('Network error starting download.'));
+      return;
+    }
     const a = document.createElement('a');
     a.href = url;
     a.download = '';
@@ -2007,7 +2036,7 @@
           if (mySeq !== libraryLoadSeq) return;
         }
         const wantTitle = Number(initialTitleId) || 0;
-        if (wantTitle > 0 && appliedInitialTitleKey !== `${initialMediaType || ''}:${initialTitleId}` &&
+        if (wantTitle > 0 && appliedInitialTitleKey !== `${initialMediaType || ''}:${initialTitleId}:${initialEpisodeId || 0}` &&
             !files.some((f) => Number(f.title_id) === wantTitle) && !onDemandCatalog.some((o) => Number(o.title_id) === wantTitle)) {
           await loadLibraryExtra({ title_id: String(wantTitle) }, mySeq);
           if (mySeq !== libraryLoadSeq) return;

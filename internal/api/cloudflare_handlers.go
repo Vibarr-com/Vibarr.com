@@ -301,6 +301,10 @@ func writeCloudflareRefusal(w http.ResponseWriter, code, detail string) {
 // the new rule through Cloudflare (which proves the path works for the owner), or comes from a
 // browser on the machine Vibarr runs on. That keeps a typo from locking the owner out remotely.
 func (s *Server) handlePatchCloudflare(w http.ResponseWriter, r *http.Request) {
+	if caller, ok := auth.UserFromContext(r.Context()); !ok || caller == nil || caller.AuthMethod != "session" {
+		writeError(w, http.StatusForbidden, "Changing Cloudflare settings requires an interactive owner password session")
+		return
+	}
 	var in cloudflarePatch
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
@@ -351,16 +355,6 @@ func (s *Server) handlePatchCloudflare(w http.ResponseWriter, r *http.Request) {
 	if in.IdentityMap != nil {
 		if next.IdentityMap, err = s.resolveIdentityAccounts(r.Context(), next.IdentityMap); err != nil {
 			writeError(w, http.StatusBadRequest, err.Error())
-			return
-		}
-	}
-	identityConfigChanged := (next.IdentityLogin && !prev.IdentityLogin) ||
-		!slices.Equal(prev.IdentityMap, next.IdentityMap) ||
-		(next.IdentityLogin && (prev.TeamName != next.TeamName || prev.Audience != next.Audience || prev.Setup != next.Setup))
-	if identityConfigChanged {
-		caller, ok := auth.UserFromContext(r.Context())
-		if !ok || caller == nil || caller.AuthMethod != "session" {
-			writeError(w, http.StatusForbidden, "Changing Cloudflare identity sign-in requires an interactive owner password session")
 			return
 		}
 	}

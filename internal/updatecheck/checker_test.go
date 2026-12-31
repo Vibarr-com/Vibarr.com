@@ -135,6 +135,19 @@ func TestDetectInstallMethodAndUpgradeCommands(t *testing.T) {
 			if strings.TrimSpace(cmd) == "" || strings.TrimSpace(instr) == "" {
 				t.Fatalf("UpgradeGuideFor(%q) returned empty command or instructions", got)
 			}
+			if got == "macos" {
+				if !strings.Contains(cmd, "SHA256SUMS.txt") || !strings.Contains(cmd, "shasum -a 256 -c") {
+					t.Fatalf("macOS upgrade command missing SHA256 verification: %q", cmd)
+				}
+				if strings.Contains(cmd, "|| true") {
+					t.Fatalf("macOS upgrade command must not mask failures with || true: %q", cmd)
+				}
+			}
+			if got == "windows" {
+				if !strings.Contains(cmd, "SHA256SUMS.txt") || !strings.Contains(cmd, "Get-FileHash") {
+					t.Fatalf("Windows upgrade command missing SHA256 verification: %q", cmd)
+				}
+			}
 		})
 	}
 }

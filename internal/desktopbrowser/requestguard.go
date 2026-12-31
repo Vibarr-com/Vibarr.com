@@ -78,6 +78,9 @@ func (s selfScope) ports() map[string]bool {
 	} else {
 		out[defaultSelfPort] = true
 	}
+	if s.cdpPort != "" {
+		out[s.cdpPort] = true
+	}
 	return out
 }
 
@@ -109,8 +112,8 @@ func (s selfScope) matches(ctx context.Context, u *url.URL) bool {
 	if isIP || !ports[port] {
 		return false
 	}
-	// A name on the listen port is refused outright: a lookup here can disagree with the browser's own.
-	if s.listenPort > 0 && port == strconv.Itoa(s.listenPort) && port != "80" && port != "443" {
+	// A name on the listen or debugging port is refused outright: a lookup here can disagree with the browser's own.
+	if ((s.listenPort > 0 && port == strconv.Itoa(s.listenPort)) || (s.cdpPort != "" && port == s.cdpPort)) && port != "80" && port != "443" {
 		return true
 	}
 	if s.lookup == nil {

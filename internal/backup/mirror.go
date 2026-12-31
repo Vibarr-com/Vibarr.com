@@ -766,6 +766,12 @@ func pruneMirroredArchives(targetDir string, keepLast int, newest string, now ti
 		return len(newest) >= stampLen && name[:stampLen] > newest[:stampLen]
 	}
 	sort.Slice(archives, func(i, j int) bool {
+		if archives[i] == newest {
+			return true
+		}
+		if archives[j] == newest {
+			return false
+		}
 		if first, second := ahead(archives[i]), ahead(archives[j]); first != second {
 			return second
 		}

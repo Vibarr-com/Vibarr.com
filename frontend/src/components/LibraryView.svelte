@@ -135,8 +135,8 @@
   let detailOverviews = $state({});
   let movieLimit = $state(60);
   let tvLimit = $state(60);
-  let growMovies = $state(false);
-  let growTV = $state(false);
+  let growMovies = $state(true);
+  let growTV = $state(true);
   let searchModalTarget = $state(null);
 
   let lastSeriesStamps = new Map();
@@ -205,6 +205,22 @@
         if (!entries.some((e) => e.isIntersecting)) return;
         if (kind === 'movies') movieLimit += 60;
         else tvLimit += 60;
+      }, { rootMargin: '420px 0px' });
+      obs.observe(el);
+      return () => obs.disconnect();
+    };
+  }
+
+  /** @param {'movies' | 'tv'} kind */
+  function fetchMoreInView(kind) {
+    return (/** @type {Element} */ el) => {
+      const busy = library.busy[kind];
+      void library[kind]?.items?.length;
+      if (busy || typeof IntersectionObserver === 'undefined') return;
+      const obs = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        if (library.busy[kind]) return;
+        void loadFromServer(kind, false);
       }, { rootMargin: '420px 0px' });
       obs.observe(el);
       return () => obs.disconnect();
@@ -787,7 +803,7 @@
 
 {#snippet serverMore(kind)}
   {@const list = library[kind]}
-  <div class="lib-more-row">
+  <div class="lib-more-row" {@attach fetchMoreInView(kind)}>
     <span class="tnum lib-more-meta">{t('Showing')} {list.items.length} / {list.total}</span>
     {#if library.busy[kind]}
       <span class="lib-more-meta">{t('Loading more titles…')}</span>

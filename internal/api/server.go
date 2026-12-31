@@ -280,6 +280,7 @@ func NewServer(cfg *config.Config, dbm *db.Manager, authSvc *auth.Service, bus *
 	bridgeSvc := bridge.NewService(movieSvc, tvSvc, indexerSvc)
 	webhookSvc := webhooks.NewService(dbm, movieSvc)
 	emailSvc := email.NewService(dbm, movieSvc)
+	webhookSvc.SetEmailSender(emailSvc.SendAutomationNotification)
 	blacklistSvc := blacklist.NewService(dbm)
 	appsSvc := apps.NewService(dbm)
 	workerEng := worker.NewEngine(dbm, queue, bus, indexerSvc, webhookSvc, dlSvc, cfg.ConfigDir)
@@ -436,6 +437,7 @@ func NewServer(cfg *config.Config, dbm *db.Manager, authSvc *auth.Service, bus *
 	s.applyConfiguredTimezone(context.Background())
 	s.auth.SetFallbackResolver(s.resolveAuthMode)
 	s.auth.SetDefaultGraceDaysProvider(s.DefaultSupporterGraceDays)
+	s.connect.SetGraceResolver(s.auth.EffectiveGraceDays)
 	s.registerQueueGuardReplacementHook()
 	s.registerRoutes()
 	s.syncUnpackToolDirs(context.Background())
@@ -686,6 +688,9 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), usb=()")
+		if r.TLS != nil || (s.hosting != nil && s.hosting.shouldUseSecureCookie(r, false)) {
+			w.Header().Set("Strict-Transport-Security", "max-age=31536000")
+		}
 		// Strip spoofed proxy-auth headers if request did not come from a trusted reverse proxy.
 		if s.hosting != nil && !s.hosting.isTrustedPeer(r) {
 			r.Header.Del("Remote-User")
@@ -1599,6 +1604,7 @@ var boolSettingKeys = map[string]bool{
 	"auto_import_enabled":        true,
 	"player_auto_fullscreen":     true,
 	"desktop_locked_off":         true,
+	"owner_reset_file_enabled":   true,
 	"setup_completed":            true,
 	"air_date_guard":             true,
 	"auto_backup_enabled":        true,
@@ -1625,6 +1631,7 @@ var allowedGeneralSettingKeys = map[string]bool{
 	"instance_name":              true,
 	"ui_shell_mode":              true,
 	"desktop_locked_off":         true,
+	"owner_reset_file_enabled":   true,
 	"setup_completed":            true,
 	"desktop_pinned_apps":        true,
 	"desktop_prefs":              true,
@@ -1759,8 +1766,9 @@ func (s *Server) buildSettingsPayload(r *http.Request) map[string]any {
 	defaults := map[string]any{
 		"instance_name":          "Vibarr",
 		"ui_shell_mode":          "classic",
-		"desktop_locked_off":     false,
-		"setup_completed":        false,
+		"desktop_locked_off":       false,
+		"owner_reset_file_enabled": false,
+		"setup_completed":          false,
 		"desktop_pinned_apps":    []any{},
 		"desktop_prefs":          map[string]any{},
 		"desktop_notes":          "",

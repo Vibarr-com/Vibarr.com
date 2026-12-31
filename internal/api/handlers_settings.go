@@ -216,6 +216,12 @@ func (s *Server) handlePatchSettings(w http.ResponseWriter, r *http.Request) {
 			patch["ui_shell_mode"] = "classic"
 		}
 	}
+	if _, exists := patch["owner_reset_file_enabled"]; exists {
+		if s.isSetupCompleted(r.Context()) {
+			writeError(w, http.StatusForbidden, "Local file password reset can only be configured during initial setup and cannot be changed afterward.")
+			return
+		}
+	}
 	if rawPinned, exists := patch["desktop_pinned_apps"]; exists {
 		if s.cfg.Features.DisablePinnedApps {
 			writeError(w, http.StatusForbidden, "Pinned Web Apps are disabled by server environment configuration (VIBARR_DISABLE_PINNED_APPS)")

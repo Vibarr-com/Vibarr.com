@@ -129,7 +129,45 @@ Instant language switching across Setup, Login, Invites, Classic Mode, and Deskt
 
 ## Quick Start
 
-### Docker Compose (Recommended)
+**No Docker required.** Pick your platform below — Vibarr runs natively as a single self-contained app on macOS, Windows, Linux, FreeBSD, Unraid, or Docker.
+
+> **Direct local / home-LAN installs** open straight into the Setup Wizard at **`http://localhost:9705`** (or `http://<server-ip>:9705`) — no token hunting required. A one-time setup token is only requested if you finish first-run setup over a public IP or reverse proxy / tunnel.
+
+### macOS (Apple Silicon &amp; Intel)
+
+1. Download **`vibarr-<version>-macos-apple-silicon.dmg`** (M-series) or **`vibarr-<version>-macos-intel.dmg`** from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)**.
+2. Open the `.dmg`, drag **Vibarr.app** into **Applications**, and double-click **Vibarr** — your browser opens automatically to `http://localhost:9705`.
+   - *First-run Gatekeeper note:* If macOS warns about an unidentified developer, right-click **Vibarr.app** → **Open** (or allow it in **System Settings → Privacy &amp; Security**).
+   - *Startup log (if needed for remote setup):* `~/Library/Application Support/Vibarr/vibarr-app.log`.
+
+### Windows (10 / 11)
+
+1. Download **`vibarr-<version>-windows-x64.msi`** (or the standalone `.zip`) from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)**.
+2. Run the installer, then launch **Start Vibarr Server** from the Start Menu — your browser opens automatically to `http://localhost:9705`.
+   - *Startup log (if needed for remote setup):* Printed right inside the **Start Vibarr Server** console window.
+
+### Linux (Debian / Ubuntu, Fedora / RHEL / Rocky, or Any Distro)
+
+- **One-line installer (SHA-256 verified, any distro):**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Vibarr-com/Vibarr.com/main/scripts/install.sh | sh
+  ```
+- **Debian / Ubuntu (`.deb`):** Download `vibarr-<version>-linux-x64.deb` (or `linux-arm64.deb`) from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)** and install:
+  ```bash
+  sudo apt install ./vibarr-*-linux-x64.deb
+  ```
+- **Fedora / RHEL / Rocky / Alma (`.rpm`):** Download `vibarr-<version>-linux-x64.rpm` (or `linux-arm64.rpm`) from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)** and install:
+  ```bash
+  sudo dnf install ./vibarr-*-linux-x64.rpm
+  ```
+- Linux packages bind to `127.0.0.1:9705` by default; edit `/etc/default/vibarr` (`VIBARR_HOST=0.0.0.0`) and run `sudo systemctl restart vibarr` to allow other devices on your LAN. View logs anytime with `sudo journalctl -u vibarr`.
+
+### Unraid
+
+1. Use the **[Unraid template](deploy/unraid-template.xml)** or add a new Docker container with repository **`ghcr.io/vibarr-com/vibarr.com:latest`**, port **`9705`**, `/config` → `/mnt/user/appdata/vibarr`, and `/data` → your media share (`PUID=99`, `PGID=100`).
+2. Open **`http://<unraid-ip>:9705`** in your browser. (Logs: Docker tab → click the Vibarr icon → **Logs**.)
+
+### Docker Compose
 
 > **Custom setup?** Use the interactive **[Docker Command Builder](https://vibarr.com/download/#docker)** on [vibarr.com](https://vibarr.com/download/#docker) to generate tailored `docker-compose.yml` and `docker run` commands for NVIDIA/Intel/AMD GPUs, Unraid (`99:100`), reverse proxies, custom ports, or Gluetun VPN.
 
@@ -155,18 +193,23 @@ services:
 
 ```bash
 docker compose up -d
-docker logs vibarr   # prints your one-time first-run setup link & token
+# Open http://localhost:9705 (or check `docker logs vibarr` if setting up over a reverse proxy)
 ```
 
-### Linux One-Line Installer (SHA-256 Verified)
+> FreeBSD archives and full step-by-step guides for every platform are also at **[vibarr.com/download](https://vibarr.com/download/)**.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Vibarr-com/Vibarr.com/main/scripts/install.sh | sh
-```
+### Installing Beta / Pre-Release Versions
 
-### All Platforms &amp; Native Installers
+Want to test upcoming features from the [`beta`](https://github.com/Vibarr-com/Vibarr.com/tree/beta) branch before they land in a stable release?
 
-Download `.msi` (Windows), `.dmg`/`.pkg` (macOS), `.deb`/`.rpm` (Linux), FreeBSD archives, or the [Unraid template](deploy/unraid-template.xml) from **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases/latest)** — or follow the step-by-step guides at **[vibarr.com/download](https://vibarr.com/download/)**.
+- **Docker Compose:** Change the image tag from `:latest` to `:beta` (or pin a specific tag like `:1.1.0-beta.1`):
+  ```yaml
+  image: ghcr.io/vibarr-com/vibarr.com:beta
+  ```
+  Then pull and recreate: `docker compose pull && docker compose up -d`.
+- **Unraid:** Open the **Docker** tab → click **Vibarr** → **Edit** → change **Repository** to `ghcr.io/vibarr-com/vibarr.com:beta` → **Apply**.
+- **macOS, Windows &amp; Linux Native Installers:** Visit **[GitHub Releases](https://github.com/Vibarr-com/Vibarr.com/releases)** and download the `.dmg`, `.msi`, `.deb`, or `.rpm` from the latest release marked **Pre-release**.
+- **Switching Back to Stable:** Vibarr automatically saves verified pre-upgrade database snapshots before any schema migration (`config/backups/vibarr_preupgrade_*.db`), and refuses to corrupt a newer database if you downgrade. Switch back to `:latest` once the next stable release catches up, export a `.vbrbak` backup in **Settings → Backup** before trying a beta, or set `VIBARR_ROLLBACK_TO_COMPATIBLE_SNAPSHOT=1` once on startup to automatically move the newer database aside (`.newer-<timestamp>`) and restore the matching pre-upgrade snapshot.
 
 - **Full CLI flags, environment variables, data locations &amp; recovery switches:** [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
 - **Build from source &amp; developer checks:** [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -177,7 +220,7 @@ Download `.msi` (Windows), `.dmg`/`.pkg` (macOS), `.deb`/`.rpm` (Linux), FreeBSD
 
 **Vibarr sends zero analytics, zero telemetry, and zero crash reports.**
 
-- Default outbound connections are strictly limited to TMDB metadata/images (`api.themoviedb.org`, `image.tmdb.org`), zero-telemetry `version.json` update checks (`vibarr.com` / `github.com`), and optional Apple iTunes 30-second theme previews (`itunes.apple.com`) — switch off update checks under **Settings → General → Check for Updates** and theme previews under **Settings → General → Online Theme Music Previews**.
+- Default outbound connections are strictly limited to TMDB metadata/images (`api.themoviedb.org`, `image.tmdb.org`), zero-telemetry `version.json` update checks (`vibarr.com` / `github.com`), and optional Apple iTunes 30-second theme previews (`itunes.apple.com`, on by default; toggleable in **Settings → General**) — switch off update checks under **Settings → General → Check for Updates** and theme previews under **Settings → General → Online Theme Music Previews**.
 - Inspect every outbound host Vibarr has contacted inside **Settings → Security &amp; Keys → Network Ledger**, or read our full security model at **[vibarr.com/security](https://vibarr.com/security/)**.
 - **Report a vulnerability privately:** [GitHub Private Vulnerability Reporting](https://github.com/Vibarr-com/Vibarr.com/security/advisories/new)
 

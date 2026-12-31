@@ -335,9 +335,12 @@ func UpgradeGuideFor(installMethod, goarch, latestVersion string) (command, inst
 			archSlug = "macos-apple-silicon"
 		}
 		if ver != "latest" {
-			cmd := fmt.Sprintf("curl -fsSLO https://github.com/Vibarr-com/Vibarr.com/releases/download/v%s/vibarr-%s-%s.tar.gz && tar -xzf vibarr-%s-%s.tar.gz && xattr -d com.apple.quarantine ./vibarr-%s-%s/vibarr 2>/dev/null || true",
-				ver, ver, archSlug, ver, archSlug, ver, archSlug)
-			return cmd, "Download and unpack the macOS release archive, clear the quarantine attribute if prompted, replace your existing vibarr binary, and restart Vibarr."
+			file := fmt.Sprintf("vibarr-%s-%s.tar.gz", ver, archSlug)
+			folder := fmt.Sprintf("vibarr-%s-%s", ver, archSlug)
+			base := "https://github.com/Vibarr-com/Vibarr.com/releases/download/v" + ver
+			cmd := fmt.Sprintf("curl -fsSLO %s/%s && curl -fsSLO %s/SHA256SUMS.txt && grep -F ' %s' SHA256SUMS.txt > %s.sha256 && shasum -a 256 -c %s.sha256 && tar -xzf %s && { xattr -d com.apple.quarantine ./%s/vibarr 2>/dev/null || :; }",
+				base, file, base, file, file, file, file, folder)
+			return cmd, "Download the macOS release archive, verify its SHA256 checksum, unpack it, clear the quarantine attribute if prompted, replace your existing vibarr binary, and restart Vibarr."
 		}
 		return "",
 			"Download the latest macOS archive from vibarr.com/download/, replace your vibarr binary, and restart."
@@ -347,9 +350,11 @@ func UpgradeGuideFor(installMethod, goarch, latestVersion string) (command, inst
 			archSlug = "windows-arm64"
 		}
 		if ver != "latest" {
-			cmd := fmt.Sprintf("Invoke-WebRequest -Uri \"https://github.com/Vibarr-com/Vibarr.com/releases/download/v%s/vibarr-%s-%s.zip\" -OutFile \"vibarr-%s.zip\"; Expand-Archive -Force \"vibarr-%s.zip\" -DestinationPath \".\\vibarr-update\"",
-				ver, ver, archSlug, ver, ver)
-			return cmd, "Download and extract the Windows release archive in PowerShell, stop Vibarr, copy the new vibarr.exe into place, and start Vibarr again."
+			file := fmt.Sprintf("vibarr-%s-%s.zip", ver, archSlug)
+			base := "https://github.com/Vibarr-com/Vibarr.com/releases/download/v" + ver
+			cmd := fmt.Sprintf("Invoke-WebRequest -Uri \"%s/%s\" -OutFile \"%s\"; Invoke-WebRequest -Uri \"%s/SHA256SUMS.txt\" -OutFile \"SHA256SUMS.txt\"; $expected = (Select-String -Path \"SHA256SUMS.txt\" -SimpleMatch \" %s\").Line.Split()[0]; if ((Get-FileHash \"%s\" -Algorithm SHA256).Hash -ne $expected) { throw \"SHA256 mismatch\" }; Expand-Archive -Force \"%s\" -DestinationPath \".\\vibarr-update\"",
+				base, file, file, base, file, file, file)
+			return cmd, "Download the Windows release archive in PowerShell, verify its SHA256 checksum, extract it, stop Vibarr, copy the new vibarr.exe into place, and start Vibarr again."
 		}
 		return "",
 			"Download the latest Windows archive from vibarr.com/download/, replace vibarr.exe, and restart."

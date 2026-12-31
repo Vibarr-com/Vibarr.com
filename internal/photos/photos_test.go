@@ -192,9 +192,12 @@ func TestScanRootsAndAlbums(t *testing.T) {
 		{ID: "r-movie", Label: "Movies", Path: anyDir, MediaKind: library.KindMovie},
 	}
 
-	items, albums, err := ScanRoots(context.Background(), roots, 0)
+	items, albums, truncated, err := ScanRoots(context.Background(), roots, 0)
 	if err != nil {
 		t.Fatalf("ScanRoots: %v", err)
+	}
+	if truncated {
+		t.Fatalf("truncated = true, want false")
 	}
 	if len(items) != 4 {
 		t.Fatalf("got %d items (%+v), want 4", len(items), items)
@@ -252,5 +255,102 @@ func TestShuffleItemsDeterministicAndRandom(t *testing.T) {
 	_, genSeed := ShuffleItems(items, 0)
 	if genSeed <= 0 {
 		t.Fatalf("generated seed = %d, want > 0", genSeed)
+	}
+}
+
+func TestScanRootsSymlinkRestrictionsAndSymlinkedPhotosDir(t *testing.T) {
+	base := t.TempDir()
+	anyDir := filepath.Join(base, "main")
+	photosDir := filepath.Join(base, "photos")
+	now := time.Now().Truncate(time.Second)
+
+	// Any-root: movie poster, real Pictures dir, and symlinked Photos -> Pictures + GIFs -> Movies.
+	poster := filepath.Join(anyDir, "Movies", "Film", "poster.jpg")
+	writeFile(t, poster, makeJPEG(t, 12, 12), now)
+	realPicDir := filepath.Join(anyDir, "Pictures")
+	writeFile(t, filepath.Join(realPicDir, "Trip", "beach.png"), makePNG(t, 16, 16), now)
+	if err := os.Symlink(realPicDir, filepath.Join(anyDir, "Photos")); err != nil {
+		t.Fatalf("symlink Photos -> Pictures: %v", err)
+	}
+	if err := os.Symlink(filepath.Join(anyDir, "Movies"), filepath.Join(anyDir, "GIFs")); err != nil {
+		t.Fatalf("symlink GIFs -> Movies: %v", err)
+	}
+	// Symlink inside Pictures pointing to a movie poster must be rejected after EvalSymlinks.
+	if err := os.Symlink(poster, filepath.Join(realPicDir, "leak.jpg")); err != nil {
+		t.Fatalf("symlink leak.jpg: %v", err)
+	}
+
+	// Photos-root: symlinks pointing to hidden or NAS metadata files must be rejected.
+	hiddenFile := filepath.Join(photosDir, ".secret.png")
+	nasFile := filepath.Join(photosDir, "@eaDir", "thumb.png")
+	writeFile(t, hiddenFile, makePNG(t, 8, 8), now)
+	writeFile(t, nasFile, makePNG(t, 8, 8), now)
+	writeFile(t, filepath.Join(photosDir, "ok.png"), makePNG(t, 10, 10), now)
+	if err := os.Symlink(hiddenFile, filepath.Join(photosDir, "link-hidden.png")); err != nil {
+		t.Fatalf("symlink hidden: %v", err)
+	}
+	if err := os.Symlink(nasFile, filepath.Join(photosDir, "link-nas.png")); err != nil {
+		t.Fatalf("symlink nas: %v", err)
+	}
+
+	items, _, truncated, err := ScanRoots(context.Background(), []RootSpec{
+		{ID: "any", Label: "Main", Path: anyDir, MediaKind: library.KindAny},
+		{ID: "ph", Label: "Photos", Path: photosDir, MediaKind: library.KindPhotos},
+	}, 0)
+	if err != nil {
+		t.Fatalf("ScanRoots: %v", err)
+	}
+	if truncated {
+		t.Fatal("truncated = true, want false")
+	}
+
+	got := map[string]bool{}
+	for _, it := range items {
+		got[it.RootID+":"+it.RelPath] = true
+	}
+	if !got["any:Photos/Trip/beach.png"] {
+		t.Errorf("expected symlinked Photos/ directory to be walked; got %v", got)
+	}
+	if !got["any:Pictures/Trip/beach.png"] {
+		t.Errorf("expected Pictures/Trip/beach.png; got %v", got)
+	}
+	if !got["ph:ok.png"] {
+		t.Errorf("expected ph:ok.png; got %v", got)
+	}
+	for _, forbidden := range []string{
+		"any:Pictures/leak.jpg",
+		"any:Photos/leak.jpg",
+		"any:GIFs/Film/poster.jpg",
+		"ph:link-hidden.png",
+		"ph:link-nas.png",
+	} {
+		if got[forbidden] {
+			t.Errorf("forbidden symlink target leaked into scan: %s", forbidden)
+		}
+	}
+}
+
+func TestScanRootsTruncatedFlag(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Now().Truncate(time.Second)
+	for _, name := range []string{"a.png", "b.png", "c.png"} {
+		writeFile(t, filepath.Join(dir, name), makePNG(t, 4, 4), now)
+	}
+	roots := []RootSpec{{ID: "ph", Label: "Photos", Path: dir, MediaKind: library.KindPhotos}}
+
+	items, _, truncated, err := ScanRoots(context.Background(), roots, 3)
+	if err != nil {
+		t.Fatalf("ScanRoots(3): %v", err)
+	}
+	if len(items) != 3 || truncated {
+		t.Fatalf("maxFiles=3: len=%d truncated=%v, want 3 false", len(items), truncated)
+	}
+
+	items, _, truncated, err = ScanRoots(context.Background(), roots, 2)
+	if err != nil {
+		t.Fatalf("ScanRoots(2): %v", err)
+	}
+	if len(items) != 2 || !truncated {
+		t.Fatalf("maxFiles=2: len=%d truncated=%v, want 2 true", len(items), truncated)
 	}
 }

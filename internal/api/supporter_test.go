@@ -835,6 +835,9 @@ func TestLockdownModeAndAnnouncementBanner(t *testing.T) {
 	if _, leaked := memAnn["safe_to_restart"]; leaked {
 		t.Fatalf("non-owner must not see safe_to_restart: %v", memAnn)
 	}
+	if memAnn["dismissible"] != true {
+		t.Fatalf("expected default dismissible=true, got %v", memAnn["dismissible"])
+	}
 
 	// 2. Prepare an invite, an enrolled household cookie, and an enabled renewal webhook before Lockdown.
 	st, invRaw, _ := env.doJSON(http.MethodPost, "/api/v1/users/invites", map[string]any{
@@ -990,5 +993,50 @@ func TestHouseholdPINOwnerSessionCannotPerformAdminSecurityMutations(t *testing.
 	}
 	if st, _, _ := env.doJSON(http.MethodPost, "/api/v1/users", map[string]any{"username": "rogue", "password": "RoguePassword123!", "role": "owner"}, []*http.Cookie{pinSessCookie}); st != http.StatusForbidden {
 		t.Fatalf("PIN-switched owner creating owner = %d, want 403", st)
+	}
+}
+
+func TestSystemAnnouncementDismissible(t *testing.T) {
+	env := newSupporterTestEnv(t)
+
+	// 1. Default when omitted is dismissible=true.
+	st, raw, _ := env.doJSON(http.MethodPut, "/api/v1/system/announcement", map[string]any{
+		"enabled": true,
+		"level":   "info",
+		"message": "Default dismissible banner",
+	}, []*http.Cookie{env.ownerCookie})
+	if st != http.StatusOK {
+		t.Fatalf("PUT default dismissible = %d %s", st, string(raw))
+	}
+	var payload map[string]any
+	_ = json.Unmarshal(raw, &payload)
+	if payload["dismissible"] != true {
+		t.Fatalf("default dismissible = %v, want true", payload["dismissible"])
+	}
+
+	// 2. Setting dismissible=false persists and is visible to both owner and member.
+	st, raw, _ = env.doJSON(http.MethodPut, "/api/v1/system/announcement", map[string]any{
+		"enabled":     true,
+		"level":       "maintenance",
+		"message":     "Non-dismissible outage notice",
+		"dismissible": false,
+	}, []*http.Cookie{env.ownerCookie})
+	if st != http.StatusOK {
+		t.Fatalf("PUT dismissible=false = %d %s", st, string(raw))
+	}
+	payload = nil
+	_ = json.Unmarshal(raw, &payload)
+	if payload["dismissible"] != false {
+		t.Fatalf("PUT response dismissible = %v, want false", payload["dismissible"])
+	}
+
+	st, raw, _ = env.doJSON(http.MethodGet, "/api/v1/system/announcement", nil, []*http.Cookie{env.memCookie})
+	if st != http.StatusOK {
+		t.Fatalf("member GET announcement = %d %s", st, string(raw))
+	}
+	payload = nil
+	_ = json.Unmarshal(raw, &payload)
+	if payload["dismissible"] != false {
+		t.Fatalf("member GET dismissible = %v, want false", payload["dismissible"])
 	}
 }

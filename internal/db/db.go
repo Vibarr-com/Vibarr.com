@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -65,6 +66,12 @@ func cachePathFor(activityPath string) string {
 }
 
 func Open(mainPath, activityPath string) (*Manager, error) {
+	return OpenWithBackupsDir(mainPath, activityPath, "")
+}
+
+// OpenWithBackupsDir opens the SQLite databases and writes a verified pre-upgrade snapshot into
+// backupsDir before migrating an existing main database when backupsDir is non-empty.
+func OpenWithBackupsDir(mainPath, activityPath, backupsDir string) (*Manager, error) {
 	if err := os.MkdirAll(filepath.Dir(mainPath), 0o700); err != nil {
 		return nil, err
 	}
@@ -74,7 +81,7 @@ func Open(mainPath, activityPath string) (*Manager, error) {
 		return nil, fmt.Errorf("open credential vault: %w", err)
 	}
 
-	mainDB, err := openSQLite(mainPath, mainSchema)
+	mainDB, err := openSQLiteForUpgrade(mainPath, mainSchema, backupsDir)
 	if err != nil {
 		return nil, fmt.Errorf("open main db: %w", err)
 	}
@@ -395,7 +402,7 @@ func openSQLiteForUpgrade(path, schema, preUpgradeBackupsDir string) (*sql.DB, e
 		return nil, fmt.Errorf("PRAGMA mmap_size = 0: %w", err)
 	}
 	if schema == mainSchema {
-		if err := prepareMainUpgrade(context.Background(), conn, preUpgradeBackupsDir); err != nil {
+		if err := prepareMainUpgrade(context.Background(), conn, path, preUpgradeBackupsDir); err != nil {
 			_ = conn.Close()
 			return nil, err
 		}
@@ -430,58 +437,227 @@ func schemaKind(schema string) string {
 	}
 }
 
+// fkViolationKeys returns current foreign key violation counts keyed by table:fkid.
+// Grouping by table and fkid handles WITHOUT ROWID tables where rowid is NULL.
+func fkViolationKeys(ctx context.Context, q interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}) (map[string]int, error) {
+	rows, err := q.QueryContext(ctx, `SELECT "table", fkid, COUNT(*) FROM pragma_foreign_key_check GROUP BY 1, 2`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var tbl string
+		var fkid, cnt int
+		if err := rows.Scan(&tbl, &fkid, &cnt); err != nil {
+			return nil, err
+		}
+		out[fmt.Sprintf("%s:%d", tbl, fkid)] = cnt
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// runWithFKPaused runs body inside a transaction on a dedicated connection with PRAGMA foreign_keys
+// disabled, then verifies before commit that no new foreign key violations were introduced.
+func runWithFKPaused(ctx context.Context, conn *sql.DB, body func(*sql.Tx) error) error {
+	c, err := conn.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("acquire schema migration conn: %w", err)
+	}
+	defer c.Close()
+	return runWithFKPausedOnConn(ctx, c, body)
+}
+
+func runWithFKPausedOnConn(ctx context.Context, c *sql.Conn, body func(*sql.Tx) error) error {
+	if _, err := c.ExecContext(ctx, "PRAGMA foreign_keys = OFF"); err != nil {
+		return fmt.Errorf("pause foreign keys: %w", err)
+	}
+	defer func() {
+		_, _ = c.ExecContext(context.Background(), "PRAGMA foreign_keys = ON")
+	}()
+	tx, err := c.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin schema migration: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	baseline, err := fkViolationKeys(ctx, tx)
+	if err != nil {
+		return fmt.Errorf("check baseline foreign keys: %w", err)
+	}
+	if err := body(tx); err != nil {
+		return err
+	}
+	after, err := fkViolationKeys(ctx, tx)
+	if err != nil {
+		return fmt.Errorf("verify foreign keys: %w", err)
+	}
+	var added []string
+	totalAdded := 0
+	for k, cnt := range after {
+		if delta := cnt - baseline[k]; delta > 0 {
+			totalAdded += delta
+			added = append(added, fmt.Sprintf("%s (+%d)", k, delta))
+		}
+	}
+	if totalAdded > 0 {
+		sort.Strings(added)
+		if len(added) > 5 {
+			added = append(added[:5], fmt.Sprintf("... (+%d more)", len(added)-5))
+		}
+		return fmt.Errorf("foreign key check failed (%d new violation(s): %s)", totalAdded, strings.Join(added, ", "))
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit schema migration: %w", err)
+	}
+	if _, err := c.ExecContext(ctx, "PRAGMA foreign_keys = ON"); err != nil {
+		return fmt.Errorf("restore foreign keys: %w", err)
+	}
+	return nil
+}
+
+func targetSchemaVersionForKind(kind string) int {
+	switch kind {
+	case "main":
+		return MainSchemaVersion
+	case "activity":
+		return ActivitySchemaVersion
+	case "cache":
+		return CacheSchemaVersion
+	default:
+		return 0
+	}
+}
+
+// trySchemaFastPath verifies an already-current database without pausing foreign keys or running
+// full-table foreign_key_check scans. Returns (true, nil) when the schema is already up to date.
+func trySchemaFastPath(ctx context.Context, conn *sql.DB, kind string) (bool, error) {
+	stored, err := readUserVersion(ctx, conn)
+	if err != nil {
+		return false, err
+	}
+	if stored != targetSchemaVersionForKind(kind) {
+		return false, nil
+	}
+	migs, err := loadEmbeddedMigrations(kind)
+	if err != nil {
+		return false, err
+	}
+	if len(migs) == 0 {
+		return false, nil
+	}
+	rows, err := conn.QueryContext(ctx, "SELECT version, checksum FROM schema_migrations")
+	if err != nil {
+		if isMissingSchemaErr(err) {
+			return false, nil
+		}
+		return false, fmt.Errorf("read schema_migrations: %w", err)
+	}
+	applied := map[int]string{}
+	maxApplied := 0
+	for rows.Next() {
+		var v int
+		var csum string
+		if err := rows.Scan(&v, &csum); err != nil {
+			_ = rows.Close()
+			return false, err
+		}
+		applied[v] = csum
+		if v > maxApplied {
+			maxApplied = v
+		}
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return false, err
+	}
+	_ = rows.Close()
+
+	maxKnown := migs[len(migs)-1].Version
+	if maxApplied > maxKnown {
+		readable, rerr := newerLedgerReadable(ctx, conn, maxApplied, maxKnown)
+		if rerr != nil {
+			return false, fmt.Errorf("read %s schema_compat min_reader: %w", kind, rerr)
+		}
+		if !readable {
+			if kind == "main" {
+				return false, newerMainMigrationError(maxApplied, maxKnown)
+			}
+			return false, fmt.Errorf("%s database has newer migration %04d (this build supports up to %04d): %w",
+				kind, maxApplied, maxKnown, ErrDatabaseNewer)
+		}
+	}
+	for _, mig := range migs {
+		prevChecksum, done := applied[mig.Version]
+		if !done {
+			return false, nil
+		}
+		validAlias := kind == "main" && mig.Version == 12 &&
+			prevChecksum == "1423ed52ec29c326d449d560396df41d412ec899ede6ff13355f908307c3c576"
+		if prevChecksum != mig.Checksum && !validAlias {
+			return false, fmt.Errorf("%w: %s migration %04d (%s) stored=%s current=%s",
+				ErrMigrationChecksumMismatch, kind, mig.Version, mig.Name, prevChecksum, mig.Checksum)
+		}
+	}
+	var minReader int
+	if err := conn.QueryRowContext(ctx, "SELECT value FROM schema_compat WHERE key = 'min_reader'").Scan(&minReader); err != nil {
+		if errors.Is(err, sql.ErrNoRows) || isMissingSchemaErr(err) {
+			return false, nil
+		}
+		return false, fmt.Errorf("read %s schema_compat min_reader: %w", kind, err)
+	}
+	if _, err := conn.ExecContext(ctx,
+		"INSERT OR REPLACE INTO schema_compat (key, value) VALUES ('last_writer', ?)",
+		maxKnown,
+	); err != nil {
+		return false, fmt.Errorf("update %s schema_compat last_writer: %w", kind, err)
+	}
+	return true, nil
+}
+
 // applySchemaAtomically runs numbered migrations and the user_version stamp inside one IMMEDIATE
 // transaction so an error or power loss mid-upgrade leaves zero half-migrated state.
 // foreign_keys is paused on a dedicated connection around the transaction so table-rebuild
 // migrations (DROP + RENAME) succeed cleanly, and PRAGMA foreign_key_check verifies integrity
 // before commit.
 func applySchemaAtomically(ctx context.Context, conn *sql.DB, schema string) error {
-	c, err := conn.Conn(ctx)
-	if err != nil {
-		return fmt.Errorf("acquire schema migration conn: %w", err)
-	}
-	defer func() {
-		_, _ = c.ExecContext(context.Background(), "PRAGMA foreign_keys = ON")
-		_ = c.Close()
-	}()
-	if _, err := c.ExecContext(ctx, "PRAGMA foreign_keys = OFF"); err != nil {
-		return fmt.Errorf("pause foreign keys for schema migration: %w", err)
-	}
-	tx, err := c.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin schema migration: %w", err)
-	}
-	defer func() { _ = tx.Rollback() }()
-	kind := schemaKind(schema)
-	if kind != "" {
-		if _, err := runNumberedMigrations(ctx, tx, kind); err != nil {
+	if kind := schemaKind(schema); kind != "" {
+		if ok, err := trySchemaFastPath(ctx, conn, kind); err != nil {
 			return fmt.Errorf("init schema: %w", err)
-		}
-	} else {
-		if err := applyMainSchema(ctx, tx, schema); err != nil {
-			return fmt.Errorf("init schema: %w", err)
+		} else if ok {
+			return nil
 		}
 	}
-	if schema == mainSchema {
-		if err := stampMainSchemaVersion(ctx, tx); err != nil {
-			return err
+	return runWithFKPaused(ctx, conn, func(tx *sql.Tx) error {
+		kind := schemaKind(schema)
+		if kind != "" {
+			if _, err := runNumberedMigrations(ctx, tx, kind); err != nil {
+				return fmt.Errorf("init schema: %w", err)
+			}
+		} else {
+			if err := applyMainSchema(ctx, tx, schema); err != nil {
+				return fmt.Errorf("init schema: %w", err)
+			}
 		}
-	} else if schema == activitySchema {
-		if err := stampActivitySchemaVersion(ctx, tx); err != nil {
-			return err
+		if schema == mainSchema {
+			if err := stampMainSchemaVersion(ctx, tx); err != nil {
+				return err
+			}
+		} else if schema == activitySchema {
+			if err := stampActivitySchemaVersion(ctx, tx); err != nil {
+				return err
+			}
+		} else if schema == cacheSchema {
+			if err := stampCacheSchemaVersion(ctx, tx); err != nil {
+				return err
+			}
 		}
-	} else if schema == cacheSchema {
-		if err := stampCacheSchemaVersion(ctx, tx); err != nil {
-			return err
-		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit schema migration: %w", err)
-	}
-	if _, err := c.ExecContext(ctx, "PRAGMA foreign_keys = ON"); err != nil {
-		return fmt.Errorf("restore foreign keys after schema migration: %w", err)
-	}
-	return nil
+		return nil
+	})
 }
 
 // Bounded SQLite memory for 24/7 servers: each connection's page cache is capped at 16 MiB, memory-mapped
@@ -507,19 +683,8 @@ type sqlExecer interface {
 
 func applyMainSchema(ctx context.Context, exec sqlExecer, schema string) error {
 	if kind := schemaKind(schema); kind != "" {
-		applied, err := runNumberedMigrations(ctx, exec, kind)
-		if err != nil {
-			return err
-		}
-		if kind == "main" && applied == 0 {
-			if err := migrateSchedulesTaskCheck(ctx, exec); err != nil {
-				return fmt.Errorf("schedules task check migration: %w", err)
-			}
-			if err := migrateTranscodePresetCheck(ctx, exec); err != nil {
-				return fmt.Errorf("transcode preset check migration: %w", err)
-			}
-		}
-		return nil
+		_, err := runNumberedMigrations(ctx, exec, kind)
+		return err
 	}
 	_, err := exec.ExecContext(ctx, schema)
 	return err
@@ -816,25 +981,24 @@ func (m *Manager) RestoreMain(ctx context.Context, srcPath string) error {
 	if err := conn.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&check); err != nil || check != "ok" {
 		return fmt.Errorf("post-restore integrity_check failed: %v (%s)", err, check)
 	}
-	if _, err := conn.ExecContext(ctx, "PRAGMA foreign_keys = ON"); err != nil {
-		return fmt.Errorf("re-enable fk: %w", err)
+	if err := runWithFKPausedOnConn(ctx, conn, func(tx *sql.Tx) error {
+		if err := applyMainSchema(ctx, tx, mainSchema); err != nil {
+			return fmt.Errorf("post-restore schema sync: %w", err)
+		}
+		return stampMainSchemaVersion(ctx, tx)
+	}); err != nil {
+		return err
 	}
-	tx, err := conn.BeginTx(ctx, nil)
+	revTx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("post-restore begin: %w", err)
+		return fmt.Errorf("begin post-restore credential revocation: %w", err)
 	}
-	defer func() { _ = tx.Rollback() }()
-	if err := applyMainSchema(ctx, tx, mainSchema); err != nil {
-		return fmt.Errorf("post-restore schema sync: %w", err)
-	}
-	if err := stampMainSchemaVersion(ctx, tx); err != nil {
+	if err := revokeRestoredCredentials(ctx, revTx); err != nil {
+		_ = revTx.Rollback()
 		return err
 	}
-	if err := revokeRestoredCredentials(ctx, tx); err != nil {
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("post-restore commit: %w", err)
+	if err := revTx.Commit(); err != nil {
+		return fmt.Errorf("commit post-restore credential revocation: %w", err)
 	}
 	return nil
 }
@@ -989,6 +1153,10 @@ func (m *Manager) vacuumMainInto(ctx context.Context, dst string) error {
 
 // CreateVerifiedBackup creates an atomic, integrity-verified backup via SQLite VACUUM INTO.
 func (m *Manager) CreateVerifiedBackup(ctx context.Context, backupsDir, label string) (string, int64, error) {
+	return m.createVerifiedBackup(ctx, backupsDir, label, "")
+}
+
+func (m *Manager) createVerifiedBackup(ctx context.Context, backupsDir, label, tag string) (string, int64, error) {
 	var clean strings.Builder
 	for _, r := range label {
 		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' || r == '_' {
@@ -1008,6 +1176,9 @@ func (m *Manager) CreateVerifiedBackup(ctx context.Context, backupsDir, label st
 	_, _ = rand.Read(rnd[:])
 	ts := time.Now().UTC().Format("20060102_150405")
 	filename := fmt.Sprintf("vibarr_%s_%s_%s.db", safeLabel, ts, hex.EncodeToString(rnd[:]))
+	if tag != "" {
+		filename = fmt.Sprintf("vibarr_%s_%s_%s_%s.db", safeLabel, ts, tag, hex.EncodeToString(rnd[:]))
+	}
 	target := filepath.Join(backupsDir, filename)
 	partial := target + ".partial"
 	defer func() {

@@ -591,19 +591,61 @@ func (h *hostingState) apply(in HostingConfig) error {
 	return nil
 }
 
+// sanitizeHostingConfigForLoad keeps valid persisted fields and falls back only invalid ones so
+// a single bad entry or unknown enum does not drop base_url or valid trusted proxies/origins.
+func sanitizeHostingConfigForLoad(in HostingConfig, envBaseURL string) HostingConfig {
+	out := in
+	if _, err := NormalizeBaseURL(out.BaseURL); err != nil {
+		out.BaseURL = envBaseURL
+	}
+	validProxies := make([]string, 0, len(out.TrustedProxies))
+	for _, entry := range out.TrustedProxies {
+		if _, clean, err := parseTrustedPrefixes([]string{entry}); err == nil {
+			validProxies = append(validProxies, clean...)
+		}
+	}
+	out.TrustedProxies = validProxies
+
+	validOrigins := make([]string, 0, len(out.TrustedOrigins))
+	for _, entry := range out.TrustedOrigins {
+		if clean, err := validateTrustedOrigins([]string{entry}); err == nil {
+			validOrigins = append(validOrigins, clean...)
+		}
+	}
+	out.TrustedOrigins = validOrigins
+
+	switch strings.ToLower(strings.TrimSpace(out.CookieSecureMode)) {
+	case "", "auto", "always", "never":
+	default:
+		out.CookieSecureMode = "auto"
+	}
+	if hdr := strings.TrimSpace(out.ProxyAuthHeader); hdr != "" && !allowedProxyAuthHeaders[hdr] {
+		out.ProxyAuthHeader = ""
+	}
+	return out
+}
+
 func (h *hostingState) loadFromDB(ctx context.Context, dbm *sql.DB) {
 	if dbm == nil {
 		return
 	}
 	var raw string
 	if err := dbm.QueryRowContext(ctx, "SELECT value_json FROM settings WHERE namespace = ? AND key = ?", hostingNamespace, hostingKey).Scan(&raw); err == nil && raw != "" {
-		var saved HostingConfig
-		if json.Unmarshal([]byte(raw), &saved) == nil {
-			// Preserve explicit VIBARR_BASE_URL when saved UI config left BaseURL blank.
-			if strings.TrimSpace(saved.BaseURL) == "" && h.envBaseURL != "" {
-				saved.BaseURL = h.envBaseURL
+		saved := DefaultHostingConfig()
+		if err := json.Unmarshal([]byte(raw), &saved); err != nil {
+			slog.Warn("saved hosting config could not be parsed; keeping defaults", "err", err)
+			return
+		}
+		// Preserve explicit VIBARR_BASE_URL when saved UI config left BaseURL blank.
+		if strings.TrimSpace(saved.BaseURL) == "" && h.envBaseURL != "" {
+			saved.BaseURL = h.envBaseURL
+		}
+		if err := h.apply(saved); err != nil {
+			slog.Warn("saved hosting config had invalid fields; falling back to defaults for those fields", "err", err)
+			sanitized := sanitizeHostingConfigForLoad(saved, h.envBaseURL)
+			if err2 := h.apply(sanitized); err2 != nil {
+				slog.Warn("saved hosting config could not be applied", "err", err2)
 			}
-			_ = h.apply(saved)
 		}
 	}
 }

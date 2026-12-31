@@ -593,8 +593,13 @@ func TestPrivacyCleanTrailerLookupCacheValidationAndKidAllowlist(t *testing.T) {
 	defer fakeTMDB.Close()
 
 	origBase := trailerTMDBAPIBase
+	origClient := trailerHTTPClient
 	trailerTMDBAPIBase = fakeTMDB.URL
-	t.Cleanup(func() { trailerTMDBAPIBase = origBase })
+	trailerHTTPClient = fakeTMDB.Client()
+	t.Cleanup(func() {
+		trailerTMDBAPIBase = origBase
+		trailerHTTPClient = origClient
+	})
 
 	// Anonymous rejected.
 	if r := h.call("", http.MethodGet, "/api/v1/discover/movie/7102/trailer", ""); r.Code != http.StatusUnauthorized {

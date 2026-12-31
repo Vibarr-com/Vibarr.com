@@ -186,7 +186,7 @@ try {
              InstallScope="perMachine"
              Platform="$targetArch"
              Description="Vibarr Self-Hosted Media Automation Platform" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Vibarr is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Vibarr is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Directory Id="TARGETDIR" Name="SourceDir">
@@ -258,7 +258,7 @@ try {
            InstallerVersion="500"
            Compressed="yes"
            Scope="perMachine">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Vibarr is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Vibarr is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <StandardDirectory Id="ProgramFiles64Folder">

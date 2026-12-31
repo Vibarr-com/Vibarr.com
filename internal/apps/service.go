@@ -65,16 +65,17 @@ var (
 	app6to4Prefix       = netip.MustParsePrefix("2002::/16")
 	appAWSIMDS6         = netip.MustParseAddr("fd00:ec2::254")
 	appAzureWireServer  = netip.MustParseAddr("168.63.129.16")
+	appAlibabaIMDS      = netip.MustParseAddr("100.100.100.200")
 )
 
 func isForbiddenAppEmbeddedV4(v4 netip.Addr) bool {
-	return v4.IsLinkLocalUnicast() || v4.IsLinkLocalMulticast() || v4.IsMulticast() || v4.IsUnspecified() || v4 == appAzureWireServer
+	return v4.IsLinkLocalUnicast() || v4.IsLinkLocalMulticast() || v4.IsMulticast() || v4.IsUnspecified() || v4 == appAzureWireServer || v4 == appAlibabaIMDS
 }
 
 // checkAppDialAddress enforces dial-time SSRF protection for connected *arr app clients:
 // allows loopback and LAN/Docker addresses, blocks cloud metadata (169.254.0.0/16, 168.63.129.16,
-// fd00:ec2::254, NAT64 64:ff9b::/96 & 64:ff9b:1::/48, 6to4 2002::/16), link-local (fe80::/10),
-// multicast, and unspecified addresses.
+// 100.100.100.200, fd00:ec2::254, NAT64 64:ff9b::/96 & 64:ff9b:1::/48, 6to4 2002::/16), scoped
+// IPv6, link-local (fe80::/10), multicast, and unspecified addresses.
 func checkAppDialAddress(address string) error {
 	host, _, err := net.SplitHostPort(address)
 	if err != nil {
@@ -85,6 +86,9 @@ func checkAppDialAddress(address string) error {
 		return fmt.Errorf("invalid dial IP %q", host)
 	}
 	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		return fmt.Errorf("%w: scoped IPv6 address %s", errAppDialBlocked, addr.String())
+	}
 	if appNAT64LocalPrefix.Contains(addr) {
 		return fmt.Errorf("app dial blocked for local-use NAT64 address %s", addr.String())
 	}
@@ -105,7 +109,7 @@ func checkAppDialAddress(address string) error {
 	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() {
 		return fmt.Errorf("%w: forbidden address %s", errAppDialBlocked, addr.String())
 	}
-	if addr == appAWSIMDS6 || addr == appAzureWireServer {
+	if addr == appAWSIMDS6 || addr == appAzureWireServer || addr == appAlibabaIMDS {
 		return fmt.Errorf("%w: metadata address %s", errAppDialBlocked, addr.String())
 	}
 	return nil

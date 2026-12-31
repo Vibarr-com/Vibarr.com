@@ -206,11 +206,6 @@
 
   {#if requiresPasswordSession}
     <p class="sub" role="status">{t('Sign in with your password session to enable, disable, or rotate 2FA and emergency recovery keys.')}</p>
-  {:else if !totpEnabled && !qrDataURL}
-    <div class="btn-row">
-      <button type="button" class="v-btn" onclick={start2FASetup} disabled={totpBusy}><Lock size={15} /> {totpBusy ? 'Preparing…' : 'Enable 2FA Authenticator'}</button>
-      <button type="button" class="v-btn-ghost" onclick={genRecovery} disabled={recoveryBusy}>{recoveryBusy ? 'Generating…' : 'Generate Recovery Key'}</button>
-    </div>
   {:else if qrDataURL}
     <div class="qr-panel">
       <img src={qrDataURL} alt="2FA QR Code" class="qr-img" />
@@ -230,20 +225,25 @@
       </form>
     </div>
   {:else}
-    <div class="btn-row">
-      <span class="ok-inline"><CheckCircle2 size={16} /> {t('Authenticator active on this account.')}</span>
-      <button type="button" class="v-btn-ghost" onclick={start2FASetup} disabled={totpBusy || disabling2FA}><Lock size={15} /> {totpBusy ? t('Preparing…') : t('Replace Authenticator')}</button>
-      <button type="button" class="v-btn-ghost" onclick={genRecovery} disabled={recoveryBusy || disabling2FA}>{recoveryBusy ? 'Rotating…' : 'Rotate Recovery Key'}</button>
-      <button type="button" class="v-btn-danger" onclick={disable2FA} disabled={disabling2FA || totpBusy}>{disabling2FA ? t('Disabling…') : t('Disable 2FA')}</button>
-    </div>
-  {/if}
-
-  {#if !qrDataURL && !requiresPasswordSession}
-    <div class="btn-row">
-      <input id="recovery-confirm-password" name="recovery_confirm_password" class="v-input" type="password" autocomplete="current-password" placeholder={t('Current password')} aria-label={t('Current password')} bind:value={recoveryPassword} style="max-width: 220px;" />
+    <div class="tfa-stack">
       {#if totpEnabled}
-        <input id="recovery-confirm-code" name="recovery_confirm_code" class="v-input tnum" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder={t('Fresh 6-digit authenticator code')} aria-label={t('Fresh 6-digit authenticator code')} bind:value={recoveryCode} style="max-width: 240px;" />
+        <span class="ok-inline"><CheckCircle2 size={16} /> {t('Authenticator active on this account.')}</span>
       {/if}
+      <div class="btn-row">
+        <input id="recovery-confirm-password" name="recovery_confirm_password" class="v-input" type="password" autocomplete="current-password" placeholder={t('Current password')} aria-label={t('Current password')} bind:value={recoveryPassword} style="max-width: 240px;" />
+        {#if totpEnabled}
+          <input id="recovery-confirm-code" name="recovery_confirm_code" class="v-input tnum" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder={t('Fresh 6-digit authenticator code')} aria-label={t('Fresh 6-digit authenticator code')} bind:value={recoveryCode} style="max-width: 240px;" />
+        {/if}
+      </div>
+      <div class="btn-row">
+        {#if !totpEnabled}
+          <button type="button" class="v-btn" onclick={start2FASetup} disabled={totpBusy}><Lock size={15} /> {totpBusy ? 'Preparing…' : 'Enable 2FA Authenticator'}</button>
+        {:else}
+          <button type="button" class="v-btn-ghost" onclick={start2FASetup} disabled={totpBusy || disabling2FA}><Lock size={15} /> {totpBusy ? t('Preparing…') : t('Replace Authenticator')}</button>
+          <button type="button" class="v-btn-ghost" onclick={genRecovery} disabled={recoveryBusy || disabling2FA}>{recoveryBusy ? 'Rotating…' : 'Rotate Recovery Key'}</button>
+          <button type="button" class="v-btn-danger" onclick={disable2FA} disabled={disabling2FA || totpBusy}>{disabling2FA ? t('Disabling…') : t('Disable 2FA')}</button>
+        {/if}
+      </div>
     </div>
   {/if}
 
@@ -270,6 +270,7 @@
   }
   .card-top h3 { margin: 0; font-size: 1.04rem; font-weight: 700; }
   .sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+  .tfa-stack { display: flex; flex-direction: column; gap: 12px; }
   .secret-plate {
     margin-top: 16px;
     display: flex;

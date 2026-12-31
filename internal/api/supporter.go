@@ -1633,11 +1633,19 @@ func (s *Server) handlePatchAuthPreferences(w http.ResponseWriter, r *http.Reque
 // ── Server Announcement Banner ─────────────────────────────────────────────
 
 type SystemAnnouncement struct {
-	Enabled   bool   `json:"enabled"`
-	ID        string `json:"id"`
-	Level     string `json:"level"`
-	Message   string `json:"message"`
-	ExpiresAt string `json:"expires_at"`
+	Enabled     bool   `json:"enabled"`
+	ID          string `json:"id"`
+	Level       string `json:"level"`
+	Message     string `json:"message"`
+	ExpiresAt   string `json:"expires_at"`
+	Dismissible *bool  `json:"dismissible,omitempty"`
+}
+
+func (a SystemAnnouncement) isDismissible() bool {
+	if a.Dismissible == nil {
+		return true
+	}
+	return *a.Dismissible
 }
 
 func (s *Server) loadSystemAnnouncement(ctx context.Context) SystemAnnouncement {
@@ -1717,6 +1725,7 @@ func (s *Server) announcementPayload(ctx context.Context, ann SystemAnnouncement
 		"level":           ann.Level,
 		"message":         ann.Message,
 		"expires_at":      ann.ExpiresAt,
+		"dismissible":     ann.isDismissible(),
 		"lockdown_active": s.isLockdownEnabled(ctx),
 	}
 	if isOwner {
@@ -1742,11 +1751,12 @@ func (s *Server) handlePutSystemAnnouncement(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	var in struct {
-		Enabled   bool   `json:"enabled"`
-		ID        string `json:"id"`
-		Level     string `json:"level"`
-		Message   string `json:"message"`
-		ExpiresAt string `json:"expires_at"`
+		Enabled     bool   `json:"enabled"`
+		ID          string `json:"id"`
+		Level       string `json:"level"`
+		Message     string `json:"message"`
+		ExpiresAt   string `json:"expires_at"`
+		Dismissible *bool  `json:"dismissible"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 8<<10)
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
@@ -1799,12 +1809,17 @@ func (s *Server) handlePutSystemAnnouncement(w http.ResponseWriter, r *http.Requ
 		id = "ann_" + hex.EncodeToString(rb[:])
 	}
 
+	dismissible := true
+	if in.Dismissible != nil {
+		dismissible = *in.Dismissible
+	}
 	ann := SystemAnnouncement{
-		Enabled:   in.Enabled,
-		ID:        id,
-		Level:     level,
-		Message:   msg,
-		ExpiresAt: expiresAt,
+		Enabled:     in.Enabled,
+		ID:          id,
+		Level:       level,
+		Message:     msg,
+		ExpiresAt:   expiresAt,
+		Dismissible: &dismissible,
 	}
 	encoded, err := json.Marshal(ann)
 	if err != nil {

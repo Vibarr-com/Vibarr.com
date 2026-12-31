@@ -66,12 +66,14 @@ func TestMCPOwnerAPIKeysRequireAdminScopeForOwnerToolsAndPrivileges(t *testing.T
 	ownerAdminKey := &auth.User{ID: 1, Username: "owner", Role: "owner", AuthMethod: "api_key", Scopes: []string{auth.ScopeAdmin}}
 	ownerSession := &auth.User{ID: 1, Username: "owner", Role: "owner", AuthMethod: "session", Scopes: []string{auth.ScopeAdmin}}
 	localBypassOwner := &auth.User{ID: 1, Username: "owner", Role: "owner", AuthMethod: "local_bypass", Scopes: []string{auth.ScopeAdmin}}
+	pinSessionOwner := &auth.User{ID: 1, Username: "owner", Role: "owner", AuthMethod: "pin_session", Scopes: []string{auth.ScopeAdmin}}
 
-	// 1. Read-only and write-only owner API keys (and local_bypass) must NOT see or invoke OwnerOnly tools.
+	// 1. Read-only and write-only owner API keys (and local_bypass / pin_session) must NOT see or invoke OwnerOnly tools.
 	for label, u := range map[string]*auth.User{
 		"read_key":     ownerROKey,
 		"write_key":    ownerWriteKey,
 		"local_bypass": localBypassOwner,
+		"pin_session":  pinSessionOwner,
 	} {
 		listRes := callMCPAs(t, h, u, "tools/list", nil)
 		tools := listRes["result"].(map[string]any)["tools"].([]any)

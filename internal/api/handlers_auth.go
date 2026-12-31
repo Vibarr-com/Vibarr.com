@@ -11,6 +11,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -26,6 +27,36 @@ func (s *Server) handleAuthBackdrops(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func isDirectLocalSetupHost(hostport string) bool {
+	host := strings.TrimSpace(hostport)
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if host == "" {
+		return false
+	}
+	if host == "localhost" || strings.HasSuffix(host, ".local") || !strings.Contains(host, ".") {
+		return true
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast()
+	}
+	return false
+}
+
+// requiresSetupToken returns false for direct localhost/LAN visits with no reverse-proxy headers
+// and a local Host header, so home desktop/Unraid installs never have to hunt through logs.
+// Remote IPs, proxied/tunneled traffic, DNS-rebinding public Host headers, or an explicit
+// VIBARR_SETUP_TOKEN env var still require the one-time setup token.
+func (s *Server) requiresSetupToken(r *http.Request) bool {
+	if strings.TrimSpace(os.Getenv("VIBARR_SETUP_TOKEN")) != "" {
+		return true
+	}
+	return !isDirectLocalLAN(r) || !isDirectLocalSetupHost(r.Host)
+}
+
 func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 	hasUser, err := s.auth.HasAnyUser(r.Context())
 	if err != nil {
@@ -33,11 +64,11 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !hasUser {
-		// Restoring a backup without accounts reopens the setup, which then needs a token again.
+		// Restoring a backup without accounts reopens setup; keep a token ready for remote/proxied visits.
 		s.ensureSetupToken(r.Context())
 		writeJSON(w, http.StatusOK, map[string]any{
 			"setup_required":          true,
-			"setup_token_required":    true,
+			"setup_token_required":    s.requiresSetupToken(r),
 			"authenticated":           false,
 			"user":                    nil,
 			"dev_reset_enabled":       s.cfg.DevReset,
@@ -162,13 +193,15 @@ func (s *Server) handleAuthSetup(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	candidate := strings.TrimSpace(body.SetupToken)
-	if candidate == "" {
-		candidate = strings.TrimSpace(r.Header.Get("X-Vibarr-Setup-Token"))
-	}
-	if !s.verifySetupToken(candidate) {
-		writeError(w, http.StatusForbidden, "First-run setup requires the one-time Setup Token printed in Vibarr's startup logs.")
-		return
+	if s.requiresSetupToken(r) {
+		candidate := strings.TrimSpace(body.SetupToken)
+		if candidate == "" {
+			candidate = strings.TrimSpace(r.Header.Get("X-Vibarr-Setup-Token"))
+		}
+		if !s.verifySetupToken(candidate) {
+			writeError(w, http.StatusForbidden, "First-run setup requires the one-time Setup Token printed in Vibarr's startup logs.")
+			return
+		}
 	}
 	if s.setupRL != nil {
 		s.setupRL.Reset(ipKey, limitName)

@@ -12,6 +12,7 @@ import (
 
 func TestOwnerResetDisablesAndRevokesAdditionalOwners(t *testing.T) {
 	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 
 	primary, err := svc.CreateOwner(ctx, "primary", "PrimaryPass123!")

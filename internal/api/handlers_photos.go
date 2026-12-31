@@ -23,23 +23,57 @@ import (
 	"github.com/vibarr/vibarr/internal/player"
 )
 
-const photoCacheTTL = 30 * time.Second
+const (
+	photoCacheTTL        = 30 * time.Second
+	photoRefreshCooldown = 5 * time.Second
+)
+
+type photoScanResult struct {
+	items     []photos.PhotoItem
+	albums    []photos.AlbumSummary
+	truncated bool
+	err       error
+}
+
+type photoInFlight struct {
+	done chan struct{}
+	res  photoScanResult
+}
 
 type photoScanCache struct {
-	mu     sync.Mutex
-	key    string
-	items  []photos.PhotoItem
-	albums []photos.AlbumSummary
-	at     time.Time
+	mu        sync.Mutex
+	key       string
+	items     []photos.PhotoItem
+	albums    []photos.AlbumSummary
+	truncated bool
+	at        time.Time
+	inflight  map[string]*photoInFlight
 }
 
 func requirePhotoAccess(w http.ResponseWriter, r *http.Request) (*auth.User, bool) {
 	user, ok := auth.UserFromContext(r.Context())
+	if !ok || user == nil {
+		if authed, wok := watchDeviceFromContext(r.Context()); wok && authed != nil && authed.User != nil {
+			user = authed.User
+			ok = true
+		}
+	}
 	if !ok || user == nil || (!hasOwnerPrivilege(user) && !user.CanViewPhotos) {
 		writeError(w, http.StatusForbidden, "Photos & GIFs access is not enabled for this account.")
 		return nil, false
 	}
 	return user, true
+}
+
+func isWatchV1PhotoRequest(r *http.Request) bool {
+	return r != nil && strings.HasPrefix(r.URL.Path, "/api/v1/watch/v1/photos/")
+}
+
+func rewritePhotoURLForRequest(r *http.Request, rawURL string) string {
+	if !isWatchV1PhotoRequest(r) {
+		return rawURL
+	}
+	return strings.Replace(rawURL, "/api/v1/photos/file", "/api/v1/watch/v1/photos/file", 1)
 }
 
 func (s *Server) photoRoots(ctx context.Context) []photos.RootSpec {
@@ -93,42 +127,71 @@ func photoRootsCacheKey(roots []photos.RootSpec) string {
 	return b.String()
 }
 
-func (s *Server) scanPhotoLibrary(ctx context.Context, refresh bool) ([]photos.PhotoItem, []photos.AlbumSummary, []photos.RootSpec, error) {
+func (s *Server) scanPhotoLibrary(ctx context.Context, refresh bool) ([]photos.PhotoItem, []photos.AlbumSummary, bool, []photos.RootSpec, error) {
 	roots := s.photoRoots(ctx)
 	key := photoRootsCacheKey(roots)
 
-	if !refresh {
-		s.photoCache.mu.Lock()
-		if s.photoCache.key == key && !s.photoCache.at.IsZero() && time.Since(s.photoCache.at) < photoCacheTTL {
+	s.photoCache.mu.Lock()
+	if s.photoCache.key == key && !s.photoCache.at.IsZero() {
+		age := time.Since(s.photoCache.at)
+		if (!refresh && age < photoCacheTTL) || (refresh && age < photoRefreshCooldown) {
 			items := s.photoCache.items
 			albums := s.photoCache.albums
+			truncated := s.photoCache.truncated
 			s.photoCache.mu.Unlock()
-			return items, albums, roots, nil
+			return items, albums, truncated, roots, nil
 		}
+	}
+	if call := s.photoCache.inflight[key]; call != nil {
 		s.photoCache.mu.Unlock()
-	}
-
-	items, albums, err := photos.ScanRoots(ctx, roots, photos.DefaultMaxFiles)
-	if err != nil {
-		return nil, nil, roots, err
-	}
-	for i := range items {
-		items[i].URL = photoFileURL(items[i].RootID, items[i].RelPath)
-	}
-	for i := range albums {
-		if albums[i].Cover != nil {
-			albums[i].Cover.URL = photoFileURL(albums[i].Cover.RootID, albums[i].Cover.RelPath)
+		select {
+		case <-call.done:
+			return call.res.items, call.res.albums, call.res.truncated, roots, call.res.err
+		case <-ctx.Done():
+			return nil, nil, false, roots, ctx.Err()
 		}
 	}
-
-	s.photoCache.mu.Lock()
-	s.photoCache.key = key
-	s.photoCache.items = items
-	s.photoCache.albums = albums
-	s.photoCache.at = time.Now()
+	if s.photoCache.inflight == nil {
+		s.photoCache.inflight = make(map[string]*photoInFlight)
+	}
+	call := &photoInFlight{done: make(chan struct{})}
+	s.photoCache.inflight[key] = call
 	s.photoCache.mu.Unlock()
 
-	return items, albums, roots, nil
+	scanCtx := context.WithoutCancel(ctx)
+	go func() {
+		items, albums, truncated, err := photos.ScanRoots(scanCtx, roots, photos.DefaultMaxFiles)
+		if err == nil {
+			for i := range items {
+				items[i].URL = photoFileURL(items[i].RootID, items[i].RelPath)
+			}
+			for i := range albums {
+				if albums[i].Cover != nil {
+					albums[i].Cover.URL = photoFileURL(albums[i].Cover.RootID, albums[i].Cover.RelPath)
+				}
+			}
+		}
+		call.res = photoScanResult{items: items, albums: albums, truncated: truncated, err: err}
+
+		s.photoCache.mu.Lock()
+		if err == nil {
+			s.photoCache.key = key
+			s.photoCache.items = items
+			s.photoCache.albums = albums
+			s.photoCache.truncated = truncated
+			s.photoCache.at = time.Now()
+		}
+		delete(s.photoCache.inflight, key)
+		close(call.done)
+		s.photoCache.mu.Unlock()
+	}()
+
+	select {
+	case <-call.done:
+		return call.res.items, call.res.albums, call.res.truncated, roots, call.res.err
+	case <-ctx.Done():
+		return nil, nil, false, roots, ctx.Err()
+	}
 }
 
 func filterPhotoItems(items []photos.PhotoItem, rootID, album, kind, query string) []photos.PhotoItem {
@@ -186,14 +249,14 @@ func (s *Server) handlePhotosLibrary(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	refresh := parsePhotoBool(q.Get("refresh"))
-	allItems, allAlbums, roots, err := s.scanPhotoLibrary(r.Context(), refresh)
+	allItems, allAlbums, truncated, roots, err := s.scanPhotoLibrary(r.Context(), refresh)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to scan photo library")
 		return
 	}
 
 	rootID := strings.TrimSpace(q.Get("root_id"))
-	album := strings.TrimSpace(q.Get("album"))
+	album := q.Get("album")
 	kind := strings.TrimSpace(q.Get("kind"))
 	searchQ := strings.TrimSpace(q.Get("q"))
 	sortBy := strings.ToLower(strings.TrimSpace(q.Get("sort")))
@@ -224,14 +287,19 @@ func (s *Server) handlePhotosLibrary(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	filtered := filterPhotoItems(allItems, rootID, album, kind, searchQ)
+	baseFiltered := filterPhotoItems(allItems, rootID, album, "", searchQ)
+	allCount := len(baseFiltered)
 	photoCount, gifCount := 0, 0
-	for _, it := range filtered {
+	for _, it := range baseFiltered {
 		if it.Kind == "gif" {
 			gifCount++
 		} else {
 			photoCount++
 		}
+	}
+	filtered := baseFiltered
+	if kind != "" {
+		filtered = filterPhotoItems(baseFiltered, "", "", kind, "")
 	}
 
 	switch sortBy {
@@ -263,7 +331,13 @@ func (s *Server) handlePhotosLibrary(w http.ResponseWriter, r *http.Request) {
 		if end > total {
 			end = total
 		}
-		page = filtered[offset:end]
+		page = make([]photos.PhotoItem, end-offset)
+		copy(page, filtered[offset:end])
+		if isWatchV1PhotoRequest(r) {
+			for i := range page {
+				page[i].URL = rewritePhotoURLForRequest(r, page[i].URL)
+			}
+		}
 	}
 
 	albums := allAlbums
@@ -272,6 +346,19 @@ func (s *Server) handlePhotosLibrary(w http.ResponseWriter, r *http.Request) {
 		for _, a := range allAlbums {
 			if a.RootID == rootID {
 				albums = append(albums, a)
+			}
+		}
+	} else if isWatchV1PhotoRequest(r) {
+		copied := make([]photos.AlbumSummary, len(allAlbums))
+		copy(copied, allAlbums)
+		albums = copied
+	}
+	if isWatchV1PhotoRequest(r) {
+		for i := range albums {
+			if albums[i].Cover != nil {
+				c := *albums[i].Cover
+				c.URL = rewritePhotoURLForRequest(r, c.URL)
+				albums[i].Cover = &c
 			}
 		}
 	}
@@ -297,8 +384,10 @@ func (s *Server) handlePhotosLibrary(w http.ResponseWriter, r *http.Request) {
 		"albums":       albums,
 		"photo_roots":  photoRoots,
 		"total":        total,
+		"all_count":    allCount,
 		"photo_count":  photoCount,
 		"gif_count":    gifCount,
+		"truncated":    truncated,
 		"limit":        limit,
 		"offset":       offset,
 		"has_more":     offset+len(page) < total,
@@ -314,14 +403,14 @@ func (s *Server) handlePhotosRandom(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	refresh := parsePhotoBool(q.Get("refresh"))
-	allItems, _, _, err := s.scanPhotoLibrary(r.Context(), refresh)
+	allItems, _, _, _, err := s.scanPhotoLibrary(r.Context(), refresh)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to scan photo library")
 		return
 	}
 
 	rootID := strings.TrimSpace(q.Get("root_id"))
-	album := strings.TrimSpace(q.Get("album"))
+	album := q.Get("album")
 	kind := strings.TrimSpace(q.Get("kind"))
 
 	var seed int64
@@ -350,6 +439,14 @@ func (s *Server) handlePhotosRandom(w http.ResponseWriter, r *http.Request) {
 	total := len(shuffled)
 	if len(shuffled) > count {
 		shuffled = shuffled[:count]
+	}
+	if isWatchV1PhotoRequest(r) {
+		out := make([]photos.PhotoItem, len(shuffled))
+		copy(out, shuffled)
+		for i := range out {
+			out[i].URL = rewritePhotoURLForRequest(r, out[i].URL)
+		}
+		shuffled = out
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
@@ -386,8 +483,8 @@ func (s *Server) handlePhotosFile(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "Downloads are not enabled for this account.")
 		return
 	}
-	rel := strings.TrimSpace(q.Get("path"))
-	if rel == "" {
+	rel := q.Get("path")
+	if strings.TrimSpace(rel) == "" {
 		writeError(w, http.StatusBadRequest, "path is required")
 		return
 	}
@@ -449,6 +546,11 @@ func (s *Server) handlePhotosFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !player.IsContained(realRoot, realFull) {
+		writeError(w, http.StatusForbidden, "photo path not allowed")
+		return
+	}
+	realRel, err := filepath.Rel(realRoot, realFull)
+	if err != nil || !photos.IsAllowedRelPathInRoot(targetRoot.MediaKind, filepath.ToSlash(realRel)) {
 		writeError(w, http.StatusForbidden, "photo path not allowed")
 		return
 	}

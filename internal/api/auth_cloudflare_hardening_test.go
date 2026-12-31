@@ -45,26 +45,31 @@ func TestCloudflareIdentityPatchRequiresPasswordSession(t *testing.T) {
 	}
 
 	payload := `{"team_name":"myteam","audience":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","identity_login":true,"identity_map":[{"email":"owner@example.com","user_id":1}]}`
+	nonIdentityPayload := `{"public_host":"vibarr.example.com"}`
 
-	// 1. Admin API key must get 403 trying to enable identity_login / edit identity_map.
-	keyReq := httptest.NewRequest(http.MethodPatch, "http://127.0.0.1:9705/api/v1/system/cloudflare", bytes.NewBufferString(payload))
-	keyReq.Header.Set("Content-Type", "application/json")
-	keyReq.Header.Set("X-Api-Key", apiKey)
-	keyRec := httptest.NewRecorder()
-	h.ServeHTTP(keyRec, keyReq)
-	if keyRec.Code != http.StatusForbidden {
-		t.Fatalf("PATCH cloudflare identity_login via API key = %d %s, want 403", keyRec.Code, keyRec.Body.String())
+	// 1. Admin API key must get 403 for any PATCH /api/v1/system/cloudflare (identity or non-identity).
+	for _, body := range []string{payload, nonIdentityPayload} {
+		keyReq := httptest.NewRequest(http.MethodPatch, "http://127.0.0.1:9705/api/v1/system/cloudflare", bytes.NewBufferString(body))
+		keyReq.Header.Set("Content-Type", "application/json")
+		keyReq.Header.Set("X-Api-Key", apiKey)
+		keyRec := httptest.NewRecorder()
+		h.ServeHTTP(keyRec, keyReq)
+		if keyRec.Code != http.StatusForbidden {
+			t.Fatalf("PATCH cloudflare (%s) via API key = %d %s, want 403", body, keyRec.Code, keyRec.Body.String())
+		}
 	}
 
-	// 2. local_bypass on LAN must get 403 trying to enable identity_login / edit identity_map.
+	// 2. local_bypass on LAN must get 403 for any PATCH /api/v1/system/cloudflare.
 	srv.setAuthMode("local_bypass")
-	lanReq := httptest.NewRequest(http.MethodPatch, "http://192.168.1.10:9705/api/v1/system/cloudflare", bytes.NewBufferString(payload))
-	lanReq.RemoteAddr = "192.168.1.42:54321"
-	lanReq.Header.Set("Content-Type", "application/json")
-	lanRec := httptest.NewRecorder()
-	h.ServeHTTP(lanRec, lanReq)
-	if lanRec.Code != http.StatusForbidden {
-		t.Fatalf("PATCH cloudflare identity_login via local_bypass = %d %s, want 403", lanRec.Code, lanRec.Body.String())
+	for _, body := range []string{payload, nonIdentityPayload} {
+		lanReq := httptest.NewRequest(http.MethodPatch, "http://192.168.1.10:9705/api/v1/system/cloudflare", bytes.NewBufferString(body))
+		lanReq.RemoteAddr = "192.168.1.42:54321"
+		lanReq.Header.Set("Content-Type", "application/json")
+		lanRec := httptest.NewRecorder()
+		h.ServeHTTP(lanRec, lanReq)
+		if lanRec.Code != http.StatusForbidden {
+			t.Fatalf("PATCH cloudflare (%s) via local_bypass = %d %s, want 403", body, lanRec.Code, lanRec.Body.String())
+		}
 	}
 
 	// 3. Interactive owner password session succeeds (200).

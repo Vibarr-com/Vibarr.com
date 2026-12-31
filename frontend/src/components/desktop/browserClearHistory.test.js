@@ -14,7 +14,7 @@ function fn(name) {
 function harness(answer = true) {
   const body = `
     let ws = null, closingWS = false, wsConnected = false, wsConnecting = false, hasFirstFrame = true;
-    let alive = true, open = true, builtinReady = true, clearing = false, errMsg = '', statusMsg = '';
+    let alive = true, open = true, builtinReady = true, clearing = false, errMsg = '', statusMsg = '', requiresPasswordSession = false;
     let canvasEl = null, addressFocused = false, addressInput = '', pageUrl = '', pageTitle = '', canBack = false, canForward = false;
     const asked = [], confirm = (m) => { asked.push(m); return ANSWER; };
     const t = (s) => s, onNotice = () => {}, sendResizeNow = () => {}, loadBrowserStatus = async () => connectWS(), apiUrl = (p) => p;

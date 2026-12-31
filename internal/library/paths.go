@@ -103,6 +103,9 @@ func ResolveIn(rootPath, rel string) (string, error) {
 		if !errors.Is(err, fs.ErrNotExist) {
 			return "", err
 		}
+		if fi, lerr := os.Lstat(probe); lerr == nil && fi.Mode()&os.ModeSymlink != 0 {
+			return "", fmt.Errorf("%w: dangling symlink is not allowed", ErrInvalidRelPath)
+		}
 		parent := filepath.Dir(probe)
 		if parent == probe || !within(realRoot, parent) {
 			return "", ErrInvalidRelPath

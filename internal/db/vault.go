@@ -1194,19 +1194,24 @@ func PrepareStagedRestoreSnapshot(ctx context.Context, snapshotPath string) erro
 		return err
 	}
 
-	if err := runTx(ctx, conn, func(tx *sql.Tx) error {
+	if err := runWithFKPaused(ctx, conn, func(tx *sql.Tx) error {
 		if err := applyMainSchema(ctx, tx, mainSchema); err != nil {
 			return fmt.Errorf("migrate staged snapshot: %w", err)
 		}
-		if err := stampMainSchemaVersion(ctx, tx); err != nil {
-			return err
-		}
-		if err := revokeRestoredCredentials(ctx, tx); err != nil {
-			return err
-		}
-		return nil
+		return stampMainSchemaVersion(ctx, tx)
 	}); err != nil {
 		return err
+	}
+	revTx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin staged credential revocation: %w", err)
+	}
+	if err := revokeRestoredCredentials(ctx, revTx); err != nil {
+		_ = revTx.Rollback()
+		return err
+	}
+	if err := revTx.Commit(); err != nil {
+		return fmt.Errorf("commit staged credential revocation: %w", err)
 	}
 	// Fold every WAL frame back into the standalone staged file and verify DELETE journal mode
 	// before publication so the renamed file is completely self-contained without sidecars.
@@ -1237,7 +1242,8 @@ func PrepareStagedRestoreSnapshot(ctx context.Context, snapshotPath string) erro
 
 // checkMainSchemaCompatible is the single fail-closed compatibility barrier shared by startup,
 // automatic boot recovery, and staged restore. It rejects databases stamped with a higher
-// user_version or recording higher-numbered schema_migrations ledger entries than this build supports.
+// user_version or recording higher-numbered schema_migrations ledger entries than this build
+// supports unless schema_compat.min_reader declares compatibility.
 func checkMainSchemaCompatible(ctx context.Context, conn *sql.DB) error {
 	stored, err := readUserVersion(ctx, conn)
 	if err != nil {
@@ -1246,17 +1252,21 @@ func checkMainSchemaCompatible(ctx context.Context, conn *sql.DB) error {
 	if stored > MainSchemaVersion {
 		return newerDatabaseError(stored)
 	}
+	return checkDBLedgerCompatible(ctx, conn, "main")
+}
+
+func checkDBLedgerCompatible(ctx context.Context, conn *sql.DB, dbKind string) error {
 	var ledgerTbl string
-	err = conn.QueryRowContext(ctx, "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'").Scan(&ledgerTbl)
+	err := conn.QueryRowContext(ctx, "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'").Scan(&ledgerTbl)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}
 		return fmt.Errorf("check schema_migrations table: %w", err)
 	}
-	migs, err := loadEmbeddedMigrations("main")
+	migs, err := loadEmbeddedMigrations(dbKind)
 	if err != nil {
-		return fmt.Errorf("load embedded main migrations: %w", err)
+		return fmt.Errorf("load embedded %s migrations: %w", dbKind, err)
 	}
 	if len(migs) == 0 {
 		return nil
@@ -1267,7 +1277,17 @@ func checkMainSchemaCompatible(ctx context.Context, conn *sql.DB) error {
 		return fmt.Errorf("read max applied schema migration: %w", err)
 	}
 	if maxApplied > maxKnown {
-		return newerMainMigrationError(maxApplied, maxKnown)
+		readable, rerr := newerLedgerReadable(ctx, conn, maxApplied, maxKnown)
+		if rerr != nil {
+			return fmt.Errorf("read %s schema_compat min_reader: %w", dbKind, rerr)
+		}
+		if !readable {
+			if dbKind == "main" {
+				return newerMainMigrationError(maxApplied, maxKnown)
+			}
+			return fmt.Errorf("%s database has newer migration %04d (this build supports up to %04d): %w",
+				dbKind, maxApplied, maxKnown, ErrDatabaseNewer)
+		}
 	}
 	return nil
 }

@@ -59,12 +59,17 @@ chmod 0755 "$stubs"/*
 run_section() {
   # usage: run_section <name> <count>; system paths are pointed at the scratch folder.
   section "$1" | sed -e "s#/run/systemd/system#$tmp/run#g" -e "s#/var/lib/vibarr#$tmp/state#g" \
+    -e "s#/etc/default/vibarr#$tmp/etc/default/vibarr#g" \
     -e 's# -o vibarr -g vibarr##' > "$tmp/$1.sh"
   : > "$tmp/calls"
   CALLS="$tmp/calls" PATH="$stubs:$PATH" sh "$tmp/$1.sh" "$2"
 }
 
-run_section post 1
+run_section post 1 > "$tmp/fresh.out"
+for hint in http://localhost:9705 "ssh -L 9705:127.0.0.1:9705" VIBARR_HOST=0.0.0.0 \
+  "sudo systemctl restart vibarr" "sudo journalctl -u vibarr"; do
+  grep -qF -- "$hint" "$tmp/fresh.out" || fail "the install message does not mention: $hint"
+done
 grep -q "^systemctl enable --now" "$tmp/calls" || fail "a fresh install does not enable and start the service"
 [ -d "$tmp/state" ] || fail "a fresh install does not create the data folder"
 mode="$(python3 -c 'import os,sys; print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$tmp/state")"
@@ -93,7 +98,7 @@ grep -q '^%config(noreplace) .*/etc/sysconfig/vibarr$' "$tmp/vibarr.spec" || fai
 if grep -q '^[A-Z]' "$tmp/etc/sysconfig/vibarr"; then
   fail "the second settings file overrides what the owner sets in the first"
 fi
-grep -q '^#VIBARR_HOST=' "$tmp/etc/default/vibarr" || fail "the settings file does not show how to change the listen address"
+grep -q '^VIBARR_HOST=127\.0\.0\.1$' "$tmp/etc/default/vibarr" || fail "a fresh install does not default to 127.0.0.1"
 
 # The settings files can hold the one-time setup token, so only root may read them.
 for settings in /etc/default/vibarr /etc/sysconfig/vibarr; do

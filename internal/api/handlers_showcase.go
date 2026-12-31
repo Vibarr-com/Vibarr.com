@@ -17,6 +17,7 @@ import (
 
 	"github.com/vibarr/vibarr/internal/auth"
 	"github.com/vibarr/vibarr/internal/metadata"
+	"github.com/vibarr/vibarr/internal/netguard"
 	"github.com/vibarr/vibarr/internal/player"
 )
 
@@ -535,14 +536,16 @@ func (s *Server) streamThemePreview(w http.ResponseWriter, r *http.Request, titl
 	if rng := strings.TrimSpace(r.Header.Get("Range")); rng != "" {
 		req.Header.Set("Range", rng)
 	}
-	hc := &http.Client{
-		Timeout: 12 * time.Second,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) >= 3 || !metadata.IsAllowedThemePreviewHost(req.URL.String()) {
-				return http.ErrUseLastResponse
-			}
-			return nil
-		},
+	hc := netguard.NewPublicHTTPClient(12*time.Second, 3)
+	baseCheckRedirect := hc.CheckRedirect
+	hc.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 3 || !metadata.IsAllowedThemePreviewHost(req.URL.String()) {
+			return http.ErrUseLastResponse
+		}
+		if baseCheckRedirect != nil {
+			return baseCheckRedirect(req, via)
+		}
+		return nil
 	}
 	resp, err := hc.Do(req)
 	if err != nil || resp == nil {

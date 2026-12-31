@@ -274,6 +274,7 @@
   let supWalletQrs = $state({});
   let supWebhookEnabled = $state(false);
   let supWebhookSecret = $state('');
+  let supHasWebhookSecret = $state(false);
   let rotatingWebhookSecret = $state(false);
   let supWelcomeSteps = $state([]);
 
@@ -361,15 +362,6 @@
     if (!url && createdInviteId === inv?.id && createdInviteURL) {
       url = createdInviteURL;
     }
-    if (!url && inv?.id) {
-      try {
-        const r = await fetch(`/api/v1/users/invites/${inv.id}`);
-        if (r.ok) {
-          const d = await r.json().catch(() => ({}));
-          if (d?.join_url) url = String(d.join_url).trim();
-        }
-      } catch {}
-    }
     qrModalInvite = inv;
     qrModalUrl = url;
     qrModalDataUrl = '';
@@ -448,6 +440,7 @@
 
         supWebhookEnabled = Boolean(s.webhook_enabled ?? s.auto_renewal_enabled);
         supWebhookSecret = String(s.webhook_secret ?? s.hmac_secret ?? '');
+        supHasWebhookSecret = Boolean(s.has_webhook_secret || supWebhookSecret);
 
         if (Array.isArray(s.welcome_steps)) {
           supWelcomeSteps = s.welcome_steps.map((st) => (typeof st === 'string'
@@ -583,7 +576,10 @@
       }
       const d = await res.json().catch(() => ({}));
       if (res.ok) {
-        if (d.webhook_secret) supWebhookSecret = d.webhook_secret;
+        if (d.webhook_secret) {
+          supWebhookSecret = d.webhook_secret;
+          supHasWebhookSecret = true;
+        }
         onNotice?.(t('Supporter & onboarding configuration saved.'));
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('vibarr:supporter-updated'));
@@ -617,6 +613,7 @@
       const d = await res.json().catch(() => ({}));
       if (res.ok) {
         supWebhookSecret = String(d.webhook_secret ?? d.secret ?? d.hmac_secret ?? '');
+        if (supWebhookSecret) supHasWebhookSecret = true;
         onNotice?.(t('Rotated auto-renewal webhook HMAC secret.'));
       } else {
         onNotice?.(d.detail || t('Could not rotate webhook secret.'));
@@ -1538,7 +1535,12 @@
   onMount(loadUsers);
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && manageUser && !savingManage && !revokingSessions) manageUser = null; }} />
+<svelte:window onkeydown={(e) => {
+  if (e.key !== 'Escape') return;
+  if (qrModalInvite) { qrModalInvite = null; return; }
+  if (showOpsModal && !opsSaving && !lockdownBusy) { showOpsModal = false; return; }
+  if (manageUser && !savingManage && !revokingSessions) manageUser = null;
+}} />
 
 <div class="us-wrap">
   <div class="us-head">
@@ -2128,9 +2130,11 @@
             </div>
             {#if active}
               <div class="inv-row-acts">
-                <button type="button" class="v-btn-ghost sm-b" onclick={() => openInviteQr(inv)}>
-                  <QrCode size={13} /> {t('Invite QR Code')}
-                </button>
+                {#if Boolean(inv.join_url || (createdInviteId === inv.id && createdInviteURL))}
+                  <button type="button" class="v-btn-ghost sm-b" onclick={() => openInviteQr(inv)}>
+                    <QrCode size={13} /> {t('Invite QR Code')}
+                  </button>
+                {/if}
                 <button type="button" class="v-btn-danger sm-b" onclick={() => revokeInvite(inv)} disabled={revokingInvId === inv.id}>
                   <Trash2 size={13} /> {t('Revoke')}
                 </button>
@@ -2701,7 +2705,7 @@
             <div class="ops-webhook-row">
               <div class="ops-wh-col">
                 <span class="v-field-label">{t('HMAC Signing Secret')}</span>
-                <code class="mono ops-wh-code">{supWebhookSecret || t('Click Rotate Secret to mint a signing secret')}</code>
+                <code class="mono ops-wh-code">{supWebhookSecret || (supHasWebhookSecret ? t('Signing secret is configured (hidden for security). Click Rotate Secret to generate a new one.') : t('Click Rotate Secret to mint a signing secret'))}</code>
               </div>
               {#if supWebhookSecret}
                 <button type="button" class="v-btn-ghost xs-b" onclick={() => copyText(supWebhookSecret, onNotice)}>
@@ -2862,15 +2866,23 @@
           </div>
 
           <label class="v-field">
-            <span class="v-field-label">{t('Announcement Text')}</span>
+            <span class="v-field-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>{t('Announcement Text')}</span>
+              <span class="tnum" style="opacity:0.75;">{annMessage.length} / 320</span>
+            </span>
             <textarea
               id="ann-cfg-message"
               name="ann_cfg_message"
               class="v-input"
               rows="3"
-              maxlength="500"
+              maxlength="320"
               placeholder={t('e.g. Brief server restart tonight at 11:30 PM for storage maintenance.')}
-              bind:value={annMessage}
+              value={annMessage}
+              oninput={(e) => {
+                const next = e.currentTarget.value;
+                if (!annMessage.trim() && next.trim()) annEnabled = true;
+                annMessage = next;
+              }}
             ></textarea>
           </label>
 

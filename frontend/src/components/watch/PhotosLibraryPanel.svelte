@@ -36,8 +36,10 @@
   let albums = $state([]);
   let photoRoots = $state([]);
   let total = $state(0);
+  let allCount = $state(0);
   let photoCount = $state(0);
   let gifCount = $state(0);
+  let truncated = $state(false);
   let hasMore = $state(false);
   let offset = $state(0);
   let seed = $state(0);
@@ -69,7 +71,7 @@
   let touchStartY = 0;
 
   const activeKind = $derived(viewTab === 'gifs' ? 'gif' : 'all');
-  const totalAllCount = $derived(Math.max(total, photoCount + gifCount));
+  const totalAllCount = $derived(Math.max(allCount, photoCount + gifCount));
   const currentItem = $derived(deck[deckIndex] || null);
   const effectiveKenBurns = $derived(kenBurns && currentItem?.kind !== 'gif');
 
@@ -119,7 +121,7 @@
 
     const qs = buildPhotosLibraryQuery({
       rootId: activeAlbum?.root_id || selectedRootId,
-      album: activeAlbum?.album_path || '',
+      album: activeAlbum ? (activeAlbum.album_path || '.') : '',
       kind: activeKind,
       q: appliedQuery,
       sort: sortMode,
@@ -148,8 +150,10 @@
         photoRoots = d.photo_roots;
       }
       total = Number(d?.total) || 0;
+      allCount = d?.all_count !== undefined && d?.all_count !== null ? (Number(d.all_count) || 0) : total;
       photoCount = Number(d?.photo_count) || 0;
       gifCount = Number(d?.gif_count) || 0;
+      truncated = Boolean(d?.truncated);
       hasMore = Boolean(d?.has_more);
       offset = Number(d?.offset) || nextOffset;
       if (d?.seed !== undefined && d?.seed !== null) {
@@ -243,7 +247,7 @@
     shuffledMode = sortMode === 'random';
     deckContext = {
       rootId: activeAlbum?.root_id || selectedRootId,
-      album: activeAlbum?.album_path || '',
+      album: activeAlbum ? (activeAlbum.album_path || '.') : '',
       kind: activeKind,
     };
     lightboxOpen = true;
@@ -255,7 +259,7 @@
     shuffleBusy = true;
     const ctx = {
       rootId: override?.rootId ?? (activeAlbum?.root_id || selectedRootId),
-      album: override?.album ?? (activeAlbum?.album_path || ''),
+      album: override?.album ?? (activeAlbum ? (activeAlbum.album_path || '.') : ''),
       kind: override?.kind ?? activeKind,
     };
     const qs = buildPhotosRandomQuery({
@@ -385,6 +389,20 @@
     return () => clearSlideTimer();
   });
 
+  function autoLoadMorePhotos(el) {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      if (hasMore && !loading && !loadingMore) {
+        void loadLibrary({ append: true });
+      }
+    }, { rootMargin: '420px 0px' });
+    obs.observe(el);
+    return {
+      destroy() { obs.disconnect(); },
+    };
+  }
+
   function handleKeydown(e) {
     if (!lightboxOpen) return;
     const tag = e.target?.tagName;
@@ -395,7 +413,7 @@
       closeLightbox();
       return;
     }
-    if (inField) return;
+    if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       stepSlide(-1);
@@ -590,11 +608,17 @@
         type="button"
         class="v-btn-ghost ph-sm"
         disabled={shuffleBusy || total === 0}
-        onclick={() => startShuffleSlideshow({ album: activeAlbum.album_path, rootId: activeAlbum.root_id })}
+        onclick={() => startShuffleSlideshow({ album: activeAlbum.album_path || '.', rootId: activeAlbum.root_id })}
       >
         <Shuffle size={14} /> {t('Shuffle Album')}
       </button>
     </div>
+  {/if}
+
+  {#if truncated && !loading && !loadError}
+    <p class="ph-trunc-note" role="status">
+      {t('Showing the first batch of items in this large library. Use search or albums to narrow results.')}
+    </p>
   {/if}
 
   {#if loading && items.length === 0 && albums.length === 0}
@@ -609,12 +633,16 @@
         {t('Retry')}
       </button>
     </div>
-  {:else if totalAllCount === 0 && !appliedQuery && !activeAlbum && !selectedRootId}
+  {:else if viewTab === 'all' && totalAllCount === 0 && !appliedQuery && !activeAlbum && !selectedRootId}
     <div class="v-card ph-empty">
       <span class="ph-empty-ic"><Image size={30} /></span>
       <h3>{t('No Photos or GIFs Yet')}</h3>
       <p>
-        {t('Add a dedicated Photos & GIFs folder in Root Folders, or drop photos and GIFs into a Photos/ or GIFs/ folder inside your main library.')}
+        {#if isOwner}
+          {t('Add a dedicated Photos & GIFs folder in Root Folders, or drop photos and GIFs into a Photos/ or GIFs/ folder inside your main library.')}
+        {:else}
+          {t('No photos or GIFs have been added to this server yet.')}
+        {/if}
       </p>
       {#if isOwner && onOpenRoots}
         <button type="button" class="v-btn ph-sm" onclick={() => onOpenRoots?.()}>
@@ -673,7 +701,7 @@
               aria-label={`${t('Shuffle')} ${album.name}`}
               title={t('Shuffle Album')}
               disabled={shuffleBusy}
-              onclick={() => startShuffleSlideshow({ album: album.album_path, rootId: album.root_id, kind: 'all' })}
+              onclick={() => startShuffleSlideshow({ album: album.album_path || '.', rootId: album.root_id, kind: 'all' })}
             >
               <Shuffle size={14} />
             </button>
@@ -714,7 +742,7 @@
     </div>
 
     {#if hasMore}
-      <div class="ph-more">
+      <div class="ph-more" use:autoLoadMorePhotos>
         <button
           type="button"
           class="v-btn-ghost ph-more-btn"
@@ -978,6 +1006,7 @@
   }
   .ph-empty h3, .ph-empty strong { margin: 0; color: #f8fafc; font-size: 1.02rem; }
   .ph-empty p { margin: 0; max-width: 54ch; font-size: 0.84rem; line-height: 1.5; }
+  .ph-trunc-note { margin: 0; font-size: 0.78rem; color: var(--muted); padding: 0 4px; }
   .ph-err { color: #fca5a5; font-weight: 600; }
 
   :global(.ph-spin) { animation: phSpin 0.85s linear infinite; }

@@ -51,6 +51,9 @@ func recordFutureMigration(t *testing.T, path string) {
 	if _, err := conn.Exec("INSERT INTO schema_migrations (version, name, checksum, applied_at) VALUES (9999, '9999_future', 'x', '2027-01-01T00:00:00Z')"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := conn.Exec("INSERT OR REPLACE INTO schema_compat (key, value) VALUES ('min_reader', 9999)"); err != nil && !isMissingSchemaErr(err) {
+		t.Fatal(err)
+	}
 }
 
 func preUpgradeCopies(t *testing.T, dir string) []string {

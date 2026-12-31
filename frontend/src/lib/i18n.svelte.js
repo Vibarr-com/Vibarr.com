@@ -111,6 +111,9 @@ function ensureLocale(code) {
     })
     .catch(() => {
       delete inflight[code];
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('vite:preloadError'));
+      }
     });
   inflight[code] = p;
   return p;

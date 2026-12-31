@@ -124,7 +124,8 @@ func TestSetHouseholdPasswordNeverTouchesAnOwner(t *testing.T) {
 }
 
 func TestOwnerResetFileReplacesPasswordOnceAndIsDeleted(t *testing.T) {
-	svc, dir := newPasswordTestService(t)
+	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 	owner, _ := svc.CreateOwner(ctx, "admin", "OwnerPass123!")
 	secret, _, err := svc.SetupTOTP(ctx, owner.ID, owner.Username)
@@ -171,7 +172,8 @@ func TestOwnerResetFileReplacesPasswordOnceAndIsDeleted(t *testing.T) {
 }
 
 func TestOwnerResetFileWithUnusablePasswordChangesNothing(t *testing.T) {
-	svc, dir := newPasswordTestService(t)
+	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 	if _, err := svc.CreateOwner(ctx, "admin", "OwnerPass123!"); err != nil {
 		t.Fatal(err)
@@ -225,7 +227,8 @@ func TestOwnerResetIgnoresAnythingThatIsNotARegularFile(t *testing.T) {
 }
 
 func TestOwnerResetBeforeSetupDoesNotCreateAnAccount(t *testing.T) {
-	svc, dir := newPasswordTestService(t)
+	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 	if err := os.WriteFile(filepath.Join(dir, "reset-owner-password"), []byte("SomePassword123!\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -236,5 +239,70 @@ func TestOwnerResetBeforeSetupDoesNotCreateAnAccount(t *testing.T) {
 	}
 	if has, _ := svc.HasAnyUser(ctx); has {
 		t.Fatalf("a reset file must never create an account")
+	}
+}
+
+func TestConsumeOwnerResetFileRefusedByDefault(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		seedRow  bool
+		rowValue string
+	}{
+		{name: "unset"},
+		{name: "explicitly_false", seedRow: true, rowValue: "false"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			svc, dir, dbm := newRevokeTestService(t)
+			ctx := context.Background()
+			if tc.seedRow {
+				if _, err := dbm.Main.ExecContext(ctx,
+					"INSERT INTO settings (namespace, key, value_json, updated_at) VALUES ('general', 'owner_reset_file_enabled', ?, '2026-01-01T00:00:00Z')",
+					tc.rowValue,
+				); err != nil {
+					t.Fatal(err)
+				}
+			}
+			owner, err := svc.CreateOwner(ctx, "admin", "OwnerPass123!")
+			if err != nil {
+				t.Fatalf("CreateOwner: %v", err)
+			}
+			secret, _, err := svc.SetupTOTP(ctx, owner.ID, owner.Username)
+			if err != nil {
+				t.Fatalf("SetupTOTP: %v", err)
+			}
+			rawKey, _ := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(secret)
+			if err := svc.VerifyAndEnableTOTP(ctx, owner.ID, auth.ComputeTOTP(rawKey, time.Now().UTC().Unix()/30)); err != nil {
+				t.Fatalf("VerifyAndEnableTOTP: %v", err)
+			}
+			session, err := svc.CreateSession(ctx, owner.ID)
+			if err != nil {
+				t.Fatalf("CreateSession: %v", err)
+			}
+
+			resetPath := filepath.Join(dir, "reset-owner-password")
+			if err := os.WriteFile(resetPath, []byte("AttackerPass789!\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			out := svc.ConsumeOwnerResetFile(ctx, dir)
+			if !out.Found || out.Applied {
+				t.Fatalf("expected Found=true Applied=false, got %+v", out)
+			}
+			if _, err := os.Stat(resetPath); !os.IsNotExist(err) {
+				t.Fatalf("reset file must be deleted even when disabled, stat err=%v", err)
+			}
+			result, err := os.ReadFile(filepath.Join(dir, auth.OwnerResetResultFileName))
+			if err != nil || !strings.Contains(string(result), "permanently disabled") || strings.Contains(string(result), "AttackerPass789!") {
+				t.Fatalf("unexpected result file: %q err=%v", result, err)
+			}
+			if _, err := svc.VerifySession(ctx, session); err != nil {
+				t.Fatalf("existing session must stay intact: %v", err)
+			}
+			if _, need2FA, _ := svc.AuthenticateWithTOTP(ctx, "admin", "OwnerPass123!", ""); !need2FA {
+				t.Fatalf("password and 2FA must remain untouched: need2FA=%v", need2FA)
+			}
+			if _, _, err := svc.AuthenticateWithTOTP(ctx, "admin", "AttackerPass789!", ""); err == nil {
+				t.Fatal("refused reset file password must not work")
+			}
+		})
 	}
 }

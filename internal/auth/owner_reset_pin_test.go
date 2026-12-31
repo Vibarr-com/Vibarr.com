@@ -11,6 +11,7 @@ import (
 
 func TestOwnerResetFileRemovesOwnerProfilePINs(t *testing.T) {
 	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 	owner, err := svc.CreateOwner(ctx, "owner", "OriginalPass123!")
 	if err != nil {

@@ -128,35 +128,51 @@ func OpenWithRecovery(mainPath, activityPath, backupsDir string) (*Manager, *Rec
 		mainDB, err = openAndQuickCheck(mainPath, mainSchema, backupsDir)
 		if err != nil {
 			if errors.Is(err, ErrDatabaseNewer) {
-				return nil, rep, fmt.Errorf("open main db: %w%s", err, downgradeHint(mainPath, backupsDir))
-			}
-			if !looksCorruptDB(err) {
-				return nil, rep, fmt.Errorf("open main db: %w", err)
-			}
-			rep.MainError = err.Error()
-			best := findNewestVerifiedBackup(backupsDir)
-			if best.newerErr != nil {
-				return nil, rep, fmt.Errorf("open main db (backup %s requires a newer Vibarr build; original: %s): %w",
-					filepath.Base(best.newerPath), rep.MainError, best.newerErr)
-			}
-			if best.path == "" {
-				if best.ioErr != nil {
-					return nil, rep, fmt.Errorf("open main db (corrupt and backup verification failed with I/O error: %v): %w", best.ioErr, err)
+				rbEnv := strings.TrimSpace(os.Getenv(RollbackToCompatibleSnapshotEnv))
+				if rbEnv != "" && rbEnv != "0" {
+					snap, rbErr := resolveRollbackSnapshot(mainPath, backupsDir, rbEnv)
+					if rbErr != nil {
+						return nil, rep, fmt.Errorf("open main db: %w (%v)", err, rbErr)
+					}
+					slog.Warn("rolling back newer database to compatible pre-upgrade snapshot; changes made after the snapshot timestamp were rolled back",
+						"env", RollbackToCompatibleSnapshotEnv,
+						"snapshot", filepath.Base(snap.path),
+						"snapshot_time", snap.modTime.UTC().Format(time.RFC3339))
+					if mainDB, err = restoreMainFromBackupWithReason(mainPath, snap, backupsDir, rep, "newer"); err != nil {
+						return nil, rep, fmt.Errorf("rollback to compatible snapshot %s: %w", filepath.Base(snap.path), err)
+					}
+				} else {
+					return nil, rep, fmt.Errorf("open main db: %w%s", err, downgradeHint(mainPath, backupsDir))
 				}
-				return nil, rep, fmt.Errorf("open main db (corrupt and no verified backup in %s): %w", backupsDir, err)
-			}
-			if serr := refuseStaleBackup(best, backupsDir); serr != nil {
-				return nil, rep, fmt.Errorf("open main db: %w (original: %s)", serr, rep.MainError)
-			}
-			if mainDB, err = restoreMainFromBackup(mainPath, best, backupsDir, rep); err != nil {
-				return nil, rep, fmt.Errorf("%w (original: %s)", err, rep.MainError)
+			} else if !looksCorruptDB(err) {
+				return nil, rep, fmt.Errorf("open main db: %w", err)
+			} else {
+				rep.MainError = err.Error()
+				best := findNewestVerifiedBackup(backupsDir)
+				if best.newerErr != nil {
+					return nil, rep, fmt.Errorf("open main db (backup %s requires a newer Vibarr build; original: %s): %w",
+						filepath.Base(best.newerPath), rep.MainError, best.newerErr)
+				}
+				if best.path == "" {
+					if best.ioErr != nil {
+						return nil, rep, fmt.Errorf("open main db (corrupt and backup verification failed with I/O error: %v): %w", best.ioErr, err)
+					}
+					return nil, rep, fmt.Errorf("open main db (corrupt and no verified backup in %s): %w", backupsDir, err)
+				}
+				if serr := refuseStaleBackup(best, backupsDir); serr != nil {
+					return nil, rep, fmt.Errorf("open main db: %w (original: %s)", serr, rep.MainError)
+				}
+				if mainDB, err = restoreMainFromBackup(mainPath, best, backupsDir, rep); err != nil {
+					return nil, rep, fmt.Errorf("%w (original: %s)", err, rep.MainError)
+				}
 			}
 		}
 	}
 
 	actDB, err := openAndQuickCheck(activityPath, activitySchema, "")
 	if err != nil {
-		if errors.Is(err, ErrDatabaseNewer) || !looksCorruptDB(err) {
+		// activity.db holds ephemeral event history; quarantine and recreate on corruption or schema downgrade.
+		if !errors.Is(err, ErrDatabaseNewer) && !looksCorruptDB(err) {
 			_ = mainDB.Close()
 			return nil, rep, fmt.Errorf("open activity db: %w", err)
 		}
@@ -164,6 +180,9 @@ func OpenWithRecovery(mainPath, activityPath, backupsDir string) (*Manager, *Rec
 		if qErr != nil {
 			_ = mainDB.Close()
 			return nil, rep, fmt.Errorf("quarantine corrupt activity db: %w (original: %v)", qErr, err)
+		}
+		if errors.Is(err, ErrDatabaseNewer) {
+			slog.Warn("activity database was written by a newer version; quarantined and recreated", "quarantine", qPath, "error", err)
 		}
 		actDB, err = openAndQuickCheck(activityPath, activitySchema, "")
 		if err != nil {
@@ -279,12 +298,20 @@ func closeOpenSignIn(ctx context.Context, stagedPath string) error {
 	return conn.Close()
 }
 
+// RollbackToCompatibleSnapshotEnv, set to 1, opts into moving a newer main database aside as
+// vibarr.db.newer-<ts> and restoring the newest compatible pre-upgrade snapshot on downgrade.
+const RollbackToCompatibleSnapshotEnv = "VIBARR_ROLLBACK_TO_COMPATIBLE_SNAPSHOT"
+
 // restoreMainFromBackup prepares a staged copy of the verified backup (applying migrations and
 // revoking all sessions, API keys, invites, device and peer credentials BEFORE publication),
 // then quarantines whatever is at mainPath and atomically renames the sanitized copy into place.
 // Because revocation happens on the staged file prior to os.Rename, a crash before or after
 // publication can never resurrect historical credentials.
 func restoreMainFromBackup(mainPath string, best verifiedBackup, backupsDir string, rep *RecoveryReport) (*sql.DB, error) {
+	return restoreMainFromBackupWithReason(mainPath, best, backupsDir, rep, "corrupt")
+}
+
+func restoreMainFromBackupWithReason(mainPath string, best verifiedBackup, backupsDir string, rep *RecoveryReport, reason string) (*sql.DB, error) {
 	bestBackup := best.path
 	staged := mainPath + ".recovering.tmp"
 	_ = os.Remove(staged)
@@ -319,18 +346,35 @@ func restoreMainFromBackup(mainPath string, best verifiedBackup, backupsDir stri
 			return nil, err
 		}
 	}
-	qPath, qErr := quarantineSQLiteFiles(mainPath)
+	qPath, qErr := moveAsideSQLiteFiles(mainPath, reason)
 	if qErr != nil {
 		cleanupStaged()
-		return nil, fmt.Errorf("quarantine corrupt main db: %w", qErr)
+		return nil, fmt.Errorf("quarantine main db: %w", qErr)
+	}
+	restoreQuarantined := func() {
+		if qPath == "" {
+			return
+		}
+		for _, suf := range []string{"", "-journal", "-shm", "-wal"} {
+			src := qPath + suf
+			dst := mainPath + suf
+			if _, err := os.Stat(src); err == nil {
+				if rerr := quarantineRename(src, dst); rerr != nil {
+					slog.Error("failed to restore quarantined sqlite file after publish failure", "src", src, "dst", dst, "err", rerr)
+				}
+			}
+		}
+		_ = syncDirHook(filepath.Dir(mainPath))
 	}
 	if afterQHook != nil {
 		if err := afterQHook(staged); err != nil {
+			restoreQuarantined()
 			cleanupStaged()
 			return nil, err
 		}
 	}
 	if err := os.Rename(staged, mainPath); err != nil {
+		restoreQuarantined()
 		cleanupStaged()
 		return nil, fmt.Errorf("publish recovery db from %s: %w", filepath.Base(bestBackup), err)
 	}
@@ -354,6 +398,68 @@ func restoreMainFromBackup(mainPath string, best verifiedBackup, backupsDir stri
 	return mainDB, nil
 }
 
+// resolveRollbackSnapshot validates VIBARR_ROLLBACK_TO_COMPATIBLE_SNAPSHOT. When set to "1",
+// it refuses if a vibarr.db.newer-* file already exists so a leftover env var never loops or piles
+// up copies; setting it to the exact snapshot filename explicitly authorizes that snapshot.
+func resolveRollbackSnapshot(mainPath, backupsDir, envVal string) (verifiedBackup, error) {
+	if envVal == "1" {
+		if existing, _ := filepath.Glob(mainPath + ".newer-*"); len(existing) > 0 {
+			sort.Strings(existing)
+			snap := findCompatiblePreUpgradeSnapshot(backupsDir)
+			hint := ""
+			if snap.path != "" {
+				hint = fmt.Sprintf("; set %s=%s to explicitly roll back again", RollbackToCompatibleSnapshotEnv, filepath.Base(snap.path))
+			}
+			return verifiedBackup{}, fmt.Errorf("refusing %s=1 because %s already exists%s",
+				RollbackToCompatibleSnapshotEnv, filepath.Base(existing[0]), hint)
+		}
+		snap := findCompatiblePreUpgradeSnapshot(backupsDir)
+		if snap.path == "" {
+			return verifiedBackup{}, fmt.Errorf("rollback requested via %s=1, but no compatible pre-upgrade snapshot was found in %s",
+				RollbackToCompatibleSnapshotEnv, backupsDir)
+		}
+		return snap, nil
+	}
+	if filepath.Base(envVal) != envVal || strings.ContainsAny(envVal, `/\`) {
+		return verifiedBackup{}, fmt.Errorf("invalid %s value %q: expected 1 or an exact snapshot filename in %s",
+			RollbackToCompatibleSnapshotEnv, envVal, backupsDir)
+	}
+	if strings.TrimSpace(backupsDir) == "" {
+		return verifiedBackup{}, fmt.Errorf("rollback requested via %s=%s, but backups directory is empty",
+			RollbackToCompatibleSnapshotEnv, envVal)
+	}
+	p := filepath.Join(backupsDir, envVal)
+	fi, err := os.Stat(p)
+	if err != nil || !fi.Mode().IsRegular() || fi.Size() <= 0 {
+		return verifiedBackup{}, fmt.Errorf("rollback snapshot %s was not found in %s", envVal, backupsDir)
+	}
+	outcome, verr := verifyBackupSnapshot(p, fi.Size())
+	if outcome != backupVerifiedOK {
+		return verifiedBackup{}, fmt.Errorf("rollback snapshot %s is not compatible or failed verification: %v", envVal, verr)
+	}
+	return verifiedBackup{path: p, modTime: fi.ModTime(), newest: fi.ModTime()}, nil
+}
+
+// findCompatiblePreUpgradeSnapshot returns the newest verified pre-upgrade snapshot in backupsDir
+// that this build's schema can open.
+func findCompatiblePreUpgradeSnapshot(backupsDir string) verifiedBackup {
+	if strings.TrimSpace(backupsDir) == "" {
+		return verifiedBackup{}
+	}
+	matches, _ := filepath.Glob(filepath.Join(backupsDir, "vibarr_"+preUpgradeBackupLabel+"_*.db"))
+	sort.Sort(sort.Reverse(sort.StringSlice(matches)))
+	for _, p := range matches {
+		fi, err := os.Stat(p)
+		if err != nil || !fi.Mode().IsRegular() || fi.Size() <= 0 {
+			continue
+		}
+		if outcome, _ := verifyBackupSnapshot(p, fi.Size()); outcome == backupVerifiedOK {
+			return verifiedBackup{path: p, modTime: fi.ModTime(), newest: fi.ModTime()}
+		}
+	}
+	return verifiedBackup{}
+}
+
 // openAndQuickCheck opens a database for a server start and verifies it. preUpgradeBackupsDir is where
 // the main database is snapshotted before a schema upgrade; pass "" for the activity database.
 func openAndQuickCheck(path, schema, preUpgradeBackupsDir string) (*sql.DB, error) {
@@ -374,6 +480,12 @@ func openAndQuickCheck(path, schema, preUpgradeBackupsDir string) (*sql.DB, erro
 }
 
 var errPreUpgradeSnapshotFailed = errors.New("snapshot before upgrading the database failed")
+
+// LooksCorruptDB reports whether err indicates SQLite file corruption rather than a
+// permission, schema-version, vault-key, or I/O error.
+func LooksCorruptDB(err error) bool {
+	return looksCorruptDB(err)
+}
 
 func looksCorruptDB(err error) bool {
 	if err == nil || errors.Is(err, errPreUpgradeSnapshotFailed) {
@@ -404,8 +516,13 @@ var quarantineRename = os.Rename
 // quarantineSQLiteFiles renames path (plus any -wal/-shm sidecars) to <path>.corrupt-<timestamp>
 // so corrupted data is preserved for manual forensics and never silently deleted.
 func quarantineSQLiteFiles(dbPath string) (string, error) {
+	return moveAsideSQLiteFiles(dbPath, "corrupt")
+}
+
+// moveAsideSQLiteFiles renames dbPath (plus any -wal/-shm/-journal sidecars) to <dbPath>.<reason>-<timestamp>.
+func moveAsideSQLiteFiles(dbPath, reason string) (string, error) {
 	ts := time.Now().UTC().Format("20060102_150405")
-	qBase := fmt.Sprintf("%s.corrupt-%s", dbPath, ts)
+	qBase := fmt.Sprintf("%s.%s-%s", dbPath, reason, ts)
 	type movedFile struct{ src, dst string }
 	var moved []movedFile
 	rollback := func() error {

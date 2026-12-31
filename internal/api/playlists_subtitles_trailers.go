@@ -24,6 +24,7 @@ import (
 	"github.com/vibarr/vibarr/internal/db"
 	"github.com/vibarr/vibarr/internal/library"
 	"github.com/vibarr/vibarr/internal/metadata"
+	"github.com/vibarr/vibarr/internal/netguard"
 	"github.com/vibarr/vibarr/internal/player"
 	"github.com/vibarr/vibarr/internal/subtext"
 )
@@ -52,12 +53,7 @@ var (
 	fourKHDRTokenRe    = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])(2160p|4k|uhd|hdr10\+?|hdr|dovi|dv|dolby[\s._-]*vision)(?:$|[^a-z0-9])`)
 
 	trailerTMDBAPIBase = "https://api.themoviedb.org/3"
-	trailerHTTPClient  = &http.Client{
-		Timeout: 6 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
+	trailerHTTPClient  = netguard.NewPublicHTTPClient(6*time.Second, 0)
 )
 
 // registerPlaylistsSubtitlesTrailersRoutes registers playlist, uploaded-subtitle, and trailer routes on s.mux.

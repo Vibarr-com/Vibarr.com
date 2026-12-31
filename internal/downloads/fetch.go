@@ -228,6 +228,9 @@ func checkReleaseDialAddress(address string) error {
 		return fmt.Errorf("%w: invalid dial IP", errPolicyRejected)
 	}
 	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		return fmt.Errorf("%w: blocked scoped IPv6 address", errPolicyRejected)
+	}
 	if releaseLocalNAT64Prefix.Contains(addr) {
 		return fmt.Errorf("%w: blocked local NAT64 address", errPolicyRejected)
 	}

@@ -9,6 +9,12 @@ import (
 
 func TestOwnerResetWithBothFileNamesRunsOnce(t *testing.T) {
 	f := newPasskeyFixture(t)
+	if _, err := f.dbm.Main.ExecContext(f.ctx,
+		"INSERT INTO settings (namespace, key, value_json, updated_at) VALUES ('general', 'owner_reset_file_enabled', 'true', '2026-01-01T00:00:00Z') "+
+			"ON CONFLICT(namespace, key) DO UPDATE SET value_json = excluded.value_json",
+	); err != nil {
+		t.Fatal(err)
+	}
 	dir := t.TempDir()
 	passwords := []string{"FirstResetPass123!", "SecondResetPass456!"}
 	for i, name := range OwnerResetFileNames {

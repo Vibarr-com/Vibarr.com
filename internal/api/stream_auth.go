@@ -21,7 +21,7 @@ func (s *Server) streamStillAuthorized(r *http.Request, ownerOnly bool, role str
 	ok := false
 	check := func(_ http.ResponseWriter, rr *http.Request) {
 		u, has := auth.UserFromContext(rr.Context())
-		ok = has && u != nil && u.Role == role
+		ok = has && u != nil && u.Role == role && (ownerOnly || u.IsOwner() || !s.isLockdownEnabled(rr.Context()))
 	}
 	gate := s.auth.Require
 	if ownerOnly {

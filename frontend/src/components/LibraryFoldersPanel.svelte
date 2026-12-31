@@ -95,7 +95,7 @@
         const d = await res.json().catch(() => ({}));
         if (seq === checkSeq) pathCheck = res.ok ? d : { ok: false, message: d.detail || `HTTP ${res.status}` };
       } catch {
-        if (seq === checkSeq) pathCheck = null;
+        if (seq === checkSeq) pathCheck = { ok: false, message: t('Network error checking this folder.') };
       }
     }, 400);
     return () => clearTimeout(timer);
@@ -308,7 +308,18 @@
           <Plus size={14} /> {t('Add Folder')}
         </button>
       </div>
-      <p class="map-note">{roots.length} / {maxRoots} {t('folders')} · {t('Vibarr creates Movies and TV subfolders inside a new folder.')}</p>
+      <p class="map-note">
+        {roots.length} / {maxRoots} {t('folders')} ·
+        {#if newKind === 'movie'}
+          {t('Vibarr creates a Movies subfolder inside a new folder.')}
+        {:else if newKind === 'tv'}
+          {t('Vibarr creates a TV subfolder inside a new folder.')}
+        {:else if newKind === 'photos'}
+          {t('Vibarr scans photos and GIFs directly in this folder without creating Movies or TV subfolders.')}
+        {:else}
+          {t('Vibarr creates Movies and TV subfolders inside a new folder.')}
+        {/if}
+      </p>
     </form>
   {/if}
 </section>

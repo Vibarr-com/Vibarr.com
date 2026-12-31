@@ -142,7 +142,7 @@ describe('a copied scene link', () => {
       const pickFile = vi.fn();
       const movie = { title_id: 9, key: 'k', media_type: 'movie', primary: { rel_path: 'nine.mkv' } };
       const ctx = run([], {
-        $effect: (fn) => fn(), loading: false, initialPath: '', initialTitleId: 9, initialMediaType: 'movie', initialTime: 754, appliedInitialTitleKey: '',
+        $effect: (fn) => fn(), loading: false, initialPath: '', initialTitleId: 9, initialEpisodeId: 0, initialMediaType: 'movie', initialTime: 754, appliedInitialTitleKey: '',
         catalog: { movies: [movie], series: [] }, tab: '', viewMode: '', openTitleKey: '', pickFile, ...state,
       });
       vm.runInContext(cut(effect), ctx);

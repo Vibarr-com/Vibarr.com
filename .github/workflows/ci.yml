@@ -2,8 +2,22 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - 'SECURITY.md'
+      - 'LICENSE'
+      - 'THIRD_PARTY_NOTICES.txt'
+      - '.github/ISSUE_TEMPLATE/**'
   pull_request:
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - 'SECURITY.md'
+      - 'LICENSE'
+      - 'THIRD_PARTY_NOTICES.txt'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:
@@ -67,11 +81,6 @@ jobs:
           GOOS: windows
         run: go vet ./...
 
-      - name: go test -race (core packages)
-        env:
-          CGO_ENABLED: "1"
-        run: go test -race -count=1 -timeout 45m $(go list ./... | grep -v '/internal/api$')
-
       - name: Browser end-to-end smoke suite
         working-directory: frontend
         env:
@@ -133,6 +142,8 @@ jobs:
           OUT_DIR="$pkg_check" bash scripts/build_rpm.sh "$version"
           rpm -qip "$pkg_check/vibarr-${version}-linux-x64.rpm"
           rpm -qlp "$pkg_check/vibarr-${version}-linux-arm64.rpm"
+          bash scripts/build_deb_test.sh
+          bash scripts/build_rpm_test.sh
           bash scripts/generate_version_json_test.sh
           bash scripts/generate_version_json.sh "$version" "$pkg_check/version.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["latest_version"]==sys.argv[2]' "$pkg_check/version.json" "$version"
@@ -145,6 +156,38 @@ jobs:
           path: dist-release/
           if-no-files-found: error
           retention-days: 3
+
+  test-core:
+    name: Test Core (-race, ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { shard: db-auth-iptv, filter: '/internal/(db|auth|iptv)$' }
+          - { shard: other, filter: '' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: go test -race (core ${{ matrix.shard }})
+        env:
+          CGO_ENABLED: "1"
+          SHARD_FILTER: ${{ matrix.filter }}
+        run: |
+          if [ -n "$SHARD_FILTER" ]; then
+            pkgs=$(go list ./... | grep -E "$SHARD_FILTER")
+          else
+            pkgs=$(go list ./... | grep -Ev '/internal/(api|db|auth|iptv)$')
+          fi
+          go test -race -count=1 -timeout 40m $pkgs
 
   vulnerabilities:
     name: Known vulnerabilities in Go code

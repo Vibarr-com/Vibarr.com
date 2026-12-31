@@ -12,6 +12,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"net/mail"
 	"net/netip"
 	"net/url"
 	"slices"
@@ -51,7 +52,7 @@ var (
 type Webhook struct {
 	ID         int64    `json:"id"`
 	Name       string   `json:"name"`
-	Kind       string   `json:"kind"` // generic | discord | slack | telegram | ntfy | gotify | pushover | apprise | homeassistant
+	Kind       string   `json:"kind"` // generic | discord | slack | telegram | ntfy | gotify | pushover | apprise | homeassistant | email
 	URL        string   `json:"url"`
 	HasSecret  bool     `json:"has_secret,omitempty"`
 	Events     []string `json:"events"`
@@ -68,6 +69,18 @@ type Webhook struct {
 // parameters (token, user, key, apikey, auth, secret) so raw secrets are never echoed back
 // to the browser after save.
 func RedactedURL(kind, rawURL string) string {
+	if strings.EqualFold(strings.TrimSpace(kind), "email") {
+		addr, err := ValidateEmailTarget(rawURL)
+		if err != nil {
+			return "••••••••"
+		}
+		at := strings.LastIndexByte(addr, '@')
+		local, domain := addr[:at], addr[at+1:]
+		if len(local) <= 1 {
+			return "•••@" + domain
+		}
+		return local[:1] + "•••@" + domain
+	}
 	u, err := url.Parse(strings.TrimSpace(rawURL))
 	if err != nil || u.Host == "" {
 		return "••••••••"
@@ -304,11 +317,27 @@ func (s *Service) resetHookCircuit(hookID int64) {
 }
 
 type Service struct {
-	db      *db.Manager
-	ledger  *movies.Service
-	client  *http.Client
-	rateMu  sync.Mutex
-	buckets map[int64]*hookBucket
+	db          *db.Manager
+	ledger      *movies.Service
+	client      *http.Client
+	rateMu      sync.Mutex
+	buckets     map[int64]*hookBucket
+	emailMu     sync.RWMutex
+	emailSender func(ctx context.Context, to, subject, body string) error
+}
+
+// SetEmailSender wires the built-in SMTP sender used by "email" automation channels.
+func (s *Service) SetEmailSender(fn func(ctx context.Context, to, subject, body string) error) {
+	s.emailMu.Lock()
+	s.emailSender = fn
+	s.emailMu.Unlock()
+}
+
+func (s *Service) getEmailSender() func(ctx context.Context, to, subject, body string) error {
+	s.emailMu.RLock()
+	fn := s.emailSender
+	s.emailMu.RUnlock()
+	return fn
 }
 
 // waitHookRateLimit applies a lightweight per-hook token bucket (burst 4, refill 1 req/s)
@@ -377,9 +406,57 @@ func parseKind(raw string) (string, error) {
 		return "apprise", nil
 	case "homeassistant", "home_assistant":
 		return "homeassistant", nil
+	case "email":
+		return "email", nil
 	default:
 		return "", fmt.Errorf("unsupported notification kind %q", strings.TrimSpace(raw))
 	}
+}
+
+// ValidateEmailTarget validates and normalizes a recipient email address for "email" channels.
+func ValidateEmailTarget(raw string) (string, error) {
+	s := strings.TrimSpace(raw)
+	if len(s) >= 7 && strings.EqualFold(s[:7], "mailto:") {
+		s = strings.TrimSpace(s[7:])
+	}
+	if s == "" {
+		return "", errors.New("recipient email address is required")
+	}
+	if len(s) > 254 {
+		return "", errors.New("recipient email address is too long")
+	}
+	if strings.ContainsRune(s, '•') {
+		return "", errors.New("enter the full recipient email address without masked placeholder characters")
+	}
+	for i := 0; i < len(s); i++ {
+		b := s[i]
+		if b == '\r' || b == '\n' || b == 0 || b < 0x20 || b == 0x7f || b == ' ' || b == '\t' {
+			return "", errors.New("recipient email address contains invalid characters")
+		}
+	}
+	addr, err := mail.ParseAddress(s)
+	if err != nil || addr.Address != s {
+		return "", errors.New("invalid recipient email address")
+	}
+	at := strings.LastIndexByte(addr.Address, '@')
+	if at <= 0 || at >= len(addr.Address)-1 {
+		return "", errors.New("invalid recipient email address")
+	}
+	domain := addr.Address[at+1:]
+	if !strings.Contains(domain, ".") || strings.HasPrefix(domain, ".") || strings.HasSuffix(domain, ".") {
+		return "", errors.New("invalid recipient email address")
+	}
+	return strings.ToLower(addr.Address), nil
+}
+
+func normalizeTarget(kind, raw string) string {
+	if normalizeKind(kind) == "email" {
+		if addr, err := ValidateEmailTarget(raw); err == nil {
+			return addr
+		}
+		return strings.TrimSpace(raw)
+	}
+	return NormalizeWebhookURL(raw)
 }
 
 // SanitizeError scrubs any URL/token secrets from webhook delivery errors before returning them to callers.
@@ -397,11 +474,18 @@ type TestResult struct {
 
 // ValidateURLForKind validates generic URL safety plus provider-specific path/parameter requirements.
 func ValidateURLForKind(kind, rawURL string) (*url.URL, error) {
+	k := normalizeKind(kind)
+	if k == "email" {
+		addr, err := ValidateEmailTarget(rawURL)
+		if err != nil {
+			return nil, err
+		}
+		return &url.URL{Scheme: "mailto", Opaque: addr}, nil
+	}
 	u, err := ValidateURL(rawURL)
 	if err != nil {
 		return nil, err
 	}
-	k := normalizeKind(kind)
 	lowHost := strings.ToLower(u.Hostname())
 	lowPath := strings.ToLower(u.Path)
 	if strings.Contains(rawURL, "<") || strings.Contains(rawURL, ">") {
@@ -546,12 +630,18 @@ func CheckDialAddress(address string) error {
 	if err != nil {
 		host = address
 	}
-	addr, err := netip.ParseAddr(host)
+	addr, err := netip.ParseAddr(strings.Trim(host, "[]"))
 	if err != nil {
 		return fmt.Errorf("invalid dial IP %q", host)
 	}
 	addr = addr.Unmap()
-	if nat64Prefix.Contains(addr) || nat64LocalUsePrefix.Contains(addr) {
+	if addr.Zone() != "" {
+		return fmt.Errorf("%w: webhook dial blocked for scoped IPv6 address %s", errPermanent, addr.String())
+	}
+	if nat64LocalUsePrefix.Contains(addr) {
+		return fmt.Errorf("%w: webhook dial blocked for local NAT64 address %s", errPermanent, addr.String())
+	}
+	if nat64Prefix.Contains(addr) {
 		b := addr.As16()
 		embedded := netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
 		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() ||
@@ -655,11 +745,11 @@ func (s *Service) Get(ctx context.Context, id int64) (Webhook, error) {
 
 func (s *Service) Add(ctx context.Context, in AddInput) (Webhook, error) {
 	name := strings.TrimSpace(in.Name)
-	rawURL := NormalizeWebhookURL(in.URL)
 	kind, err := parseKind(in.Kind)
 	if err != nil {
 		return Webhook{}, err
 	}
+	rawURL := normalizeTarget(kind, in.URL)
 	if name == "" || rawURL == "" {
 		return Webhook{}, errors.New("name and url are required")
 	}
@@ -727,10 +817,10 @@ func (s *Service) Patch(ctx context.Context, id int64, in PatchInput) (Webhook, 
 			}
 			// Treat an unchanged masked URL echoed back by the client as "keep the saved secret URL".
 			if cand != cur.URL && cand != RedactedURL(cur.Kind, cur.URL) {
-				if strings.Contains(cand, "••••••••") || strings.Contains(strings.ToUpper(cand), "%E2%80%A2") {
+				if strings.Contains(cand, "•••") || strings.Contains(strings.ToUpper(cand), "%E2%80%A2") {
 					return errors.New("enter the full replacement URL without masked placeholder characters")
 				}
-				rawURL = NormalizeWebhookURL(cand)
+				rawURL = normalizeTarget(kind, cand)
 				urlChanged = true
 			}
 		}
@@ -1425,6 +1515,33 @@ func extractRetryAfterFromBody(raw []byte) time.Duration {
 }
 
 func (s *Service) deliver(ctx context.Context, kind, rawURL, eventType string, data map[string]any, isTest bool) (int, int64, time.Duration, error) {
+	if normalizeKind(kind) == "email" {
+		addr, err := ValidateEmailTarget(rawURL)
+		if err != nil {
+			return 0, 0, 0, fmt.Errorf("%w: %s", errPermanent, err.Error())
+		}
+		sender := s.getEmailSender()
+		if sender == nil {
+			return 0, 0, 0, fmt.Errorf("%w: Built-in Email (SMTP) delivery is unavailable", errPermanent)
+		}
+		title, summaryBody, _ := summarizeEvent(eventType, data)
+		if isTest {
+			title = "Notification Test"
+			summaryBody = "Vibarr email notification connection verified!"
+		}
+		cleanTitle := strings.TrimSpace(strings.TrimPrefix(title, "Vibarr ·"))
+		if cleanTitle == "" {
+			cleanTitle = title
+		}
+		subject := "[Vibarr] " + cleanTitle
+		start := time.Now()
+		sendErr := sender(ctx, addr, subject, summaryBody)
+		latency := time.Since(start).Milliseconds()
+		if sendErr != nil {
+			return 0, latency, 0, fmt.Errorf("%w: %s", errPermanent, sanitizeErr(sendErr))
+		}
+		return http.StatusOK, latency, 0, nil
+	}
 	if _, err := ValidateURLForKind(kind, rawURL); err != nil {
 		return 0, 0, 0, fmt.Errorf("%w: %s", errPermanent, err.Error())
 	}
@@ -1475,23 +1592,27 @@ func (s *Service) TestDraft(ctx context.Context, kind, rawURL string) (TestResul
 	if err != nil {
 		return TestResult{OK: false, Detail: err.Error()}, err
 	}
-	rawURL = NormalizeWebhookURL(rawURL)
+	rawURL = normalizeTarget(k, rawURL)
 	u, err := ValidateURLForKind(k, rawURL)
 	if err != nil {
 		return TestResult{OK: false, Detail: err.Error()}, err
 	}
-	if s.ledger != nil {
+	if s.ledger != nil && u.Host != "" {
 		_ = s.ledger.RecordOutboundHost(ctx, u.Host, "Webhook pre-save test ("+k+")")
 	}
 	code, latency, _, postErr := s.deliver(ctx, k, rawURL, "webhook.test", nil, true)
 	if postErr != nil {
 		return TestResult{OK: false, Status: code, LatencyMS: latency, Detail: sanitizeErr(postErr)}, postErr
 	}
+	detail := fmt.Sprintf("Delivered (HTTP %d · %d ms)", code, latency)
+	if k == "email" {
+		detail = fmt.Sprintf("Email sent (%d ms)", latency)
+	}
 	return TestResult{
 		OK:        true,
 		Status:    code,
 		LatencyMS: latency,
-		Detail:    fmt.Sprintf("Delivered (HTTP %d · %d ms)", code, latency),
+		Detail:    detail,
 	}, nil
 }
 
@@ -1552,31 +1673,43 @@ func (s *Service) TestWithResult(ctx context.Context, id int64) (TestResult, err
 		s.recordDelivery(ctx, id, storedURL, kind, 0, err)
 		return TestResult{OK: false, Detail: sanitizeErr(err)}, err
 	}
-	if s.ledger != nil {
+	if s.ledger != nil && u.Host != "" {
 		_ = s.ledger.RecordOutboundHost(ctx, u.Host, "Webhook test ("+name+")")
 	}
 	code, latency, _, postErr := s.deliver(ctx, kind, rawURL, "webhook.test", nil, true)
 	s.recordDelivery(ctx, id, storedURL, kind, code, postErr)
 	if postErr != nil {
-		slog.Warn("webhook test failed", "name", name, "host", u.Host, "status", code, "error", sanitizeErr(postErr))
+		hostLabel := u.Host
+		if hostLabel == "" {
+			hostLabel = normalizeKind(kind)
+		}
+		slog.Warn("webhook test failed", "name", name, "host", hostLabel, "status", code, "error", sanitizeErr(postErr))
 		return TestResult{OK: false, Status: code, LatencyMS: latency, Detail: sanitizeErr(postErr)}, postErr
 	}
 	s.resetHookCircuit(id)
+	detail := fmt.Sprintf("Delivered (HTTP %d · %d ms)", code, latency)
+	if normalizeKind(kind) == "email" {
+		detail = fmt.Sprintf("Email sent (%d ms)", latency)
+	}
 	return TestResult{
 		OK:        true,
 		Status:    code,
 		LatencyMS: latency,
-		Detail:    fmt.Sprintf("Delivered (HTTP %d · %d ms)", code, latency),
+		Detail:    detail,
 	}, nil
 }
 
 func (s *Service) deliverWithRetry(ctx context.Context, kind, rawURL, eventType string, data map[string]any) (int, error) {
 	backoffs := []time.Duration{1 * time.Second, 3 * time.Second}
+	attemptTimeout := 6 * time.Second
+	if normalizeKind(kind) == "email" {
+		attemptTimeout = 16 * time.Second
+	}
 	var code int
 	var postErr error
 	var retryAfter time.Duration
 	for attempt := 0; attempt <= len(backoffs); attempt++ {
-		hookCtx, cancel := context.WithTimeout(ctx, 6*time.Second)
+		hookCtx, cancel := context.WithTimeout(ctx, attemptTimeout)
 		code, _, retryAfter, postErr = s.deliver(hookCtx, kind, rawURL, eventType, data, false)
 		cancel()
 		if postErr == nil {
@@ -1649,15 +1782,15 @@ func (s *Service) DispatchEvent(ctx context.Context, eventType string, data map[
 				slog.Debug("webhook dispatch skipped during cooldown", "name", hk.Name, "event", eventType, "retry_in_s", int(rem.Seconds()))
 				return
 			}
-			u, err := ValidateURL(hk.URL)
+			u, err := ValidateURLForKind(hk.Kind, hk.URL)
 			if err != nil {
 				if s.recordDelivery(ctx, hk.ID, hk.storedURL, hk.Kind, 0, err) {
 					s.recordHookCircuitResult(hk.ID, false)
 				}
-				slog.Warn("webhook dispatch skipped invalid URL", "name", hk.Name, "error", sanitizeErr(err))
+				slog.Warn("webhook dispatch skipped invalid target", "name", hk.Name, "error", sanitizeErr(err))
 				return
 			}
-			if s.ledger != nil {
+			if s.ledger != nil && u.Host != "" {
 				_ = s.ledger.RecordOutboundHost(ctx, u.Host, "Webhook event ("+hk.Name+")")
 			}
 			if rerr := s.waitHookRateLimit(ctx, hk.ID); rerr != nil {
@@ -1669,7 +1802,11 @@ func (s *Service) DispatchEvent(ctx context.Context, eventType string, data map[
 				if recorded {
 					s.recordHookCircuitResult(hk.ID, false)
 				}
-				slog.Warn("webhook delivery failed", "name", hk.Name, "event", eventType, "host", u.Host, "status", code, "error", sanitizeErr(postErr))
+				hostLabel := u.Host
+				if hostLabel == "" {
+					hostLabel = normalizeKind(hk.Kind)
+				}
+				slog.Warn("webhook delivery failed", "name", hk.Name, "event", eventType, "host", hostLabel, "status", code, "error", sanitizeErr(postErr))
 				return
 			}
 			if recorded {

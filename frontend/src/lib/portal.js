@@ -47,14 +47,18 @@ export function portal(node) {
   document.body.appendChild(node);
   lockPageScroll();
   queueMicrotask(() => {
-    const dialog = node.querySelector('[role="dialog"], [role="alertdialog"]');
+    const dialog = node.matches('[role="dialog"], [role="alertdialog"]')
+      ? node
+      : node.querySelector('[role="dialog"], [role="alertdialog"]');
     if (!dialog || dialog.contains(document.activeElement)) return;
     if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
     dialog.focus({ preventScroll: true });
   });
   const onKeyDown = (e) => {
     if (e.key !== 'Tab') return;
-    const dialog = node.querySelector('[role="dialog"], [role="alertdialog"]');
+    const dialog = node.matches('[role="dialog"], [role="alertdialog"]')
+      ? node
+      : node.querySelector('[role="dialog"], [role="alertdialog"]');
     if (!dialog) return;
     // Only trap when this portal is the topmost open overlay in document.body.
     const dialogs = document.body.querySelectorAll('[role="dialog"], [role="alertdialog"]');

@@ -42,24 +42,36 @@ func TestActivityDatabaseSchemaVersionAndDowngradeGuard(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	dbm, _, err = db.OpenWithRecovery(mainPath, actPath, backupsDir)
-	if err == nil {
-		_ = dbm.Close()
-		t.Fatal("opened an activity database stamped with a newer schema version")
+	// Direct Open still refuses a newer activity.db without modifying it.
+	if m, err := db.Open(mainPath, actPath); err == nil {
+		_ = m.Close()
+		t.Fatal("db.Open opened an activity database stamped with a newer schema version")
+	} else if !errors.Is(err, db.ErrDatabaseNewer) {
+		t.Fatalf("db.Open got %v, want ErrDatabaseNewer", err)
 	}
-	if !errors.Is(err, db.ErrDatabaseNewer) {
-		t.Fatalf("got %v, want ErrDatabaseNewer", err)
+	afterOpen, err := os.ReadFile(actPath)
+	if err != nil || !bytes.Equal(before, afterOpen) {
+		t.Fatal("db.Open modified a newer activity database")
 	}
-	after, err := os.ReadFile(actPath)
+
+	// OpenWithRecovery treats a newer activity.db as non-fatal on downgrade: quarantines and recreates it.
+	dbm, rep, err := db.OpenWithRecovery(mainPath, actPath, backupsDir)
 	if err != nil {
-		t.Fatalf("activity database must stay in place: %v", err)
+		t.Fatalf("OpenWithRecovery should quarantine and recreate a newer activity.db: %v", err)
 	}
-	if !bytes.Equal(before, after) {
-		t.Fatal("refusing a newer activity database must not modify it")
+	_ = dbm.Close()
+	if !rep.ActivityRecovered || rep.ActivityQuarant == "" {
+		t.Fatalf("expected ActivityRecovered=true with quarantine path, got %+v", rep)
 	}
-	matches, _ := filepath.Glob(actPath + ".corrupt-*")
-	if len(matches) != 0 {
-		t.Fatalf("a newer activity database must not be quarantined: %v", matches)
+	qBytes, err := os.ReadFile(rep.ActivityQuarant)
+	if err != nil {
+		t.Fatalf("quarantined activity.db missing at %s: %v", rep.ActivityQuarant, err)
+	}
+	if !bytes.Equal(before, qBytes) {
+		t.Fatal("quarantined activity.db bytes differ from original")
+	}
+	if got := userVersion(t, actPath); got != db.ActivitySchemaVersion {
+		t.Fatalf("recreated activity user_version = %d, want %d", got, db.ActivitySchemaVersion)
 	}
 }
 

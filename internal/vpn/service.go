@@ -262,14 +262,23 @@ func NormalizeControlURL(raw string) (string, error) {
 }
 
 var (
-	vpnNAT64Prefix = netip.MustParsePrefix("64:ff9b::/96")
-	vpnAWSIMDS6    = netip.MustParseAddr("fd00:ec2::254")
+	vpnNAT64Prefix      = netip.MustParsePrefix("64:ff9b::/96")
+	vpnNAT64LocalPrefix = netip.MustParsePrefix("64:ff9b:1::/48")
+	vpn6to4Prefix       = netip.MustParsePrefix("2002::/16")
+	vpnAWSIMDS6         = netip.MustParseAddr("fd00:ec2::254")
+	vpnAzureWireV4      = netip.MustParseAddr("168.63.129.16")
+	vpnAlibabaIMDSV4    = netip.MustParseAddr("100.100.100.200")
 )
+
+func isForbiddenVPNEmbeddedV4(v4 netip.Addr) bool {
+	return v4.IsLinkLocalUnicast() || v4.IsLinkLocalMulticast() || v4.IsMulticast() || v4.IsUnspecified() || v4 == vpnAzureWireV4 || v4 == vpnAlibabaIMDSV4
+}
 
 // checkVPNDialAddress enforces dial-time SSRF protection on Gluetun HTTP control probes:
 // loopback (127.0.0.1, ::1) and RFC1918/CGNAT LAN/Docker hosts remain allowed while cloud
-// metadata (169.254.0.0/16, fd00:ec2::254, NAT64 64:ff9b::/96), link-local (fe80::/10),
-// multicast, and unspecified addresses are blocked at socket dial time.
+// metadata (169.254.0.0/16, 168.63.129.16, 100.100.100.200, fd00:ec2::254, NAT64 64:ff9b::/96
+// & 64:ff9b:1::/48, 6to4 2002::/16), scoped IPv6, link-local (fe80::/10), multicast, and
+// unspecified addresses are blocked at socket dial time.
 func checkVPNDialAddress(address string) error {
 	host, _, err := net.SplitHostPort(address)
 	if err != nil {
@@ -280,17 +289,30 @@ func checkVPNDialAddress(address string) error {
 		return fmt.Errorf("invalid dial IP %q", host)
 	}
 	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		return fmt.Errorf("vpn probe dial blocked for scoped IPv6 address %s", addr.String())
+	}
+	if vpnNAT64LocalPrefix.Contains(addr) {
+		return fmt.Errorf("vpn probe dial blocked for local NAT64 address %s", addr.String())
+	}
 	if vpnNAT64Prefix.Contains(addr) {
 		b := addr.As16()
 		embedded := netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]})
-		if embedded.IsLinkLocalUnicast() || embedded.IsLinkLocalMulticast() || embedded.IsMulticast() || embedded.IsUnspecified() {
+		if isForbiddenVPNEmbeddedV4(embedded) {
 			return fmt.Errorf("vpn probe dial blocked for NAT64 forbidden address %s (%s)", addr.String(), embedded.String())
+		}
+	}
+	if vpn6to4Prefix.Contains(addr) {
+		b := addr.As16()
+		embedded := netip.AddrFrom4([4]byte{b[2], b[3], b[4], b[5]})
+		if isForbiddenVPNEmbeddedV4(embedded) {
+			return fmt.Errorf("vpn probe dial blocked for 6to4 forbidden address %s (%s)", addr.String(), embedded.String())
 		}
 	}
 	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() {
 		return fmt.Errorf("vpn probe dial blocked for forbidden address %s", addr.String())
 	}
-	if addr == vpnAWSIMDS6 {
+	if addr == vpnAWSIMDS6 || addr == vpnAzureWireV4 || addr == vpnAlibabaIMDSV4 {
 		return fmt.Errorf("vpn probe dial blocked for metadata address %s", addr.String())
 	}
 	return nil

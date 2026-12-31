@@ -26,10 +26,12 @@
 
   let floating = $state(true);
   let loading = $state(true);
+  let installing = $state(false);
   let clearing = $state(false);
   let uninstalling = $state(false);
   let statusMsg = $state('');
   let errMsg = $state('');
+  let homeUrl = $state('https://duckduckgo.com');
   const requiresPasswordSession = $derived(Boolean(session.user && session.user.auth_method && session.user.auth_method !== 'session'));
 
   // Built-in browser runtime state
@@ -85,12 +87,19 @@
   async function loadBrowserStatus() {
     try {
       const res = await fetch('/api/v1/desktop/browser');
-      if (!alive || !open || !res.ok) return;
+      if (!alive || !open) return;
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        if (alive && open) errMsg = d.detail || t('Could not reach built-in browser service.');
+        return;
+      }
       const d = await res.json();
       if (!alive || !open) return;
       builtinReady = Boolean(d.builtin_ready);
       runtime = d.runtime || { state: 'idle', percent: 0, detail: '', supported: true };
       dataDir = d.data_dir || '/config/browser';
+      const nextHome = String(d.config?.home_url || '').trim();
+      homeUrl = isSafeHttpUrl(nextHome) ? nextHome : 'https://duckduckgo.com';
 
       if (runtime.state === 'downloading' || runtime.state === 'extracting') {
         startInstallPolling();
@@ -130,6 +139,8 @@
   }
 
   async function installBuiltinBrowser() {
+    if (installing) return;
+    installing = true;
     errMsg = '';
     statusMsg = '';
     try {
@@ -148,6 +159,8 @@
       }
     } catch {
       errMsg = t('Network error starting browser installation.');
+    } finally {
+      installing = false;
     }
   }
 
@@ -626,7 +639,7 @@
             <button type="button" class="dbw-nav-ic" aria-label={t('Reload')} onclick={() => sendWS({ type: 'reload' })}>
               <RefreshCw size={13} />
             </button>
-            <button type="button" class="dbw-nav-ic" aria-label={t('Home')} onclick={() => navigateTo('https://duckduckgo.com')}>
+            <button type="button" class="dbw-nav-ic" aria-label={t('Home')} onclick={() => navigateTo(homeUrl)}>
               <Home size={13} />
             </button>
           </div>
@@ -734,7 +747,7 @@
                 <button
                   type="button"
                   class="v-btn"
-                  disabled={loading || !runtime.supported}
+                  disabled={loading || installing || !runtime.supported}
                   onclick={installBuiltinBrowser}
                 >
                   <Download size={15} /> {t('Install Built-In Chromium Browser')}

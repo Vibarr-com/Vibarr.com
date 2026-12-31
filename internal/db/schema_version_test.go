@@ -189,8 +189,8 @@ func TestRestoreMainRefusesBackupFromNewerBuild(t *testing.T) {
 
 func TestOpenKeepsOnlyTheNewestPreUpgradeSnapshots(t *testing.T) {
 	mainPath, actPath, backupsDir, _ := seedRecoveryFixture(t)
-	for i := 0; i < 4; i++ {
-		setUserVersion(t, mainPath, 0)
+	setUserVersion(t, mainPath, 0)
+	for i := 0; i < 7; i++ {
 		stale := filepath.Join(backupsDir, fmt.Sprintf("vibarr_preupgrade_2020010%d_000000_aaaaaaaa.db", i+1))
 		if err := os.WriteFile(stale, []byte("older snapshot"), 0o600); err != nil {
 			t.Fatal(err)
@@ -202,8 +202,8 @@ func TestOpenKeepsOnlyTheNewestPreUpgradeSnapshots(t *testing.T) {
 	}
 	_ = dbm.Close()
 	snaps := snapshotsIn(t, backupsDir, "vibarr_preupgrade_")
-	if len(snaps) != 2 {
-		t.Fatalf("want the 2 newest pre-upgrade snapshots kept, got %v", snaps)
+	if len(snaps) != 5 {
+		t.Fatalf("want the 5 newest pre-upgrade snapshots kept, got %v", snaps)
 	}
 	for _, name := range snaps {
 		if strings.HasPrefix(name, "vibarr_preupgrade_20200101") || strings.HasPrefix(name, "vibarr_preupgrade_20200102") || strings.HasPrefix(name, "vibarr_preupgrade_20200103") {

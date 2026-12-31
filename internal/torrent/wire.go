@@ -252,11 +252,11 @@ func parseMetadataMsg(p []byte) (metadataMsg, error) {
 	}
 	t, ok1 := d["msg_type"].(int64)
 	piece, ok2 := d["piece"].(int64)
-	if !ok1 || !ok2 || piece < 0 || piece > MaxTorrentFileBytes/metadataPieceSize {
+	if !ok1 || !ok2 || t < 0 || t > 0xff || piece < 0 || piece > MaxTorrentFileBytes/metadataPieceSize {
 		return out, errBadMessage
 	}
 	out.Type, out.Piece = int(t), int(piece)
-	if total, ok := d["total_size"].(int64); ok {
+	if total, ok := d["total_size"].(int64); ok && total > 0 && total <= MaxTorrentFileBytes {
 		out.Total = int(total)
 	}
 	out.Data = p[n:]

@@ -1115,6 +1115,7 @@
         initialTime={Number(router.params.t) || 0}
         initialLiveChannel={router.params.live === '1'}
         initialTitleId={Number(router.params.title_id) || 0}
+        initialEpisodeId={Number(router.params.episode_id) || 0}
         initialMediaType={router.params.media_type || ''}
         initialTab={router.params.tab || ''}
         {isOwner}

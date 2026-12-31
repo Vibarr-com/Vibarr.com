@@ -10,6 +10,7 @@ RUN npm run build
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS go-builder
 ARG TARGETOS
 ARG TARGETARCH
+ARG VERSION
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -17,7 +18,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY version.txt ./
 COPY --from=ui-builder /src/internal/web/dist ./internal/web/dist
-RUN VER=$(cat version.txt | tr -d '\n\r ') && \
+RUN VER="${VERSION:-$(cat version.txt | tr -d '\n\r ')}" && \
     CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -trimpath \
       -ldflags="-s -w -X github.com/vibarr/vibarr/internal/config.Version=${VER}" \
       -o /out/vibarr ./cmd/vibarr

@@ -91,11 +91,6 @@ jobs:
           GOOS: windows
         run: go vet ./...
 
-      - name: go test -race (core packages)
-        env:
-          CGO_ENABLED: "1"
-        run: go test -race -count=1 -timeout 45m $(go list ./... | grep -v '/internal/api$')
-
       - name: Build portable archives and Debian packages
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -122,6 +117,38 @@ jobs:
           path: dist-release/
           if-no-files-found: error
           retention-days: 7
+
+  test-core:
+    name: Test Core (-race, ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { shard: db-auth-iptv, filter: '/internal/(db|auth|iptv)$' }
+          - { shard: other, filter: '' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: go test -race (core ${{ matrix.shard }})
+        env:
+          CGO_ENABLED: "1"
+          SHARD_FILTER: ${{ matrix.filter }}
+        run: |
+          if [ -n "$SHARD_FILTER" ]; then
+            pkgs=$(go list ./... | grep -E "$SHARD_FILTER")
+          else
+            pkgs=$(go list ./... | grep -Ev '/internal/(api|db|auth|iptv)$')
+          fi
+          go test -race -count=1 -timeout 40m $pkgs
 
   test-api:
     name: Test API (-race, ${{ matrix.shard }})
@@ -287,7 +314,7 @@ jobs:
 
   docker:
     name: Docker image
-    needs: [build, assemble, smoke]
+    needs: [build, test-core, test-api, assemble, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -316,7 +343,9 @@ jobs:
           fi
           newest="$( (cut -d' ' -f1 <<< "$releases"; echo "$GITHUB_REF_NAME") | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)"
           if [ "$newest" = "$GITHUB_REF_NAME" ]; then latest=true; else latest=false; fi
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then beta=true; else beta=false; fi
           echo "latest=${latest}" >> "$GITHUB_OUTPUT"
+          echo "beta=${beta}" >> "$GITHUB_OUTPUT"
 
       - name: Check optional Docker Hub credentials
         id: dockerhub
@@ -363,6 +392,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ steps.released.outputs.latest == 'true' }}
+            type=raw,value=beta,enable=${{ steps.released.outputs.beta == 'true' }}
 
       - name: Build for x64 to test it
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -371,6 +401,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: vibarr-release-check:ci
+          build-args: |
+            VERSION=${{ needs.build.outputs.version }}
 
       - name: Start the image and check that it answers
         run: |
@@ -396,12 +428,14 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ needs.build.outputs.version }}
 
   # Signing and publishing are separate jobs so that neither holds the other's rights.
   attest:
     name: Attest the downloads and the Docker image
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [build, test-api, assemble, smoke, docker]
+    needs: [build, test-core, test-api, assemble, smoke, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -440,7 +474,7 @@ jobs:
   publish:
     name: Publish the release
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [build, test-api, assemble, smoke, docker, attest]
+    needs: [build, test-core, test-api, assemble, smoke, docker, attest]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

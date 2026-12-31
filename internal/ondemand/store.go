@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -139,6 +140,46 @@ func (c Config) CacheCapBytes() int64 {
 	return int64(mb) << 20
 }
 
+// normalizeForLoad falls back only invalid fields to defaults when loading a persisted row,
+// preserving valid settings across upgrades or downgrades.
+func (c *Config) normalizeForLoad() {
+	def := DefaultConfig()
+	if mode, ok := NormalizeDeliveryMode(c.DeliveryMode); ok {
+		c.DeliveryMode = mode
+	} else {
+		c.DeliveryMode = def.DeliveryMode
+	}
+	if c.CacheCapMB < 256 || c.CacheCapMB > 32768 {
+		c.CacheCapMB = def.CacheCapMB
+	}
+	if c.MaxConcurrentStreams < 1 || c.MaxConcurrentStreams > 12 {
+		c.MaxConcurrentStreams = def.MaxConcurrentStreams
+	}
+	switch strings.ToLower(strings.TrimSpace(c.PreferProtocol)) {
+	case "", PreferProtocolAuto:
+		c.PreferProtocol = PreferProtocolAuto
+	case PreferProtocolUsenet:
+		c.PreferProtocol = PreferProtocolUsenet
+	case PreferProtocolTorrent:
+		c.PreferProtocol = PreferProtocolTorrent
+	default:
+		c.PreferProtocol = def.PreferProtocol
+	}
+	switch strings.ToLower(strings.TrimSpace(c.StreamQuality)) {
+	case "", StreamQuality1080pFast:
+		c.StreamQuality = StreamQuality1080pFast
+	case StreamQuality4KBest:
+		c.StreamQuality = StreamQuality4KBest
+	case StreamQuality720pSaver:
+		c.StreamQuality = StreamQuality720pSaver
+	default:
+		c.StreamQuality = def.StreamQuality
+	}
+	if c.AutoPlayBest == nil {
+		c.AutoPlayBest = boolPtr(true)
+	}
+}
+
 // LoadConfig reads the on-demand config from SQLite, falling back to DefaultConfig.
 func LoadConfig(ctx context.Context, dbm *db.Manager) Config {
 	cfg := DefaultConfig()
@@ -150,9 +191,15 @@ func LoadConfig(ctx context.Context, dbm *db.Manager) Config {
 		"SELECT value_json FROM settings WHERE namespace = ? AND key = ?",
 		SettingsNamespace, SettingsConfigKey,
 	).Scan(&raw); err == nil {
-		var saved Config
-		if json.Unmarshal([]byte(raw), &saved) == nil && saved.Validate() == nil {
+		saved := DefaultConfig()
+		if err := json.Unmarshal([]byte(raw), &saved); err == nil {
+			if verr := saved.Validate(); verr != nil {
+				slog.Warn("saved ondemand config had invalid fields; falling back to defaults for those fields", "err", verr)
+				saved.normalizeForLoad()
+			}
 			cfg = saved
+		} else {
+			slog.Warn("saved ondemand config could not be parsed; using defaults", "err", err)
 		}
 	}
 	return cfg

@@ -420,3 +420,129 @@ func TestWatchProgressRejectsStaleClientTimestamps(t *testing.T) {
 		t.Fatalf("bad client_ts = %d %s", resp.StatusCode, raw)
 	}
 }
+
+func TestWatchV1LockdownPolicyExemptRoutes(t *testing.T) {
+	h := newExchangeHarness(t, "owner1", "OwnerPass123!")
+	seedWatchMovie(t, h, "Arrival", []byte("ARRIVAL"))
+
+	// Pair a member device so Lockdown Mode applies to it.
+	resp, raw := h.doJSON(t, h.memCookie, http.MethodPost, "/api/v1/connect/qr", map[string]any{"server_url": h.ts.URL})
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("member create QR = %d %s", resp.StatusCode, raw)
+	}
+	var qr struct {
+		Payload string `json:"payload"`
+	}
+	_ = json.Unmarshal(raw, &qr)
+	resp, raw = h.doJSON(t, nil, http.MethodPost, "/api/v1/connect/v1/redeem", map[string]any{
+		"code": qr.Payload, "device_name": "Member Phone", "platform": "ios", "app_version": "1.0",
+	})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("member redeem = %d %s", resp.StatusCode, raw)
+	}
+	var redeemed struct {
+		DeviceToken string `json:"device_token"`
+		Device      struct {
+			ID int64 `json:"id"`
+		} `json:"device"`
+	}
+	_ = json.Unmarshal(raw, &redeemed)
+	dev := &pairedDevice{h: h, token: redeemed.DeviceToken, id: redeemed.Device.ID}
+
+	items := catalogItems(t, dev)
+	if len(items) != 1 {
+		t.Fatalf("catalog before lockdown = %+v", items)
+	}
+	item := items[0]
+
+	// Enable Lockdown Mode as owner.
+	resp, raw = h.doJSON(t, h.ownerCookie, http.MethodPost, "/api/v1/security/lockdown", map[string]any{"enabled": true})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("enable lockdown = %d %s", resp.StatusCode, raw)
+	}
+
+	// Playback, catalog, signed-url and photos must stay blocked during lockdown.
+	for _, tc := range []struct {
+		method string
+		path   string
+		body   any
+	}{
+		{http.MethodGet, "/api/v1/watch/v1/catalog", nil},
+		{http.MethodGet, item.StreamURL, nil},
+		{http.MethodPost, "/api/v1/watch/v1/signed-url", map[string]any{"item": item.ItemID, "kind": "stream"}},
+		{http.MethodGet, "/api/v1/watch/v1/photos/library", nil},
+	} {
+		resp, raw = dev.do(t, tc.method, tc.path, tc.body, nil)
+		if resp.StatusCode != http.StatusLocked {
+			t.Fatalf("%s %s during lockdown = %d %s, want 423", tc.method, tc.path, resp.StatusCode, raw)
+		}
+	}
+
+	// Policy-exempt self-service and state routes remain reachable during lockdown.
+	if resp, raw = dev.do(t, http.MethodGet, "/api/v1/watch/v1/info", nil, nil); resp.StatusCode != http.StatusOK {
+		t.Fatalf("info during lockdown = %d %s", resp.StatusCode, raw)
+	}
+	if resp, raw = dev.do(t, http.MethodPut, "/api/v1/watch/v1/progress", map[string]any{
+		"progress_key": item.ProgressKey, "position_s": 120, "duration_s": 3600,
+	}, nil); resp.StatusCode != http.StatusOK {
+		t.Fatalf("progress during lockdown = %d %s", resp.StatusCode, raw)
+	}
+	resp, raw = dev.do(t, http.MethodPost, "/api/v1/connect/v1/token/rotate", nil, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("token rotate during lockdown = %d %s", resp.StatusCode, raw)
+	}
+	var rotated struct {
+		DeviceToken string `json:"device_token"`
+	}
+	_ = json.Unmarshal(raw, &rotated)
+	if rotated.DeviceToken == "" || rotated.DeviceToken == dev.token {
+		t.Fatalf("unexpected rotated token: %s", raw)
+	}
+	dev.token = rotated.DeviceToken
+	if resp, raw = dev.do(t, http.MethodPost, "/api/v1/connect/v1/logout", nil, nil); resp.StatusCode != http.StatusOK {
+		t.Fatalf("logout during lockdown = %d %s", resp.StatusCode, raw)
+	}
+}
+
+func TestWatchV1AppVersionHeaderUpdatesDevice(t *testing.T) {
+	h := newExchangeHarness(t, "owner1", "OwnerPass123!")
+	dev := pairDevice(t, h)
+
+	resp, raw := dev.do(t, http.MethodGet, "/api/v1/watch/v1/info", nil, map[string]string{
+		"X-Vibarr-App-Version": "2.4.0",
+	})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("info with version header = %d %s", resp.StatusCode, raw)
+	}
+	var info struct {
+		Device struct {
+			AppVersion string `json:"app_version"`
+		} `json:"device"`
+	}
+	_ = json.Unmarshal(raw, &info)
+	if info.Device.AppVersion != "2.4.0" {
+		t.Fatalf("info app_version = %q, want 2.4.0", info.Device.AppVersion)
+	}
+
+	deadline := time.Now().Add(3 * time.Second)
+	var stored string
+	for time.Now().Before(deadline) {
+		if err := h.dbm.Main.QueryRow("SELECT app_version FROM watch_devices WHERE id = ?", dev.id).Scan(&stored); err == nil && stored == "2.4.0" {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if stored != "2.4.0" {
+		t.Fatalf("watch_devices.app_version = %q, want 2.4.0", stored)
+	}
+
+	// Subsequent request without the header keeps the stored app_version.
+	resp, raw = dev.do(t, http.MethodGet, "/api/v1/watch/v1/info", nil, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("info without version header = %d %s", resp.StatusCode, raw)
+	}
+	_ = json.Unmarshal(raw, &info)
+	if info.Device.AppVersion != "2.4.0" {
+		t.Fatalf("info app_version after omitted header = %q, want 2.4.0", info.Device.AppVersion)
+	}
+}

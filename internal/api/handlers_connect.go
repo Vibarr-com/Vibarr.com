@@ -49,12 +49,16 @@ func extractDeviceToken(r *http.Request) string {
 }
 
 func (s *Server) handleWatchDevice(pattern string, fn http.HandlerFunc) {
-	s.handleWatchDeviceKind(pattern, "", fn)
+	s.handleWatchDeviceKind(pattern, "", false, fn)
+}
+
+func (s *Server) handleWatchDevicePolicyExempt(pattern string, fn http.HandlerFunc) {
+	s.handleWatchDeviceKind(pattern, "", true, fn)
 }
 
 // handleWatchDeviceKind registers a device-token route. When signedKind is set the route also
 // accepts a signed playback link minted for that kind (stream, remux or subtitle).
-func (s *Server) handleWatchDeviceKind(pattern, signedKind string, fn http.HandlerFunc) {
+func (s *Server) handleWatchDeviceKind(pattern, signedKind string, policyExempt bool, fn http.HandlerFunc) {
 	s.routes = append(s.routes, RouteSpec{Pattern: pattern, Access: AccessDevice})
 	wrapped := withBodyCap(pattern, func(w http.ResponseWriter, r *http.Request) {
 		tok := extractDeviceToken(r)
@@ -65,9 +69,11 @@ func (s *Server) handleWatchDeviceKind(pattern, signedKind string, fn http.Handl
 					writeErrorCode(w, http.StatusUnauthorized, code, err.Error())
 					return
 				}
-				if blocked, pStatus, pCode, pDetail := s.CheckPlaybackPolicy(r.Context(), authed.User); blocked {
-					writeErrorCode(w, pStatus, pCode, pDetail)
-					return
+				if !policyExempt {
+					if blocked, pStatus, pCode, pDetail := s.CheckPlaybackPolicy(r.Context(), authed.User); blocked {
+						writeErrorCode(w, pStatus, pCode, pDetail)
+						return
+					}
 				}
 				ctx := context.WithValue(r.Context(), watchDeviceContextKey{}, authed)
 				ctx = context.WithValue(ctx, watchSignedContextKey{}, true)
@@ -81,7 +87,8 @@ func (s *Server) handleWatchDeviceKind(pattern, signedKind string, fn http.Handl
 		if s.hosting != nil {
 			ip = s.hosting.clientIP(r).String()
 		}
-		authed, err := s.connect.AuthenticateDevice(r.Context(), tok, ip)
+		appVer := r.Header.Get("X-Vibarr-App-Version")
+		authed, err := s.connect.AuthenticateDevice(r.Context(), tok, ip, appVer)
 		if err != nil {
 			if errors.Is(err, connect.ErrDeviceUnauthorized) {
 				writeErrorCode(w, http.StatusUnauthorized, errCodeDeviceUnauthorized, err.Error())
@@ -91,9 +98,11 @@ func (s *Server) handleWatchDeviceKind(pattern, signedKind string, fn http.Handl
 			writeErrorCode(w, http.StatusInternalServerError, errCodeInternal, "device authentication error")
 			return
 		}
-		if blocked, pStatus, pCode, pDetail := s.CheckPlaybackPolicy(r.Context(), authed.User); blocked {
-			writeErrorCode(w, pStatus, pCode, pDetail)
-			return
+		if !policyExempt {
+			if blocked, pStatus, pCode, pDetail := s.CheckPlaybackPolicy(r.Context(), authed.User); blocked {
+				writeErrorCode(w, pStatus, pCode, pDetail)
+				return
+			}
 		}
 		ctx := context.WithValue(r.Context(), watchDeviceContextKey{}, authed)
 		fn(w, r.WithContext(ctx))
@@ -136,23 +145,26 @@ func (s *Server) registerConnectRoutes() {
 	s.handlePublic("POST /api/v1/connect/v1/quick-code/poll", s.handleConnectPollQuickCode)
 
 	// Device self-service: the device token signs itself out or swaps itself for a fresh one.
-	s.handleWatchDevice("POST /api/v1/connect/v1/logout", s.handleConnectV1Logout)
-	s.handleWatchDevice("POST /api/v1/connect/v1/token/rotate", s.handleConnectV1RotateToken)
+	s.handleWatchDevicePolicyExempt("POST /api/v1/connect/v1/logout", s.handleConnectV1Logout)
+	s.handleWatchDevicePolicyExempt("POST /api/v1/connect/v1/token/rotate", s.handleConnectV1RotateToken)
 
 	// Scoped Watch-Only API v1 for Apple (iOS / iPadOS / tvOS / macOS) and companion watch clients.
-	s.handleWatchDevice("GET /api/v1/watch/v1/info", s.handleWatchV1Info)
+	s.handleWatchDevicePolicyExempt("GET /api/v1/watch/v1/info", s.handleWatchV1Info)
 	s.handleWatchDevice("GET /api/v1/watch/v1/catalog", s.handleWatchV1Catalog)
 	s.handleWatchDevice("GET /api/v1/watch/v1/continue-watching", s.handleWatchV1ContinueWatching)
-	s.handleWatchDevice("PUT /api/v1/watch/v1/progress", s.handleWatchV1PutProgress)
+	s.handleWatchDevicePolicyExempt("PUT /api/v1/watch/v1/progress", s.handleWatchV1PutProgress)
 	s.handleWatchDevice("GET /api/v1/watch/v1/play-info", s.handleWatchV1PlayInfo)
 	s.handleWatchDevice("POST /api/v1/watch/v1/hls/start", s.handleWatchV1HLSStart)
-	s.handleWatchDeviceKind("GET /api/v1/watch/v1/hls/{id}/index.m3u8", watchKindHLS, s.handleWatchV1HLSPlaylist)
-	s.handleWatchDeviceKind("GET /api/v1/watch/v1/hls/{id}/{segment}", watchKindHLS, s.handleWatchV1HLSSegment)
+	s.handleWatchDeviceKind("GET /api/v1/watch/v1/hls/{id}/index.m3u8", watchKindHLS, false, s.handleWatchV1HLSPlaylist)
+	s.handleWatchDeviceKind("GET /api/v1/watch/v1/hls/{id}/{segment}", watchKindHLS, false, s.handleWatchV1HLSSegment)
 	s.handleWatchDevice("DELETE /api/v1/watch/v1/hls/{id}", s.handleWatchV1HLSStop)
-	s.handleWatchDeviceKind("GET /api/v1/watch/v1/stream", watchKindStream, s.handleWatchV1Stream)
-	s.handleWatchDeviceKind("GET /api/v1/watch/v1/remux", watchKindRemux, s.handleWatchV1Remux)
-	s.handleWatchDeviceKind("GET /api/v1/watch/v1/subtitle", watchKindSubtitle, s.handleWatchV1Subtitle)
+	s.handleWatchDeviceKind("GET /api/v1/watch/v1/stream", watchKindStream, false, s.handleWatchV1Stream)
+	s.handleWatchDeviceKind("GET /api/v1/watch/v1/remux", watchKindRemux, false, s.handleWatchV1Remux)
+	s.handleWatchDeviceKind("GET /api/v1/watch/v1/subtitle", watchKindSubtitle, false, s.handleWatchV1Subtitle)
 	s.handleWatchDevice("POST /api/v1/watch/v1/signed-url", s.handleWatchV1SignedURL)
+	s.handleWatchDevice("GET /api/v1/watch/v1/photos/library", s.handlePhotosLibrary)
+	s.handleWatchDevice("GET /api/v1/watch/v1/photos/random", s.handlePhotosRandom)
+	s.handleWatchDevice("GET /api/v1/watch/v1/photos/file", s.handlePhotosFile)
 }
 
 func hasFFmpegBinary() bool {
@@ -576,10 +588,12 @@ func (s *Server) handleWatchV1Info(w http.ResponseWriter, r *http.Request) {
 		"server_name": ident.ServerName,
 		"version":     config.Version,
 		"user": map[string]any{
-			"username":   authed.User.Username,
-			"role":       displayRoleLabel(authed.User.Role),
-			"is_owner":   authed.User.Role == "owner",
-			"max_rating": authed.User.MaxRating,
+			"username":        authed.User.Username,
+			"role":            displayRoleLabel(authed.User.Role),
+			"is_owner":        authed.User.Role == "owner",
+			"max_rating":      authed.User.MaxRating,
+			"can_download":    authed.User.Role == "owner" || authed.User.CanDownload,
+			"can_view_photos": authed.User.Role == "owner" || authed.User.CanViewPhotos,
 		},
 		"device": authed.Device,
 		"capabilities": map[string]bool{
@@ -588,6 +602,7 @@ func (s *Server) handleWatchV1Info(w http.ResponseWriter, r *http.Request) {
 			"hls_transcode": hasFFmpegBinary(),
 			"play_info":     true,
 			"subtitles":     true,
+			"photos":        true,
 			"peers":         authed.User.Role == "owner" && !s.cfg.Features.DisableExchange,
 		},
 		"sources": sources,
@@ -1186,6 +1201,44 @@ func parseClientTimestamp(raw json.RawMessage) (time.Time, error) {
 
 const maxWatchItemIDLen = 128
 
+// endWatchDeviceStreamOnRevoke periodically re-verifies that the paired watch device is still
+// active and its user is allowed to play, cancelling the stream on revocation or policy block.
+func (s *Server) endWatchDeviceStreamOnRevoke(ctx context.Context, cancel context.CancelFunc, w http.ResponseWriter, deviceID, userID int64) func() {
+	every := playbackPolicyRecheck
+	exited := make(chan struct{})
+	go func() {
+		defer close(exited)
+		tick := time.NewTicker(every)
+		defer tick.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-tick.C:
+			}
+			live, err := s.connect.LookupDevice(ctx, deviceID, userID)
+			if err != nil {
+				if !errors.Is(err, connect.ErrDeviceUnauthorized) {
+					continue
+				}
+			} else if live != nil {
+				if blocked, _, _, _ := s.CheckPlaybackPolicy(ctx, live.User); !blocked {
+					continue
+				}
+			}
+			if ctx.Err() == nil {
+				cancel()
+				_ = http.NewResponseController(w).SetWriteDeadline(time.Now())
+			}
+			return
+		}
+	}()
+	return func() {
+		cancel()
+		<-exited
+	}
+}
+
 func (s *Server) handleWatchV1Stream(w http.ResponseWriter, r *http.Request) {
 	authed, _ := watchDeviceFromContext(r.Context())
 	itemID := strings.TrimSpace(r.URL.Query().Get("item"))
@@ -1214,7 +1267,9 @@ func (s *Server) handleWatchV1Stream(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		defer releaseSlot()
-		resp, err := s.exchange.OpenPeerStream(r.Context(), peerID, itemID, r.Header.Get("Range"), r.Header.Get("If-Range"))
+		peerCtx, cancelPeer := context.WithCancel(r.Context())
+		defer cancelPeer()
+		resp, err := s.exchange.OpenPeerStream(peerCtx, peerID, itemID, r.Header.Get("Range"), r.Header.Get("If-Range"))
 		if err != nil {
 			writeErrorCode(w, http.StatusBadGateway, errCodePeerUnavailable, "could not stream from connected server")
 			return
@@ -1251,6 +1306,7 @@ func (s *Server) handleWatchV1Stream(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Cache-Control", "private")
 		defer s.endStreamOnMaintenance(w)()
+		defer s.endWatchDeviceStreamOnRevoke(peerCtx, cancelPeer, w, authed.Device.ID, authed.User.ID)()
 		w.WriteHeader(resp.StatusCode)
 		_, _ = io.Copy(w, resp.Body)
 		return
@@ -1297,13 +1353,14 @@ func (s *Server) handleWatchV1Stream(w http.ResponseWriter, r *http.Request) {
 	defer releaseSlot()
 	streamCtx, releaseWatch := s.beginDirectWatchStream(w, r, authed.User, string(target.Scope), target.RelPath, deviceClientLabel(authed.Device.DeviceName, authed.Device.Platform))
 	defer releaseWatch()
+	liveCtx, endLive := context.WithCancel(streamCtx)
 	w.Header().Set("Cache-Control", "private")
 	if ct := player.VideoContentType(filepath.Ext(info.Name())); ct != "" {
 		w.Header().Set("Content-Type", ct)
 	}
 	defer s.endStreamOnMaintenance(w)()
-	defer s.endWhenPolicyBlocks(w, r, authed.User)()
-	http.ServeContent(w, r, info.Name(), info.ModTime(), &ctxReadSeeker{ctx: streamCtx, rs: f})
+	defer s.endWatchDeviceStreamOnRevoke(liveCtx, endLive, w, authed.Device.ID, authed.User.ID)()
+	http.ServeContent(w, r, info.Name(), info.ModTime(), &ctxReadSeeker{ctx: liveCtx, rs: f})
 }
 
 // endStreamOnMaintenance ends a media response once exclusive maintenance begins, so an open or
@@ -1417,7 +1474,7 @@ func (s *Server) handleWatchV1Remux(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "no-store")
 	defer s.endStreamOnMaintenance(w)()
-	defer s.endWhenPolicyBlocks(w, r, authed.User)()
+	defer s.endWatchDeviceStreamOnRevoke(remuxCtx, cancel, w, authed.Device.ID, authed.User.ID)()
 	w.WriteHeader(http.StatusOK)
 	if _, copyErr := io.Copy(w, stdout); copyErr != nil {
 		cancel()

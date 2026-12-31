@@ -35,10 +35,11 @@ var embeddedMigrationsFS embed.FS
 var ErrMigrationChecksumMismatch = errors.New("applied database migration checksum mismatch")
 
 type embeddedMigration struct {
-	Version  int
-	Name     string
-	SQL      string
-	Checksum string
+	Version   int
+	MinReader int
+	Name      string
+	SQL       string
+	Checksum  string
 }
 
 const createMigrationsLedgerSQL = `
@@ -49,6 +50,54 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 	applied_at TEXT NOT NULL,
 	app_version TEXT NOT NULL DEFAULT ''
 );`
+
+const createSchemaCompatSQL = `
+CREATE TABLE IF NOT EXISTS schema_compat (
+	key TEXT PRIMARY KEY,
+	value INTEGER NOT NULL
+);`
+
+func parseMinReaderHeader(sqlText string, version int) (int, error) {
+	firstLine := sqlText
+	if idx := strings.IndexByte(firstLine, '\n'); idx >= 0 {
+		firstLine = firstLine[:idx]
+	}
+	firstLine = strings.TrimSpace(firstLine)
+	const prefix = "-- vibarr:min-reader"
+	if !strings.HasPrefix(firstLine, prefix) {
+		return version, nil
+	}
+	rest := strings.TrimSpace(strings.TrimPrefix(firstLine, prefix))
+	fields := strings.Fields(rest)
+	if len(fields) == 0 {
+		return 0, fmt.Errorf("empty %s directive in migration %04d", prefix, version)
+	}
+	mr, err := strconv.Atoi(fields[0])
+	if err != nil || mr <= 0 || mr > version {
+		return 0, fmt.Errorf("invalid %s value %q in migration %04d", prefix, fields[0], version)
+	}
+	return mr, nil
+}
+
+// newerLedgerReadable reports whether this binary (supporting up to maxKnown) may safely open a
+// database whose schema_migrations ledger reaches maxApplied. Fail-closed when schema_compat or
+// its min_reader entry is missing.
+func newerLedgerReadable(ctx context.Context, q interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}, maxApplied, maxKnown int) (bool, error) {
+	if maxApplied <= maxKnown {
+		return true, nil
+	}
+	var mr int
+	err := q.QueryRowContext(ctx, "SELECT value FROM schema_compat WHERE key = 'min_reader'").Scan(&mr)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) || isMissingSchemaErr(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	return mr <= maxKnown, nil
+}
 
 func loadEmbeddedMigrations(dir string) ([]embeddedMigration, error) {
 	entries, err := fs.ReadDir(embeddedMigrationsFS, path.Join("migrations", dir))
@@ -72,12 +121,18 @@ func loadEmbeddedMigrations(dir string) ([]embeddedMigration, error) {
 		if err != nil {
 			return nil, err
 		}
+		sqlText := string(raw)
+		minReader, err := parseMinReaderHeader(sqlText, ver)
+		if err != nil {
+			return nil, fmt.Errorf("parse %s: %w", ent.Name(), err)
+		}
 		sum := sha256.Sum256(raw)
 		out = append(out, embeddedMigration{
-			Version:  ver,
-			Name:     strings.TrimSuffix(ent.Name(), ".sql"),
-			SQL:      string(raw),
-			Checksum: hex.EncodeToString(sum[:]),
+			Version:   ver,
+			MinReader: minReader,
+			Name:      strings.TrimSuffix(ent.Name(), ".sql"),
+			SQL:       sqlText,
+			Checksum:  hex.EncodeToString(sum[:]),
 		})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Version < out[j].Version })
@@ -94,6 +149,9 @@ func runNumberedMigrations(ctx context.Context, exec sqlExecer, dbKind string) (
 	}
 	if _, err := exec.ExecContext(ctx, createMigrationsLedgerSQL); err != nil {
 		return 0, fmt.Errorf("create schema_migrations: %w", err)
+	}
+	if _, err := exec.ExecContext(ctx, createSchemaCompatSQL); err != nil {
+		return 0, fmt.Errorf("create schema_compat: %w", err)
 	}
 
 	applied := map[int]string{}
@@ -122,15 +180,30 @@ func runNumberedMigrations(ctx context.Context, exec sqlExecer, dbKind string) (
 	}
 	if len(migs) > 0 {
 		maxKnown := migs[len(migs)-1].Version
+		maxApplied := 0
 		for v := range applied {
-			if v > maxKnown {
-				if dbKind == "main" {
-					return 0, newerDatabaseError(v)
-				}
-				return 0, fmt.Errorf("%s database has newer migration %04d (this build supports up to %04d): %w",
-					dbKind, v, maxKnown, ErrDatabaseNewer)
+			if v > maxApplied {
+				maxApplied = v
 			}
 		}
+		if maxApplied > maxKnown {
+			readable, rerr := newerLedgerReadable(ctx, exec, maxApplied, maxKnown)
+			if rerr != nil {
+				return 0, fmt.Errorf("read %s schema_compat min_reader: %w", dbKind, rerr)
+			}
+			if !readable {
+				if dbKind == "main" {
+					return 0, newerMainMigrationError(maxApplied, maxKnown)
+				}
+				return 0, fmt.Errorf("%s database has newer migration %04d (this build supports up to %04d): %w",
+					dbKind, maxApplied, maxKnown, ErrDatabaseNewer)
+			}
+		}
+	}
+	if _, err := exec.ExecContext(ctx,
+		"INSERT OR IGNORE INTO schema_compat (key, value) VALUES ('min_reader', COALESCE((SELECT MAX(version) FROM schema_migrations), 0))",
+	); err != nil {
+		return 0, fmt.Errorf("seed %s schema_compat min_reader: %w", dbKind, err)
 	}
 
 	// Detect an existing pre-ledger database (has user tables, no schema_migrations rows yet) so
@@ -139,7 +212,7 @@ func runNumberedMigrations(ctx context.Context, exec sqlExecer, dbKind string) (
 	if len(applied) == 0 {
 		var tblCount int
 		if err := exec.QueryRowContext(ctx,
-			"SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'schema_migrations'",
+			"SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('schema_migrations', 'schema_compat')",
 		).Scan(&tblCount); err == nil && tblCount > 0 {
 			hasExistingTables = true
 		}
@@ -222,12 +295,19 @@ func runNumberedMigrations(ctx context.Context, exec sqlExecer, dbKind string) (
 				return appliedCount, err
 			}
 		}
+		if _, err := exec.ExecContext(ctx, "SAVEPOINT mig_apply"); err != nil {
+			return appliedCount, fmt.Errorf("savepoint before %s migration %04d (%s): %w", dbKind, mig.Version, mig.Name, err)
+		}
 		if _, err := exec.ExecContext(ctx, mig.SQL); err != nil {
+			_, _ = exec.ExecContext(ctx, "ROLLBACK TO SAVEPOINT mig_apply")
+			_, _ = exec.ExecContext(ctx, "RELEASE SAVEPOINT mig_apply")
 			allowIdempotentCol := (hasExistingTables || (dbKind == "main" && mig.Version == 13)) &&
 				strings.Contains(strings.ToLower(err.Error()), "duplicate column name")
 			if !(allowIdempotentCol && execAddColumnIdempotent(ctx, exec, mig.SQL) == nil) {
 				return appliedCount, fmt.Errorf("apply %s migration %04d (%s): %w", dbKind, mig.Version, mig.Name, err)
 			}
+		} else if _, err := exec.ExecContext(ctx, "RELEASE SAVEPOINT mig_apply"); err != nil {
+			return appliedCount, fmt.Errorf("release savepoint after %s migration %04d (%s): %w", dbKind, mig.Version, mig.Name, err)
 		}
 		for _, dlID := range multiRootAmbiguousDownloadIDs {
 			if _, err := exec.ExecContext(ctx, "UPDATE downloads SET final_root_id = '' WHERE id = ?", dlID); err != nil {
@@ -258,7 +338,22 @@ func runNumberedMigrations(ctx context.Context, exec sqlExecer, dbKind string) (
 		); err != nil {
 			return appliedCount, fmt.Errorf("record %s migration %04d: %w", dbKind, mig.Version, err)
 		}
+		if _, err := exec.ExecContext(ctx,
+			"INSERT INTO schema_compat (key, value) VALUES ('min_reader', ?) ON CONFLICT(key) DO UPDATE SET value = MAX(value, excluded.value)",
+			mig.MinReader,
+		); err != nil {
+			return appliedCount, fmt.Errorf("update %s schema_compat min_reader for %04d: %w", dbKind, mig.Version, err)
+		}
 		appliedCount++
+	}
+	if len(migs) > 0 {
+		maxKnown := migs[len(migs)-1].Version
+		if _, err := exec.ExecContext(ctx,
+			"INSERT OR REPLACE INTO schema_compat (key, value) VALUES ('last_writer', ?)",
+			maxKnown,
+		); err != nil {
+			return appliedCount, fmt.Errorf("update %s schema_compat last_writer: %w", dbKind, err)
+		}
 	}
 	return appliedCount, nil
 }

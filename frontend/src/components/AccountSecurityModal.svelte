@@ -2,6 +2,7 @@
   import { KeyRound, LogOut, X, Check, LifeBuoy, AlertTriangle } from '@lucide/svelte';
   import { portal } from '../lib/portal.js';
   import { t } from '../lib/i18n.svelte.js';
+  import { session } from '../lib/stores/workspace.svelte.js';
 
   // Password and session controls. With no targetUser it manages the signed-in account; with a
   // targetUser the owner gives that household account a new password.
@@ -166,11 +167,15 @@
     {#if own && user?.role === 'owner'}
       <div class="acct-help">
         <LifeBuoy size={15} />
-        <p>
-          {t('Locked out later? On the machine that runs Vibarr, put a text file named')}
-          <code>reset-owner-password</code>
-          {t('in the config folder with the new password on its first line, then restart Vibarr. The file is deleted after use and two-factor sign-in is switched off until you set it up again.')}
-        </p>
+        {#if session.profile.owner_reset_file_enabled}
+          <p>
+            {t('Locked out later? On the machine that runs Vibarr, put a text file named')}
+            <code>reset-owner-password</code>
+            {t('in the config folder with the new password on its first line, then restart Vibarr. The file is deleted after use and two-factor sign-in is switched off until you set it up again.')}
+          </p>
+        {:else}
+          <p>{t('Local file password reset was permanently disabled during setup for security.')}</p>
+        {/if}
       </div>
     {/if}
   </div>

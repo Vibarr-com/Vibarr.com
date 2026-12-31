@@ -214,8 +214,55 @@ func readSetting(ctx context.Context, dbm *sql.DB, key string, into any) bool {
 	return err == nil && raw != "" && json.Unmarshal([]byte(raw), into) == nil
 }
 
-// loadFromDB restores the saved configuration. A stored value that no longer validates is
-// ignored as a whole, which leaves the protection off rather than half-configured.
+// sanitizeCloudflareConfigForLoad preserves protection settings fail-closed when a persisted row
+// fails strict validation (for example an unknown future setup mode or an invalid identity rule).
+func sanitizeCloudflareConfigForLoad(in CloudflareConfig) CloudflareConfig {
+	out := CloudflareConfig{
+		RequireAccessToken: in.RequireAccessToken,
+		AllowAPIKeys:       in.AllowAPIKeys,
+		OnlyViaCloudflare:  in.OnlyViaCloudflare,
+		IdentityLogin:      in.IdentityLogin,
+	}
+	switch in.Setup {
+	case "", cfSetupTunnelDocker, cfSetupTunnelHost, cfSetupProxied, cfSetupNone:
+		out.Setup = in.Setup
+	default:
+		// Unknown setup value: use the most restrictive known mode so OnlyViaCloudflare stays active.
+		out.Setup = cfSetupProxied
+	}
+	if out.Setup != cfSetupProxied && out.OnlyViaCloudflare {
+		out.Setup = cfSetupProxied
+	}
+	if host, err := normalizePublicHost(in.PublicHost); err == nil {
+		out.PublicHost = host
+	}
+	team, teamErr := normalizeTeamName(in.TeamName)
+	aud, audErr := normalizeAudience(in.Audience)
+	if teamErr == nil && audErr == nil && team != "" && aud != "" {
+		out.TeamName = team
+		out.Audience = aud
+	}
+	if !out.accessConfigured() {
+		out.IdentityLogin = false
+	}
+	seen := map[string]bool{}
+	for _, m := range in.IdentityMap {
+		if len(out.IdentityMap) >= cloudflareMaxIdentities {
+			break
+		}
+		email, ok := canonicalIdentityEmail(strings.TrimSpace(m.Email))
+		if !ok || seen[email] || m.UserID <= 0 {
+			continue
+		}
+		seen[email] = true
+		m.Email = email
+		out.IdentityMap = append(out.IdentityMap, m)
+	}
+	return out
+}
+
+// loadFromDB restores the saved configuration. If a stored row fails strict validation, protection
+// flags and valid fields are preserved fail-closed rather than silently turning protection off.
 func (c *cloudflareState) loadFromDB(ctx context.Context, dbm *sql.DB) {
 	if dbm == nil {
 		return
@@ -225,7 +272,8 @@ func (c *cloudflareState) loadFromDB(ctx context.Context, dbm *sql.DB) {
 		if clean, err := normalizeCloudflareConfig(cfg); err == nil {
 			c.setConfig(clean)
 		} else {
-			slog.Warn("saved cloudflare settings were not valid and have been ignored")
+			slog.Warn("saved cloudflare settings failed strict validation; keeping protection active with sanitized settings", "err", err)
+			c.setConfig(sanitizeCloudflareConfigForLoad(cfg))
 		}
 	}
 	var ranges cloudflareRanges

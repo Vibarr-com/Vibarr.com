@@ -20,8 +20,19 @@ func addTestPasskey(t *testing.T, _ *auth.Service, exec func(string, ...any) err
 	}
 }
 
+func enableOwnerResetFile(t *testing.T, dbm *db.Manager) {
+	t.Helper()
+	if _, err := dbm.Main.ExecContext(context.Background(),
+		"INSERT INTO settings (namespace, key, value_json, updated_at) VALUES ('general', 'owner_reset_file_enabled', 'true', '2026-01-01T00:00:00Z') "+
+			"ON CONFLICT(namespace, key) DO UPDATE SET value_json = excluded.value_json",
+	); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestOwnerResetFileRevokesAPIKeysAndPasskeys(t *testing.T) {
 	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 	owner, err := svc.CreateOwner(ctx, "owner", "OriginalPass123!")
 	if err != nil {

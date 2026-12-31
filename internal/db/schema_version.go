@@ -29,7 +29,7 @@ const CacheSchemaVersion = 2
 const preUpgradeBackupLabel = "preupgrade"
 
 // preUpgradeBackupsKept is how many pre-upgrade snapshots stay in the backups folder.
-const preUpgradeBackupsKept = 2
+const preUpgradeBackupsKept = 5
 
 // KeptManualBackups and KeptPreRestoreBackups are how many snapshots of each on-demand kind stay in
 // the backups folder; scheduled ones follow their schedule's keep_last.
@@ -76,7 +76,7 @@ func prepareCacheUpgrade(ctx context.Context, conn *sql.DB) error {
 	if stored > CacheSchemaVersion {
 		return newerCacheDatabaseError(stored)
 	}
-	return nil
+	return checkDBLedgerCompatible(ctx, conn, "cache")
 }
 
 func stampCacheSchemaVersion(ctx context.Context, exec sqlExecer) error {
@@ -101,7 +101,7 @@ func prepareActivityUpgrade(ctx context.Context, conn *sql.DB) error {
 	if stored > ActivitySchemaVersion {
 		return newerActivityDatabaseError(stored)
 	}
-	return nil
+	return checkDBLedgerCompatible(ctx, conn, "activity")
 }
 
 func stampActivitySchemaVersion(ctx context.Context, exec sqlExecer) error {
@@ -131,7 +131,7 @@ func readUserVersion(ctx context.Context, q interface {
 // prepareMainUpgrade runs on the main database before any schema statement. It refuses a database from
 // a newer build, and when an existing database is about to be migrated it first writes a verified
 // snapshot into backupsDir (skipped when backupsDir is empty).
-func prepareMainUpgrade(ctx context.Context, conn *sql.DB, backupsDir string) error {
+func prepareMainUpgrade(ctx context.Context, conn *sql.DB, mainPath, backupsDir string) error {
 	if err := checkMainSchemaCompatible(ctx, conn); err != nil {
 		return err
 	}
@@ -156,11 +156,16 @@ func prepareMainUpgrade(ctx context.Context, conn *sql.DB, backupsDir string) er
 	if tables == 0 {
 		return nil
 	}
+	fromMig := currentMainMigrationVersion(ctx, conn)
+	if reused := findReusablePreUpgradeSnapshot(backupsDir, mainPath, fromMig); reused != "" {
+		slog.Info("reusing verified pre-upgrade safety copy", "backup", filepath.Base(reused), "from_migration", fromMig)
+		return nil
+	}
 	slog.Info("upgrading the database: saving a safety copy first; on a large database this can take a few minutes before the web page answers",
 		"from_schema", stored, "to_schema", MainSchemaVersion, "pending_migrations", pending)
 	started := time.Now()
 	snapshotter := &Manager{Main: conn}
-	name, _, err := snapshotter.CreateVerifiedBackup(ctx, backupsDir, preUpgradeBackupLabel)
+	name, _, err := snapshotter.createVerifiedBackup(ctx, backupsDir, preUpgradeBackupLabel, fmt.Sprintf("m%04d", fromMig))
 	if err != nil {
 		// A snapshot that fails because the database itself is damaged must reach boot recovery as
 		// corruption, not as a backup problem.
@@ -176,6 +181,44 @@ func prepareMainUpgrade(ctx context.Context, conn *sql.DB, backupsDir string) er
 	slog.Info("safety copy saved; applying the database upgrade", "backup", name, "took", time.Since(started).Round(time.Millisecond))
 	prunePreUpgradeBackups(backupsDir)
 	return nil
+}
+
+// findReusablePreUpgradeSnapshot returns an existing verified pre-upgrade snapshot for fromMig
+// whose modification time is at or after the latest modification time of mainPath and its WAL.
+func findReusablePreUpgradeSnapshot(backupsDir, mainPath string, fromMig int) string {
+	if strings.TrimSpace(backupsDir) == "" || strings.TrimSpace(mainPath) == "" {
+		return ""
+	}
+	var dbMod time.Time
+	for _, p := range []string{mainPath, mainPath + "-wal"} {
+		if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
+			if fi.ModTime().After(dbMod) {
+				dbMod = fi.ModTime()
+			}
+		}
+	}
+	if dbMod.IsZero() {
+		return ""
+	}
+	pattern := filepath.Join(backupsDir, fmt.Sprintf("vibarr_%s_*_m%04d_*.db", preUpgradeBackupLabel, fromMig))
+	matches, _ := filepath.Glob(pattern)
+	if len(matches) == 0 {
+		return ""
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(matches)))
+	for _, p := range matches {
+		fi, err := os.Stat(p)
+		if err != nil || !fi.Mode().IsRegular() || fi.Size() <= 0 {
+			continue
+		}
+		if fi.ModTime().Before(dbMod) {
+			continue
+		}
+		if outcome, _ := verifyBackupSnapshot(p, fi.Size()); outcome == backupVerifiedOK {
+			return p
+		}
+	}
+	return ""
 }
 
 // pendingMainMigrations counts the embedded main migrations the database has not recorded yet.
@@ -220,9 +263,82 @@ func stampMainSchemaVersion(ctx context.Context, exec sqlExecer) error {
 	return nil
 }
 
-// prunePreUpgradeBackups keeps only the newest preUpgradeBackupsKept pre-upgrade snapshots.
+// currentMainMigrationVersion returns the highest migration version recorded in schema_migrations,
+// or 0 when the ledger does not exist yet.
+func currentMainMigrationVersion(ctx context.Context, conn *sql.DB) int {
+	var v int
+	if err := conn.QueryRowContext(ctx, "SELECT COALESCE(MAX(version), 0) FROM schema_migrations").Scan(&v); err != nil {
+		return 0
+	}
+	return v
+}
+
+// preUpgradeMigrationTag extracts the migration level tag (e.g. "m0029") from a pre-upgrade
+// snapshot filename when present.
+func preUpgradeMigrationTag(name string) string {
+	base := strings.TrimSuffix(name, ".db")
+	for _, part := range strings.Split(base, "_") {
+		if len(part) >= 2 && part[0] == 'm' {
+			allDigits := true
+			for i := 1; i < len(part); i++ {
+				if part[i] < '0' || part[i] > '9' {
+					allDigits = false
+					break
+				}
+			}
+			if allDigits {
+				return part
+			}
+		}
+	}
+	return ""
+}
+
+// prunePreUpgradeBackups keeps up to preUpgradeBackupsKept snapshots, prioritizing the newest
+// snapshot for each distinct migration level so multi-version downgrades remain covered.
 func prunePreUpgradeBackups(backupsDir string) {
-	pruneLabeledBackups(backupsDir, preUpgradeBackupLabel, preUpgradeBackupsKept, "")
+	entries, err := os.ReadDir(backupsDir)
+	if err != nil {
+		return
+	}
+	prefix := "vibarr_" + preUpgradeBackupLabel + "_"
+	var names []string
+	for _, e := range entries {
+		name := e.Name()
+		if e.Type().IsRegular() && strings.HasPrefix(name, prefix) && strings.HasSuffix(name, ".db") {
+			names = append(names, name)
+		}
+	}
+	if len(names) <= preUpgradeBackupsKept {
+		return
+	}
+	// Names embed a UTC timestamp, so reverse lexical order is newest-first.
+	sort.Sort(sort.Reverse(sort.StringSlice(names)))
+
+	keep := make(map[string]bool, preUpgradeBackupsKept)
+	seenLevel := make(map[string]bool, preUpgradeBackupsKept)
+	for _, name := range names {
+		if len(keep) >= preUpgradeBackupsKept {
+			break
+		}
+		if tag := preUpgradeMigrationTag(name); tag != "" && !seenLevel[tag] {
+			seenLevel[tag] = true
+			keep[name] = true
+		}
+	}
+	for _, name := range names {
+		if len(keep) >= preUpgradeBackupsKept {
+			break
+		}
+		if !keep[name] {
+			keep[name] = true
+		}
+	}
+	for _, name := range names {
+		if !keep[name] {
+			_ = os.Remove(filepath.Join(backupsDir, name))
+		}
+	}
 }
 
 // pruneLabeledBackups keeps the newest keep snapshots named vibarr_<label>_*.db and never removes keepName.
@@ -285,8 +401,8 @@ func downgradeHint(mainPath, backupsDir string) string {
 		}
 		dir := filepath.Dir(mainPath)
 		return fmt.Sprintf(". The newest copy this version can open, saved before an upgrade, is %s. To use it: stop Vibarr, move "+
-			"vibarr.db, vibarr.db-wal and vibarr.db-shm out of %s, copy that file in as vibarr.db and start again. "+
-			"Changes made after that upgrade are not in that copy", p, dir)
+			"vibarr.db, vibarr.db-wal and vibarr.db-shm out of %s, copy that file in as vibarr.db and start again (or start once with "+
+			"%s=1 to roll back automatically). Changes made after that upgrade are not in that copy", p, dir, RollbackToCompatibleSnapshotEnv)
 	}
 	return ""
 }

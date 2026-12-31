@@ -85,6 +85,51 @@ func BuiltinPresets() []Preset {
 			Hint:    "Generate an App Password under Fastmail → Settings → Privacy & Security → Integrations.",
 		},
 		{
+			ID:      "outlook",
+			Name:    "Outlook / M365",
+			Badge:   "Popular",
+			Host:    "smtp-mail.outlook.com",
+			Port:    587,
+			TLSMode: TLSModeStartTLS,
+			Hint:    "Use your Outlook/Microsoft 365 email address and an App Password (with SMTP AUTH enabled).",
+		},
+		{
+			ID:      "icloud",
+			Name:    "iCloud Mail",
+			Badge:   "Apple",
+			Host:    "smtp.mail.me.com",
+			Port:    587,
+			TLSMode: TLSModeStartTLS,
+			Hint:    "Use your Apple Account email and an App-Specific Password from account.apple.com.",
+		},
+		{
+			ID:      "zoho",
+			Name:    "Zoho Mail",
+			Badge:   "Business",
+			Host:    "smtp.zoho.com",
+			Port:    465,
+			TLSMode: TLSModeTLS,
+			Hint:    "Use your Zoho email address and a Zoho App Password (smtppro.zoho.com for custom domains).",
+		},
+		{
+			ID:      "proton",
+			Name:    "Proton Mail",
+			Badge:   "Encrypted",
+			Host:    "smtp.protonmail.ch",
+			Port:    587,
+			TLSMode: TLSModeStartTLS,
+			Hint:    "Use a Proton SMTP Submission token (Business/Visionary) or Proton Mail Bridge on 127.0.0.1.",
+		},
+		{
+			ID:      "yahoo",
+			Name:    "Yahoo Mail",
+			Badge:   "Personal",
+			Host:    "smtp.mail.yahoo.com",
+			Port:    465,
+			TLSMode: TLSModeTLS,
+			Hint:    "Use your Yahoo email address and a generated Yahoo App Password under Account Security.",
+		},
+		{
 			ID:      "brevo",
 			Name:    "Brevo",
 			Badge:   "Free Tier",
@@ -1201,4 +1246,59 @@ func (s *Service) SendRequestStatus(ctx context.Context, in RequestEmail) (SendR
 		}
 	}
 	return res, err
+}
+
+// SendAutomationNotification delivers an automation channel alert via the configured SMTP server.
+func (s *Service) SendAutomationNotification(ctx context.Context, recipient, subject, body string) error {
+	cfg := s.loadStored(ctx)
+	if !cfg.Enabled {
+		return setupError{"Built-in Email (SMTP) is not enabled yet. Configure and enable it on this page first."}
+	}
+	to, err := ValidateAddress(recipient)
+	if err != nil {
+		return setupError{fmt.Sprintf("recipient: %v", err)}
+	}
+	subj := strings.TrimSpace(strings.NewReplacer("\r", " ", "\n", " ").Replace(subject))
+	if subj == "" {
+		subj = "[Vibarr] Notification"
+	}
+	if err := rejectControlChars("subject", subj); err != nil {
+		return setupError{err.Error()}
+	}
+	plain := strings.TrimSpace(body)
+	if plain == "" {
+		plain = subj
+	}
+	inst := strings.TrimSpace(cfg.FromName)
+	if inst == "" {
+		inst = "Vibarr"
+	}
+	headline := strings.TrimSpace(strings.TrimPrefix(subj, "[Vibarr]"))
+	if headline == "" {
+		headline = subj
+	}
+	escapedBody := strings.ReplaceAll(html.EscapeString(plain), "\n", "<br>")
+	htmlDoc := wrapHTMLCard(
+		inst,
+		headline,
+		"<p>"+escapedBody+"</p>",
+		"", "",
+		"Sent by "+inst+" · Automation notifications",
+	)
+	stamp, ok := s.allowNotification(to)
+	if !ok {
+		return ErrNotificationRateLimited
+	}
+	_, err = s.sendWithConfig(ctx, cfg, to, subj, plain+"\n", htmlDoc, "automation")
+	if err != nil {
+		var uncertain uncertainDeliveryError
+		if !errors.As(err, &uncertain) {
+			s.refundNotification(to, stamp)
+		}
+		if errors.Is(err, ErrSetup) {
+			return err
+		}
+		return errors.New(SanitizeError(err))
+	}
+	return nil
 }

@@ -187,6 +187,17 @@ if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
         systemctl try-restart vibarr.service >/dev/null 2>&1 || true
     fi
 fi
+if [ "\$1" -eq 1 ] && grep -q '^VIBARR_HOST=127\.0\.0\.1' /etc/default/vibarr 2>/dev/null; then
+    cat <<'NOTICE'
+Vibarr only accepts connections from this computer until you allow other devices.
+  1. Open http://localhost:9705 here and create the owner account. If this is a server without a
+     screen, run this on your own computer first, then open the same address there:
+       ssh -L 9705:127.0.0.1:9705 <user>@<this-server>
+  2. To let other devices in, set VIBARR_HOST=0.0.0.0 in /etc/default/vibarr, then run:
+       sudo systemctl restart vibarr
+Log, with the one-time setup token the setup page asks for: sudo journalctl -u vibarr
+NOTICE
+fi
 
 %preun
 if [ "\$1" -eq 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then

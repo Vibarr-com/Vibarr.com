@@ -12,7 +12,7 @@ import (
 )
 
 // Version is set at build time via -ldflags or read from version.txt during dev.
-var Version = "0.0.454"
+var Version = "0.0.455"
 
 // FeatureLocks captures startup/Docker environment flags that permanently disable specific
 // capabilities at runtime without allowing in-app re-enabling.
@@ -125,29 +125,16 @@ func ResolveConfigDir(explicit string) (string, error) {
 	var dir string
 	explicit = strings.TrimSpace(explicit)
 	fromEnv := strings.TrimSpace(os.Getenv("VIBARR_CONFIG_DIR"))
+	osDefault := osDefaultConfigDir(runtime.GOOS)
 	switch {
 	case explicit != "":
 		dir = explicit
 	case fromEnv != "":
 		dir = fromEnv
-	case hasContainerConfigDir(runtime.GOOS, isWritableDir, holdsInstall):
+	case hasContainerConfigDir(runtime.GOOS, osDefault, isWritableDir, holdsInstall):
 		dir = containerConfigDir
-	case runtime.GOOS == "darwin":
-		home, _ := os.UserHomeDir()
-		dir = filepath.Join(home, "Library", "Application Support", "Vibarr")
-	case runtime.GOOS == "windows":
-		progData := os.Getenv("ProgramData")
-		if progData == "" {
-			progData, _ = os.UserHomeDir()
-		}
-		dir = filepath.Join(progData, "Vibarr")
 	default:
-		xdg := os.Getenv("XDG_CONFIG_HOME")
-		if xdg == "" {
-			home, _ := os.UserHomeDir()
-			xdg = filepath.Join(home, ".config")
-		}
-		dir = filepath.Join(xdg, "vibarr")
+		dir = osDefault
 	}
 
 	abs, err := filepath.Abs(dir)
@@ -192,12 +179,40 @@ func (c *Config) BackupsDir() string {
 // containerConfigDir is the config volume of the container image.
 const containerConfigDir = "/config"
 
+func osDefaultConfigDir(goos string) string {
+	switch goos {
+	case "darwin":
+		home, _ := os.UserHomeDir()
+		return filepath.Join(home, "Library", "Application Support", "Vibarr")
+	case "windows":
+		progData := os.Getenv("ProgramData")
+		if progData == "" {
+			progData, _ = os.UserHomeDir()
+		}
+		return filepath.Join(progData, "Vibarr")
+	default:
+		xdg := os.Getenv("XDG_CONFIG_HOME")
+		if xdg == "" {
+			home, _ := os.UserHomeDir()
+			xdg = filepath.Join(home, ".config")
+		}
+		return filepath.Join(xdg, "vibarr")
+	}
+}
+
 // hasContainerConfigDir reports whether the container config volume is used. On Windows "/config"
 // means a folder on whichever drive Vibarr was started from, so it counts only when an install
-// already lives there.
-func hasContainerConfigDir(goos string, writable, holdsInstall func(string) bool) bool {
+// already lives there. On Unix, an existing install in osDefaultDir is not shadowed by an empty
+// writable /config folder.
+func hasContainerConfigDir(goos, osDefaultDir string, writable, holdsInstall func(string) bool) bool {
+	if holdsInstall(containerConfigDir) {
+		return true
+	}
 	if goos == "windows" {
-		return holdsInstall(containerConfigDir)
+		return false
+	}
+	if osDefaultDir != "" && holdsInstall(osDefaultDir) {
+		return false
 	}
 	return writable(containerConfigDir)
 }

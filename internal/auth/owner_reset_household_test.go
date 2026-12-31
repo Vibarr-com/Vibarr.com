@@ -9,6 +9,7 @@ import (
 
 func TestOwnerResetFileUnenrollsHouseholdBrowsers(t *testing.T) {
 	svc, dir, dbm := newRevokeTestService(t)
+	enableOwnerResetFile(t, dbm)
 	ctx := context.Background()
 	if _, err := svc.CreateOwner(ctx, "owner", "OriginalPass123!"); err != nil {
 		t.Fatal(err)

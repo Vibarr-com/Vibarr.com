@@ -561,3 +561,59 @@ func TestWatchPartyEvictedHostHandsRoomOver(t *testing.T) {
 		t.Fatalf("member's room after the kid starts another = %d, want 200", gr.Code)
 	}
 }
+
+func TestWatchPartyLeaveMembershipAndJoinLookupRateLimit(t *testing.T) {
+	e := newWatchPartyTestEnv(t)
+
+	// member1 creates a room.
+	rec := e.do(http.MethodPost, "/api/v1/watch-party/rooms", fmt.Sprintf(`{"title_id":%d}`, e.adultID), e.member1)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d: %s", rec.Code, rec.Body.String())
+	}
+	var sn watchPartySnapshot
+	_ = json.Unmarshal(rec.Body.Bytes(), &sn)
+	room := "/api/v1/watch-party/rooms/" + sn.Code
+
+	// Non-member calling /leave must get 404 and must not close or mutate the room.
+	if lr := e.do(http.MethodPost, room+"/leave", "", e.member2); lr.Code != http.StatusNotFound {
+		t.Fatalf("non-member leave = %d, want 404", lr.Code)
+	}
+	if gr := e.do(http.MethodGet, room, "", e.member1); gr.Code != http.StatusOK {
+		t.Fatalf("room should still exist after non-member leave, got %d", gr.Code)
+	}
+
+	// member2 joins, exhausts chat rate limit, leaves, rejoins: rate bucket must NOT reset.
+	if jr := e.do(http.MethodPost, room+"/join", "", e.member2); jr.Code != http.StatusOK {
+		t.Fatalf("member2 join = %d: %s", jr.Code, jr.Body.String())
+	}
+	for i := 0; i < watchPartyRateMaxMsgs; i++ {
+		if rr := e.do(http.MethodPost, room+"/react", `{"emoji":"🔥"}`, e.member2); rr.Code != http.StatusOK {
+			t.Fatalf("react %d = %d", i+1, rr.Code)
+		}
+	}
+	if lr := e.do(http.MethodPost, room+"/leave", "", e.member2); lr.Code != http.StatusOK {
+		t.Fatalf("member2 leave = %d", lr.Code)
+	}
+	if jr := e.do(http.MethodPost, room+"/join", "", e.member2); jr.Code != http.StatusOK {
+		t.Fatalf("member2 rejoin = %d", jr.Code)
+	}
+	if rr := e.do(http.MethodPost, room+"/react", `{"emoji":"🔥"}`, e.member2); rr.Code != http.StatusTooManyRequests {
+		t.Fatalf("react immediately after leave+rejoin = %d, want 429", rr.Code)
+	}
+
+	// Exhaust lookup rate limit via /join on nonexistent codes -> 429 with Retry-After: 10.
+	got429 := false
+	for i := 0; i < watchPartyLookupMaxTries+5; i++ {
+		jr := e.do(http.MethodPost, "/api/v1/watch-party/rooms/AAAAAA/join", "", e.member2)
+		if jr.Code == http.StatusTooManyRequests {
+			if got := jr.Header().Get("Retry-After"); got != "10" {
+				t.Fatalf("Retry-After = %q, want 10", got)
+			}
+			got429 = true
+			break
+		}
+	}
+	if !got429 {
+		t.Fatal("expected /join lookup attempts to hit 429 Too Many Requests")
+	}
+}

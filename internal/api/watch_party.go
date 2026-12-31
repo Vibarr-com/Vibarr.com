@@ -831,6 +831,18 @@ func (s *Server) handleJoinWatchPartyRoom(w http.ResponseWriter, r *http.Request
 	hub.mu.Lock()
 	hub.pruneLocked(now)
 	rm, exists := hub.rooms[code]
+	already := false
+	if exists {
+		_, already = rm.participants[user.ID]
+	}
+	if !exists || !already {
+		if !hub.allowLookupLocked(user.ID, now) {
+			hub.mu.Unlock()
+			w.Header().Set("Retry-After", "10")
+			writeError(w, http.StatusTooManyRequests, "too many room lookups; wait a moment")
+			return
+		}
+	}
 	if !exists {
 		hub.mu.Unlock()
 		writeError(w, http.StatusNotFound, "watch party room not found")
@@ -893,7 +905,7 @@ func (s *Server) handleJoinWatchPartyRoom(w http.ResponseWriter, r *http.Request
 	hub.mu.Unlock()
 
 	if s.events != nil {
-		_, _ = s.events.Publish(r.Context(), "watch_party.updated", map[string]any{
+		s.events.PublishEphemeral("watch_party.updated", map[string]any{
 			"code":         snap.Code,
 			"action":       "joined",
 			"user_id":      user.ID,
@@ -1051,35 +1063,63 @@ func (s *Server) handleUpdateWatchPartyState(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	var checkedKids map[int64]bool
 	var evictedKids map[int64]bool
-	if mediaChanged && len(kidParticipants) > 0 {
+	if mediaChanged {
+		checkedKids = make(map[int64]bool, len(kidParticipants))
+		evictedKids = make(map[int64]bool)
 		for _, kp := range kidParticipants {
+			checkedKids[kp.ID] = true
 			if !s.canUserAccessWatchPartyMedia(r.Context(), kp, nextBinding) {
-				if evictedKids == nil {
-					evictedKids = make(map[int64]bool)
-				}
 				evictedKids[kp.ID] = true
 			}
 		}
 	}
 
-	hub.mu.Lock()
-	rm, exists = hub.rooms[code]
-	if !exists {
-		hub.mu.Unlock()
-		writeError(w, http.StatusNotFound, "watch party room not found")
-		return
-	}
-	p, inRoom := rm.participants[user.ID]
-	if !inRoom {
-		hub.mu.Unlock()
-		writeError(w, http.StatusForbidden, "join the watch party room first")
-		return
-	}
-	if rm.controllerOnlyHost && user.ID != rm.hostUserID {
-		hub.mu.Unlock()
-		writeError(w, http.StatusForbidden, "only the watch party host can control playback")
-		return
+	var p *watchPartyParticipant
+	for {
+		hub.mu.Lock()
+		rm, exists = hub.rooms[code]
+		if !exists {
+			hub.mu.Unlock()
+			writeError(w, http.StatusNotFound, "watch party room not found")
+			return
+		}
+		var inRoom bool
+		p, inRoom = rm.participants[user.ID]
+		if !inRoom {
+			hub.mu.Unlock()
+			writeError(w, http.StatusForbidden, "join the watch party room first")
+			return
+		}
+		if rm.controllerOnlyHost && user.ID != rm.hostUserID {
+			hub.mu.Unlock()
+			writeError(w, http.StatusForbidden, "only the watch party host can control playback")
+			return
+		}
+		if mediaChanged {
+			var uncheckedKids []*auth.User
+			for _, part := range rm.participants {
+				if part.Role == "kid" && !checkedKids[part.UserID] {
+					uncheckedKids = append(uncheckedKids, &auth.User{
+						ID:       part.UserID,
+						Username: part.Username,
+						Role:     "kid",
+					})
+				}
+			}
+			if len(uncheckedKids) > 0 {
+				hub.mu.Unlock()
+				for _, kp := range uncheckedKids {
+					checkedKids[kp.ID] = true
+					if !s.canUserAccessWatchPartyMedia(r.Context(), kp, nextBinding) {
+						evictedKids[kp.ID] = true
+					}
+				}
+				continue
+			}
+		}
+		break
 	}
 	if rm.stateBuckets == nil {
 		rm.stateBuckets = make(map[int64][]time.Time)
@@ -1342,19 +1382,34 @@ func (s *Server) handleLeaveWatchPartyRoom(w http.ResponseWriter, r *http.Reques
 	hub.pruneLocked(now)
 	rm, exists := hub.rooms[code]
 	if !exists {
+		if !hub.allowLookupLocked(user.ID, now) {
+			hub.mu.Unlock()
+			w.Header().Set("Retry-After", "10")
+			writeError(w, http.StatusTooManyRequests, "too many room lookups; wait a moment")
+			return
+		}
+		hub.mu.Unlock()
+		writeError(w, http.StatusNotFound, "watch party room not found")
+		return
+	}
+	if _, inRoom := rm.participants[user.ID]; !inRoom {
+		if !hub.allowLookupLocked(user.ID, now) {
+			hub.mu.Unlock()
+			w.Header().Set("Retry-After", "10")
+			writeError(w, http.StatusTooManyRequests, "too many room lookups; wait a moment")
+			return
+		}
 		hub.mu.Unlock()
 		writeError(w, http.StatusNotFound, "watch party room not found")
 		return
 	}
 	delete(rm.participants, user.ID)
-	delete(rm.rateBuckets, user.ID)
-	delete(rm.stateBuckets, user.ID)
 
 	if len(rm.participants) == 0 {
 		delete(hub.rooms, code)
 		hub.mu.Unlock()
 		if s.events != nil {
-			_, _ = s.events.Publish(r.Context(), "watch_party.updated", map[string]any{
+			s.events.PublishEphemeral("watch_party.updated", map[string]any{
 				"code":   code,
 				"action": "closed",
 			}, "watch_party", code)
@@ -1374,7 +1429,7 @@ func (s *Server) handleLeaveWatchPartyRoom(w http.ResponseWriter, r *http.Reques
 	hub.mu.Unlock()
 
 	if s.events != nil {
-		_, _ = s.events.Publish(r.Context(), "watch_party.updated", map[string]any{
+		s.events.PublishEphemeral("watch_party.updated", map[string]any{
 			"code":         code,
 			"action":       "left",
 			"user_id":      user.ID,

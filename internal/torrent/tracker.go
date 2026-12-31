@@ -33,6 +33,9 @@ var (
 	benchmarkPrefix  = netip.MustParsePrefix("198.18.0.0/15")
 	reservedV4Prefix = netip.MustParsePrefix("240.0.0.0/4")
 	sixToFourPrefix  = netip.MustParsePrefix("2002::/16")
+	awsIMDS6Addr     = netip.MustParseAddr("fd00:ec2::254")
+	alibabaIMDS4Addr = netip.MustParseAddr("100.100.100.200")
+	azureWireV4Addr  = netip.MustParseAddr("168.63.129.16")
 )
 
 // AnnounceRequest describes one tracker announce.
@@ -124,11 +127,24 @@ func hostLooksLocal(host string) bool {
 	return false
 }
 
+func isAlwaysBlockedAddr(a netip.Addr) bool {
+	if !a.IsValid() || a.Zone() != "" {
+		return true
+	}
+	if a.IsUnspecified() || a.IsMulticast() || a.IsLinkLocalUnicast() || a.IsLinkLocalMulticast() {
+		return true
+	}
+	if a == awsIMDS6Addr || a == alibabaIMDS4Addr || a == azureWireV4Addr {
+		return true
+	}
+	return nat64Prefix.Contains(a) || nat64LocalPrefix.Contains(a) || sixToFourPrefix.Contains(a)
+}
+
 // TrackerAddrAllowed reports whether Vibarr may contact a tracker at a. Loopback, private and
 // shared-carrier ranges are refused unless allowLocal is set.
 func TrackerAddrAllowed(a netip.Addr, allowLocal bool) bool {
 	a = a.Unmap()
-	if !a.IsValid() || a.IsUnspecified() || a.IsMulticast() || a.IsLinkLocalUnicast() || a.IsLinkLocalMulticast() {
+	if isAlwaysBlockedAddr(a) {
 		return false
 	}
 	if allowLocal {
@@ -136,32 +152,26 @@ func TrackerAddrAllowed(a netip.Addr, allowLocal bool) bool {
 	}
 	return !(a.IsLoopback() || a.IsPrivate() ||
 		cgnatPrefix.Contains(a) ||
-		nat64Prefix.Contains(a) ||
-		nat64LocalPrefix.Contains(a) ||
 		ietfProtoPrefix.Contains(a) ||
 		benchmarkPrefix.Contains(a) ||
-		reservedV4Prefix.Contains(a) ||
-		sixToFourPrefix.Contains(a))
+		reservedV4Prefix.Contains(a))
 }
 
 // PeerAddrAllowed reports whether a peer address may be dialed. Loopback, private LAN/ULA,
 // CGNAT, link-local, unspecified, multicast and special-use addresses are refused unless allowLocal is set.
 func PeerAddrAllowed(ap netip.AddrPort, allowLocal bool) bool {
 	a := ap.Addr().Unmap()
-	if ap.Port() == 0 || !a.IsValid() || a.IsUnspecified() || a.IsMulticast() || a.IsLinkLocalMulticast() {
+	if ap.Port() == 0 || isAlwaysBlockedAddr(a) {
 		return false
 	}
 	if allowLocal {
 		return true
 	}
-	return !(a.IsLoopback() || a.IsLinkLocalUnicast() || a.IsPrivate() ||
+	return !(a.IsLoopback() || a.IsPrivate() ||
 		cgnatPrefix.Contains(a) ||
-		nat64Prefix.Contains(a) ||
-		nat64LocalPrefix.Contains(a) ||
 		ietfProtoPrefix.Contains(a) ||
 		benchmarkPrefix.Contains(a) ||
-		reservedV4Prefix.Contains(a) ||
-		sixToFourPrefix.Contains(a))
+		reservedV4Prefix.Contains(a))
 }
 
 // TrackerHost returns a tracker's host for messages; the path and query may hold a passkey.

@@ -424,6 +424,40 @@ func (s *Server) handleCreateCastToken(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// endCastStreamOnRevoke periodically re-verifies the cast token's user/session and playback policy
+// while a cast stream is active, cancelling the stream and forcing a write deadline on revocation.
+func (s *Server) endCastStreamOnRevoke(ctx context.Context, cancel context.CancelFunc, w http.ResponseWriter, r *http.Request, claims castTokenClaims) func() {
+	every := playbackPolicyRecheck
+	exited := make(chan struct{})
+	go func() {
+		defer close(exited)
+		tick := time.NewTicker(every)
+		defer tick.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-tick.C:
+			}
+			user, err := s.resolveCastUser(ctx, r, claims)
+			if err == nil {
+				if blocked, _, _, _ := s.CheckPlaybackPolicy(ctx, user); !blocked {
+					continue
+				}
+			}
+			if ctx.Err() == nil {
+				cancel()
+				_ = http.NewResponseController(w).SetWriteDeadline(time.Now())
+			}
+			return
+		}
+	}()
+	return func() {
+		cancel()
+		<-exited
+	}
+}
+
 func (s *Server) handleCastStream(w http.ResponseWriter, r *http.Request) {
 	writeCastCORSHeaders(w)
 	if r.Method == http.MethodOptions {
@@ -520,7 +554,7 @@ func (s *Server) handleCastStream(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "video/mp4")
 		defer s.endStreamOnMaintenance(w)()
-		defer s.endWhenPolicyBlocks(w, r, user)()
+		defer s.endCastStreamOnRevoke(remuxCtx, cancel, w, r, claims)()
 		w.WriteHeader(http.StatusOK)
 		if _, copyErr := io.Copy(w, stdout); copyErr != nil {
 			cancel()
@@ -540,9 +574,10 @@ func (s *Server) handleCastStream(w http.ResponseWriter, r *http.Request) {
 	}
 	streamCtx, releaseWatch := s.beginDirectWatchStream(w, r, user, string(scope), claims.Path, "")
 	defer releaseWatch()
+	liveCtx, endLive := context.WithCancel(streamCtx)
 	defer s.endStreamOnMaintenance(w)()
-	defer s.endWhenPolicyBlocks(w, r, user)()
-	http.ServeContent(w, r, fi.Name(), fi.ModTime(), &ctxReadSeeker{ctx: streamCtx, rs: f})
+	defer s.endCastStreamOnRevoke(liveCtx, endLive, w, r, claims)()
+	http.ServeContent(w, r, fi.Name(), fi.ModTime(), &ctxReadSeeker{ctx: liveCtx, rs: f})
 }
 
 func castRemuxArgs(demuxer, full string, claims castTokenClaims) []string {

@@ -84,8 +84,13 @@ func TestTrailerLookupHonorsBlockedGenres(t *testing.T) {
 	}))
 	defer fakeTMDB.Close()
 	origBase := trailerTMDBAPIBase
+	origClient := trailerHTTPClient
 	trailerTMDBAPIBase = fakeTMDB.URL
-	t.Cleanup(func() { trailerTMDBAPIBase = origBase })
+	trailerHTTPClient = fakeTMDB.Client()
+	t.Cleanup(func() {
+		trailerTMDBAPIBase = origBase
+		trailerHTTPClient = origClient
+	})
 
 	if err := h.s.db.WriteMain(ctx, func(tx *sql.Tx) error {
 		_, err := tx.Exec(`UPDATE users SET prefs_json = '{"blocked_genres":["horror"]}' WHERE id = ?`, h.member2.ID)

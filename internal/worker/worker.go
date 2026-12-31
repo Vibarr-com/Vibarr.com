@@ -269,11 +269,9 @@ func (e *Engine) SetScheduler(sched *scheduler.Engine, cl *cleanup.Service) {
 			e.publishAlarm(ctx, "system.backup_failed", map[string]any{"error": err.Error(), "auto": true}, "backup", "auto")
 			return "", false, err
 		}
-		keepLast := int(payloadInt64(payload, "keep_last"))
-		if keepLast <= 0 {
-			keepLast = 7
-		} else if keepLast > 100 {
-			keepLast = 100
+		keepLast := 7
+		if n := payloadInt64(payload, "keep_last"); n > 0 {
+			keepLast = int(min(n, 100))
 		}
 		e.pruneAutoBackups(backupsDir, keepLast)
 		if mcfg := backup.LoadMirrorConfig(ctx, e.dbm); mcfg.Enabled && mcfg.HasPassphrase && mcfg.TargetDir != "" {
@@ -453,12 +451,12 @@ func parseQuietHours(payload map[string]any) (startHour, endHour int, ok bool) {
 	if _, hasEnd := payload["quiet_end_hour"]; !hasEnd {
 		return 0, 0, false
 	}
-	s := int(payloadInt64(payload, "quiet_start_hour"))
-	e := int(payloadInt64(payload, "quiet_end_hour"))
-	if s < 0 || s > 23 || e < 0 || e > 23 || s == e {
+	s64 := payloadInt64(payload, "quiet_start_hour")
+	e64 := payloadInt64(payload, "quiet_end_hour")
+	if s64 < 0 || s64 > 23 || e64 < 0 || e64 > 23 || s64 == e64 {
 		return 0, 0, false
 	}
-	return s, e, true
+	return int(s64), int(e64), true
 }
 
 // inQuietHours reports whether hour (0..23) falls within [startHour, endHour), supporting

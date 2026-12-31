@@ -204,21 +204,30 @@ func inspectPhotoFile(fullPath, ext string) (ok bool, width, height int) {
 	return true, width, height
 }
 
-// ScanRoots walks all eligible roots and returns discovered photos/GIFs and album summaries.
-func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem, []AlbumSummary, error) {
+// ScanRoots walks all eligible roots and returns discovered photos/GIFs, album summaries,
+// and whether the scan stopped early after reaching maxFiles.
+func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem, []AlbumSummary, bool, error) {
 	if maxFiles <= 0 {
 		maxFiles = DefaultMaxFiles
 	}
 	items := []PhotoItem{}
+	truncated := false
 	type albumKey struct {
 		rootID string
 		album  string
 	}
+	type scanStart struct {
+		dir    string
+		prefix string
+	}
 	albumMap := map[albumKey]*AlbumSummary{}
 
 	for _, root := range roots {
+		if truncated {
+			break
+		}
 		if err := ctx.Err(); err != nil {
-			return nil, nil, err
+			return nil, nil, false, err
 		}
 		kind := strings.ToLower(strings.TrimSpace(root.MediaKind))
 		if kind == "" {
@@ -243,9 +252,9 @@ func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem
 			continue
 		}
 
-		var startDirs []string
+		var starts []scanStart
 		if kind == library.KindPhotos {
-			startDirs = []string{realRoot}
+			starts = []scanStart{{dir: realRoot}}
 		} else {
 			entries, rerr := os.ReadDir(realRoot)
 			if rerr != nil {
@@ -265,7 +274,7 @@ func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem
 				if sterr != nil || !sfi.IsDir() {
 					continue
 				}
-				startDirs = append(startDirs, sub)
+				starts = append(starts, scanStart{dir: realSub, prefix: name})
 			}
 		}
 
@@ -274,23 +283,20 @@ func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem
 			rootLabel = filepath.Base(realRoot)
 		}
 
-		for _, startDir := range startDirs {
-			if len(items) >= maxFiles {
+		for _, start := range starts {
+			if truncated {
 				break
 			}
-			walkErr := filepath.WalkDir(startDir, func(p string, d fs.DirEntry, werr error) error {
+			walkErr := filepath.WalkDir(start.dir, func(p string, d fs.DirEntry, werr error) error {
 				if err := ctx.Err(); err != nil {
 					return err
 				}
 				if werr != nil {
 					return nil
 				}
-				if len(items) >= maxFiles {
-					return filepath.SkipAll
-				}
 				name := d.Name()
 				if d.IsDir() {
-					if p != realRoot && isSkippedPhotoDir(name) {
+					if p != start.dir && isSkippedPhotoDir(name) {
 						return filepath.SkipDir
 					}
 					return nil
@@ -323,23 +329,29 @@ func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem
 					}
 				}
 
-				relOS, err := filepath.Rel(realRoot, p)
+				relOS, err := filepath.Rel(start.dir, p)
 				if err != nil {
 					return nil
 				}
 				rel := filepath.ToSlash(relOS)
+				if start.prefix != "" {
+					rel = path.Join(start.prefix, rel)
+				}
 				if !IsAllowedRelPathInRoot(kind, rel) {
 					return nil
 				}
-				if targetPath != p {
-					if realRel, rerr := filepath.Rel(realRoot, targetPath); rerr == nil && player.IsTrashPath(filepath.ToSlash(realRel)) {
-						return nil
-					}
+				realRelOS, rerr := filepath.Rel(realRoot, targetPath)
+				if rerr != nil || !IsAllowedRelPathInRoot(kind, filepath.ToSlash(realRelOS)) {
+					return nil
 				}
 
 				ok, width, height := inspectPhotoFile(targetPath, ext)
 				if !ok {
 					return nil
+				}
+				if len(items) >= maxFiles {
+					truncated = true
+					return filepath.SkipAll
 				}
 
 				dir := path.Dir(rel)
@@ -398,7 +410,7 @@ func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem
 				return nil
 			})
 			if walkErr != nil && walkErr != filepath.SkipAll {
-				return nil, nil, walkErr
+				return nil, nil, false, walkErr
 			}
 		}
 	}
@@ -431,7 +443,7 @@ func ScanRoots(ctx context.Context, roots []RootSpec, maxFiles int) ([]PhotoItem
 		return albums[i].Album < albums[j].Album
 	})
 
-	return items, albums, nil
+	return items, albums, truncated, nil
 }
 
 // ShuffleItems returns a deterministically shuffled copy of items along with the seed used.

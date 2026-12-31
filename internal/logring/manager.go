@@ -216,6 +216,9 @@ func checkSinkDialAddress(address string) error {
 		return fmt.Errorf("invalid dial IP")
 	}
 	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		return fmt.Errorf("log sink blocked for scoped IPv6 address %s", addr.String())
+	}
 	if sinkNAT64LocalPrefix.Contains(addr) {
 		return fmt.Errorf("log sink blocked for local-use NAT64 address %s", addr.String())
 	}

@@ -1606,8 +1606,8 @@ func extractJSONCandidateFlat(m map[string]any, kindHint string) FeedCandidate {
 		}
 	}
 
-	if yr := int(parseAnyPositiveInt64(m["year"])); yr >= 1888 && yr <= 2100 {
-		c.Year = yr
+	if yr := parseAnyPositiveInt64(m["year"]); yr >= 1888 && yr <= 2100 {
+		c.Year = int(yr)
 	} else {
 		for _, dk := range []string{"release_date", "first_air_date"} {
 			ds := parseAnyString(m[dk])

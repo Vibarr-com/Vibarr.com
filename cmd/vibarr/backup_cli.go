@@ -111,6 +111,7 @@ func runBackupCLI(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "restore failed (%s): %v\n", backup.ErrorCode(err), err)
 			return 1
 		}
+		restoreConfigDirOwnership(cfg.ConfigDir, stderr)
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(res)
@@ -127,11 +128,11 @@ func runBackupCLI(args []string, stdout, stderr io.Writer) int {
 // can still be restored over a database that no longer opens. undo puts set-aside files back.
 func openForOfflineRestore(cfg *config.Config, stderr io.Writer) (dbm *db.Manager, setAside []string, undo func(), err error) {
 	undo = func() {}
-	dbm, err = db.Open(cfg.MainDBPath(), cfg.ActivityDBPath())
+	dbm, err = db.OpenWithBackupsDir(cfg.MainDBPath(), cfg.ActivityDBPath(), cfg.BackupsDir())
 	if err == nil {
 		return dbm, nil, undo, nil
 	}
-	if errors.Is(err, db.ErrDatabaseNewer) {
+	if errors.Is(err, db.ErrDatabaseNewer) || !db.LooksCorruptDB(err) {
 		return nil, nil, undo, err
 	}
 	type moved struct{ aside, orig string }
@@ -157,7 +158,7 @@ func openForOfflineRestore(cfg *config.Config, stderr io.Writer) (dbm *db.Manage
 	if len(done) == 0 {
 		return nil, nil, undo, err
 	}
-	dbm, err2 := db.Open(cfg.MainDBPath(), cfg.ActivityDBPath())
+	dbm, err2 := db.OpenWithBackupsDir(cfg.MainDBPath(), cfg.ActivityDBPath(), cfg.BackupsDir())
 	if err2 != nil {
 		putBack()
 		return nil, nil, undo, err2

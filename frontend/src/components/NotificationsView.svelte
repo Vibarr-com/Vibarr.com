@@ -79,6 +79,13 @@
       hint: 'Sends Apprise JSON ({title, body, type}) to reach Email, Matrix, Mattermost, Teams, Signal, and 100+ services.',
     },
     {
+      id: 'email',
+      name: 'Email (SMTP)',
+      badge: 'Email',
+      placeholder: 'alerts@example.com',
+      hint: 'Uses your Built-in Email (SMTP) server configured on this page. Enter the recipient email address.',
+    },
+    {
       id: 'generic',
       name: 'Generic JSON',
       badge: 'Custom',
@@ -181,7 +188,10 @@
     return PROVIDERS.find((p) => p.id === k)?.name || 'JSON';
   }
 
-  function hostOnly(rawURL) {
+  function hostOnly(rawURL, kind = '') {
+    if (kind === 'email') {
+      return rawURL || 'Configured recipient';
+    }
     try {
       const u = new URL(rawURL);
       return `${u.protocol}//${u.host}/…`;
@@ -412,7 +422,7 @@
     edError = '';
     draftTestResult = null;
     if (!edURL.trim()) {
-      edError = 'Enter a notification endpoint URL first.';
+      edError = edKind === 'email' ? t('Enter a recipient email address first.') : 'Enter a notification endpoint URL first.';
       return;
     }
     if (draftTesting) return;
@@ -604,20 +614,40 @@
         </label>
       </div>
 
+      {#if edKind === 'email' && !smtpEnabled}
+        <div class="smtp-warn-strip" role="status">
+          <span>{t('Built-in Email (SMTP) is currently off. Configure and enable it below before sending email notifications.')}</span>
+          <button
+            type="button"
+            class="v-btn-ghost xs-b"
+            onclick={() => {
+              smtpOpen = true;
+              requestAnimationFrame(() => document.getElementById('smtp-settings-card')?.scrollIntoView({ behavior: scrollMotion(), block: 'nearest' }));
+            }}
+          >
+            <Mail size={12} /> {t('Configure SMTP')}
+          </button>
+        </div>
+      {/if}
+
       <label class="v-field">
         <span class="v-field-label">
-          {activeProvider.name} {t('Endpoint URL')} {t(editingId ? '(leave blank to keep saved secret URL)' : '(validated per platform, no redirects)')}
+          {#if edKind === 'email'}
+            {t('Recipient Email Address')} {t(editingId ? '(leave blank to keep saved recipient)' : '(uses Built-in Email SMTP)')}
+          {:else}
+            {activeProvider.name} {t('Endpoint URL')} {t(editingId ? '(leave blank to keep saved secret URL)' : '(validated per platform, no redirects)')}
+          {/if}
         </span>
         <input
           id="notif-url"
           name="notif_url"
           class="v-input mono"
-          type="text"
-          inputmode="url"
+          type={edKind === 'email' ? 'email' : 'text'}
+          inputmode={edKind === 'email' ? 'email' : 'url'}
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          placeholder={editingId ? `Saved: ${editingSavedMaskedURL} — paste a new URL only to replace` : activeProvider.placeholder}
+          placeholder={editingId ? `Saved: ${editingSavedMaskedURL} — ${edKind === 'email' ? 'enter a new address only to replace' : 'paste a new URL only to replace'}` : activeProvider.placeholder}
           bind:value={edURL}
           oninput={() => { draftTestResult = null; }}
           required={!editingId}
@@ -704,7 +734,7 @@
               <span class="hk-kind-badge {hk.kind}">{kindLabel(hk.kind)}</span>
               <div>
                 <strong>{hk.name}</strong>
-                <span class="hk-host mono">{hostOnly(hk.url)}</span>
+                <span class="hk-host mono">{hostOnly(hk.url, hk.kind)}</span>
               </div>
             </div>
 
@@ -717,7 +747,7 @@
               {:else if !hk.last_sent_at}
                 <span class="v-pill"><Clock size={12} /> Never sent</span>
               {:else if hk.last_status >= 200 && hk.last_status < 300 && !hk.last_error}
-                <span class="v-pill emerald tnum"><CheckCircle2 size={12} /> HTTP {hk.last_status} · {relTime(hk.last_sent_at)}</span>
+                <span class="v-pill emerald tnum"><CheckCircle2 size={12} /> {hk.kind === 'email' ? 'Sent' : `HTTP ${hk.last_status}`} · {relTime(hk.last_sent_at)}</span>
               {:else}
                 <span class="v-pill crimson" title={hk.last_error}><AlertTriangle size={12} /> {hk.last_status ? `HTTP ${hk.last_status}` : 'Delivery failed'} · {relTime(hk.last_sent_at)}</span>
               {/if}
@@ -765,13 +795,13 @@
   {/if}
 
   <!-- Built-in Optional Email Delivery (SMTP) -->
-  <section class="v-card smtp-card">
+  <section id="smtp-settings-card" class="v-card smtp-card">
     <div class="smtp-head">
       <div class="smtp-title-wrap">
         <span class="hk-kind-badge smtp"><Mail size={13} /> Email (SMTP)</span>
         <div>
-          <h3>Email Invites &amp; Request Alerts</h3>
-          <p class="sub">Optional built-in SMTP delivery to email external user invite links and notify members when requests are approved or declined.</p>
+          <h3>Email Invites, Alerts &amp; Automation</h3>
+          <p class="sub">Optional built-in SMTP delivery for automation notifications, user invite links, and request status updates.</p>
         </div>
       </div>
       <div class="smtp-head-acts">
@@ -844,7 +874,21 @@
         <div class="smtp-grid-2">
           <label class="v-field">
             <span class="v-field-label">SMTP Username</span>
-            <input id="smtp-username" name="smtp_username" class="v-input" type="text" autocomplete="off" placeholder="you@gmail.com or resend" bind:value={smtpUsername} />
+            <input
+              id="smtp-username"
+              name="smtp_username"
+              class="v-input"
+              type="text"
+              autocomplete="off"
+              placeholder="you@gmail.com or resend"
+              bind:value={smtpUsername}
+              onblur={() => {
+                const u = smtpUsername.trim();
+                if (!smtpFromAddress.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) {
+                  smtpFromAddress = u;
+                }
+              }}
+            />
           </label>
           <label class="v-field">
             <span class="v-field-label">SMTP Password / App Password (Write-Only)</span>
@@ -993,6 +1037,11 @@
   }
   .test-strip.ok { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; }
   .test-strip.fail { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+  .smtp-warn-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 9px; font-size: 0.8rem;
+    background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(129, 140, 248, 0.32); color: #c7d2fe;
+  }
 
   .ev-section { display: flex; flex-direction: column; gap: 12px; }
   .all-toggle {
@@ -1034,6 +1083,7 @@
   .hk-kind-badge.pushover { background: rgba(244, 114, 182, 0.16); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.38); }
   .hk-kind-badge.homeassistant { background: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: rgba(6, 182, 212, 0.38); }
   .hk-kind-badge.apprise { background: rgba(249, 115, 22, 0.16); color: #fdba74; border-color: rgba(249, 115, 22, 0.38); }
+  .hk-kind-badge.email { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.4); }
 
   .hk-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
   .hk-right .v-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

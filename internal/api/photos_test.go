@@ -408,3 +408,158 @@ func TestPhotoFileSecurityAndHeaders(t *testing.T) {
 		t.Errorf("movie poster in any root = %d, want 403", recPoster.Code)
 	}
 }
+
+func TestPhotoWatchV1DeviceTokenFlow(t *testing.T) {
+	h := newPhotoTestHarness(t)
+	mustWriteFile(t, filepath.Join(h.photosDir, "Vacation", "sunset.jpg"), testJPEGBytes(t))
+	mustWriteFile(t, filepath.Join(h.photosDir, "Vacation", "wave.gif"), testGIFBytes(t))
+
+	pairDevice := func(cookie string) string {
+		t.Helper()
+		recQR := h.do("POST", "/api/v1/connect/qr", `{}`, cookie)
+		if recQR.Code != http.StatusCreated && recQR.Code != http.StatusOK {
+			t.Fatalf("create qr = %d %s", recQR.Code, recQR.Body.String())
+		}
+		var qrResp struct {
+			Code string `json:"code"`
+		}
+		if err := json.Unmarshal(recQR.Body.Bytes(), &qrResp); err != nil || qrResp.Code == "" {
+			t.Fatalf("decode qr: %v %s", err, recQR.Body.String())
+		}
+		recRedeem := h.do("POST", "/api/v1/connect/v1/redeem", fmt.Sprintf(`{"code":%q,"device_name":"iPhone Duo","platform":"ios"}`, qrResp.Code), "")
+		if recRedeem.Code != http.StatusOK {
+			t.Fatalf("redeem qr = %d %s", recRedeem.Code, recRedeem.Body.String())
+		}
+		var redeemed struct {
+			DeviceToken string `json:"device_token"`
+		}
+		if err := json.Unmarshal(recRedeem.Body.Bytes(), &redeemed); err != nil || redeemed.DeviceToken == "" {
+			t.Fatalf("decode redeem: %v %s", err, recRedeem.Body.String())
+		}
+		return redeemed.DeviceToken
+	}
+
+	doDevice := func(path, devTok string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("Authorization", "Bearer "+devTok)
+		rec := httptest.NewRecorder()
+		h.h.ServeHTTP(rec, req)
+		return rec
+	}
+
+	ownerDevTok := pairDevice(h.ownerTok)
+	memberDevTok := pairDevice(h.memberTok)
+
+	// 1. /api/v1/watch/v1/info reports can_view_photos + capabilities.photos.
+	recInfo := doDevice("/api/v1/watch/v1/info", ownerDevTok)
+	if recInfo.Code != http.StatusOK {
+		t.Fatalf("watch info = %d %s", recInfo.Code, recInfo.Body.String())
+	}
+	var infoResp struct {
+		User struct {
+			CanViewPhotos bool `json:"can_view_photos"`
+		} `json:"user"`
+		Capabilities map[string]bool `json:"capabilities"`
+	}
+	if err := json.Unmarshal(recInfo.Body.Bytes(), &infoResp); err != nil {
+		t.Fatalf("decode info: %v", err)
+	}
+	if !infoResp.User.CanViewPhotos || !infoResp.Capabilities["photos"] {
+		t.Fatalf("expected owner can_view_photos and capabilities.photos, got %+v", infoResp)
+	}
+
+	// 2. Member without can_view_photos gets 403 on Watch v1 photo endpoints.
+	if rec := doDevice("/api/v1/watch/v1/photos/library", memberDevTok); rec.Code != http.StatusForbidden {
+		t.Fatalf("member watch photos library = %d, want 403", rec.Code)
+	}
+
+	// 3. Owner device token lists photos with rewritten /api/v1/watch/v1/photos/file URLs and fetches file bytes.
+	recLib := doDevice("/api/v1/watch/v1/photos/library?refresh=1", ownerDevTok)
+	if recLib.Code != http.StatusOK {
+		t.Fatalf("owner watch photos library = %d %s", recLib.Code, recLib.Body.String())
+	}
+	var libResp struct {
+		Items []struct {
+			URL  string `json:"url"`
+			Kind string `json:"kind"`
+		} `json:"items"`
+		Total int `json:"total"`
+	}
+	if err := json.Unmarshal(recLib.Body.Bytes(), &libResp); err != nil {
+		t.Fatalf("decode lib: %v", err)
+	}
+	if libResp.Total != 2 || len(libResp.Items) != 2 {
+		t.Fatalf("expected 2 items, got %+v", libResp)
+	}
+	if !strings.HasPrefix(libResp.Items[0].URL, "/api/v1/watch/v1/photos/file?") {
+		t.Fatalf("expected rewritten watch v1 url, got %q", libResp.Items[0].URL)
+	}
+	recFile := doDevice(libResp.Items[0].URL, ownerDevTok)
+	if recFile.Code != http.StatusOK || recFile.Body.Len() == 0 {
+		t.Fatalf("watch photo file = %d len=%d", recFile.Code, recFile.Body.Len())
+	}
+
+	// 4. Random slideshow endpoint works with Watch device token.
+	recRand := doDevice("/api/v1/watch/v1/photos/random?count=10", ownerDevTok)
+	if recRand.Code != http.StatusOK {
+		t.Fatalf("watch photos random = %d %s", recRand.Code, recRand.Body.String())
+	}
+}
+
+func TestPhotoSymlinkAllowlistCountsTruncatedAndLeadingSpace(t *testing.T) {
+	h := newPhotoTestHarness(t)
+
+	// 1. Symlink inside Photos/ pointing to Movies/poster.jpg in KindAny root must be rejected (403).
+	poster := filepath.Join(h.mainDir, "Movies", "Film", "poster.jpg")
+	mustWriteFile(t, poster, testJPEGBytes(t))
+	mustWriteFile(t, filepath.Join(h.mainDir, "Pictures", "ok.png"), testPNGBytes(t))
+	if err := os.Symlink(filepath.Join(h.mainDir, "Pictures"), filepath.Join(h.mainDir, "Photos")); err != nil {
+		t.Fatalf("symlink Photos -> Pictures: %v", err)
+	}
+	if err := os.Symlink(poster, filepath.Join(h.mainDir, "Pictures", "leak.jpg")); err != nil {
+		t.Fatalf("symlink leak.jpg: %v", err)
+	}
+	recLeak := h.do("GET", "/api/v1/photos/file?path="+url.QueryEscape("Photos/leak.jpg"), "", h.ownerTok)
+	if recLeak.Code != http.StatusForbidden {
+		t.Fatalf("symlink to movie poster = %d, want 403", recLeak.Code)
+	}
+
+	// 2. Leading-space album and filename in photos root work for library filtering and file serving.
+	leadingAlbum := " Vacation"
+	leadingFile := " sunset.png"
+	mustWriteFile(t, filepath.Join(h.photosDir, leadingAlbum, leadingFile), testPNGBytes(t))
+	mustWriteFile(t, filepath.Join(h.photosDir, leadingAlbum, "dance.gif"), testGIFBytes(t))
+
+	recLeadFile := h.do("GET", "/api/v1/photos/file?root_id="+url.QueryEscape(h.photoRoot)+"&path="+url.QueryEscape(leadingAlbum+"/"+leadingFile), "", h.ownerTok)
+	if recLeadFile.Code != http.StatusOK {
+		t.Fatalf("leading-space photo file = %d %s", recLeadFile.Code, recLeadFile.Body.String())
+	}
+
+	// 3. Filtering by kind=gif preserves all_count, photo_count, gif_count before kind filter and exposes truncated.
+	recLib := h.do("GET", "/api/v1/photos/library?root_id="+url.QueryEscape(h.photoRoot)+"&album="+url.QueryEscape(leadingAlbum)+"&kind=gif", "", h.ownerTok)
+	if recLib.Code != http.StatusOK {
+		t.Fatalf("library kind=gif = %d %s", recLib.Code, recLib.Body.String())
+	}
+	var resp struct {
+		Items []struct {
+			Name string `json:"name"`
+		} `json:"items"`
+		Total      int   `json:"total"`
+		AllCount   int   `json:"all_count"`
+		PhotoCount int   `json:"photo_count"`
+		GIFCount   int   `json:"gif_count"`
+		Truncated  *bool `json:"truncated"`
+	}
+	if err := json.Unmarshal(recLib.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode library: %v", err)
+	}
+	if resp.Total != 1 || len(resp.Items) != 1 || resp.Items[0].Name != "dance.gif" {
+		t.Fatalf("filtered gif items = %+v, want 1 dance.gif", resp)
+	}
+	if resp.AllCount != 2 || resp.PhotoCount != 1 || resp.GIFCount != 1 {
+		t.Fatalf("counts = (all:%d photo:%d gif:%d), want (2, 1, 1)", resp.AllCount, resp.PhotoCount, resp.GIFCount)
+	}
+	if resp.Truncated == nil || *resp.Truncated {
+		t.Fatalf("truncated = %v, want false", resp.Truncated)
+	}
+}
