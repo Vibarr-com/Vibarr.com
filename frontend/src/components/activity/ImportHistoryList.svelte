@@ -268,7 +268,7 @@
   .ht-head,
   .ht-row {
     display: grid;
-    grid-template-columns: 132px minmax(260px, 1fr) 210px 180px;
+    grid-template-columns: 132px minmax(240px, 1fr) 200px 292px;
     align-items: center;
     padding: 0 10px;
   }
@@ -279,6 +279,7 @@
     align-items: center;
   }
   .ht-cell.num { justify-content: flex-end; text-align: right; }
+  .ht-col-act { gap: 8px; flex-wrap: wrap; }
   .ht-head {
     height: 40px;
     background: rgba(15, 23, 42, 0.96);

@@ -12,7 +12,7 @@ import (
 )
 
 // Version is set at build time via -ldflags or read from version.txt during dev.
-var Version = "0.0.456"
+var Version = "0.0.457"
 
 // FeatureLocks captures startup/Docker environment flags that permanently disable specific
 // capabilities at runtime without allowing in-app re-enabling.

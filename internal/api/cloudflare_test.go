@@ -1278,17 +1278,17 @@ func TestSetupGuideCarriesAPlaceholderAndNeverATunnelToken(t *testing.T) {
 	}
 }
 
-func TestSavedCloudflareSettingsThatNoLongerValidateLeaveProtectionOff(t *testing.T) {
+func TestSavedCloudflareSettingsThatNoLongerValidateFailClosed(t *testing.T) {
 	s := newServerWithStoredCloudflare(t, CloudflareConfig{TeamName: "evil.example.com/x", Audience: "zz", RequireAccessToken: true})
-	if cfg := s.cloudflare.config(); cfg.RequireAccessToken || cfg.TeamName != "" {
-		t.Fatalf("invalid stored settings were loaded: %+v", cfg)
+	if cfg := s.cloudflare.config(); !cfg.RequireAccessToken || cfg.TeamName != "" {
+		t.Fatalf("expected invalid team name dropped while RequireAccessToken stays true (fail-closed): %+v", cfg)
 	}
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
 	req.RemoteAddr = cfPublicClient
 	rec := httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("health with ignored settings = %d, want 200", rec.Code)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("public request with fail-closed settings = %d, want 403", rec.Code)
 	}
 }
 

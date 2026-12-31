@@ -230,7 +230,7 @@ func TestResetAllDataCoversEveryTable(t *testing.T) {
 		t.Fatalf("ResetAllData: %v", err)
 	}
 
-	rows, err := dbm.Main.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('schema_meta','schema_migrations','sqlite_sequence')")
+	rows, err := dbm.Main.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('schema_meta','schema_migrations','schema_compat','sqlite_sequence')")
 	if err != nil {
 		t.Fatalf("list tables: %v", err)
 	}
@@ -254,7 +254,7 @@ func TestResetAllDataCoversEveryTable(t *testing.T) {
 	}
 
 	// Also verify every table in activity.db is wiped by ResetAllData
-	actRows, err := dbm.Activity.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('schema_meta','schema_migrations','sqlite_sequence')")
+	actRows, err := dbm.Activity.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('schema_meta','schema_migrations','schema_compat','sqlite_sequence')")
 	if err != nil {
 		t.Fatalf("list activity tables: %v", err)
 	}
