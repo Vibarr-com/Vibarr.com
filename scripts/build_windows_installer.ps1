@@ -95,7 +95,7 @@ if (-not $WixMode) {
     }
     if (-not $wixCmd) {
         Write-Host "Installing WiX Toolset CLI via dotnet tool..."
-        & dotnet tool install --global wix
+        & dotnet tool install --global wix --version 5.0.2
         if ($LASTEXITCODE -ne 0) {
             throw "Neither pre-installed WiX nor 'dotnet tool install --global wix' succeeded"
         }

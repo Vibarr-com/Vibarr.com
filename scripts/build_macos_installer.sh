@@ -71,7 +71,19 @@ install -m 0644 "$root/LICENSE" "$app_dir/Contents/Resources/LICENSE"
 install -m 0644 "$root/README.md" "$app_dir/Contents/Resources/README.md"
 install -m 0644 "$root/THIRD_PARTY_NOTICES.txt" "$app_dir/Contents/Resources/THIRD_PARTY_NOTICES.txt"
 
-cat > "$app_dir/Contents/MacOS/VibarrLauncher" <<'EOF'
+swift_src="$root/scripts/macos/VibarrMenuBar.swift"
+swift_target="arm64-apple-macos13.0"
+if [ "$arch_name" = "macos-intel" ]; then
+  swift_target="x86_64-apple-macos13.0"
+fi
+
+if [ -f "$swift_src" ] && command -v swiftc >/dev/null 2>&1; then
+  echo "compiling native macOS menu bar launcher ($swift_target)"
+  swiftc -O -swift-version 5 -target "$swift_target" -framework AppKit \
+    "$swift_src" -o "$app_dir/Contents/MacOS/VibarrLauncher"
+  chmod 0755 "$app_dir/Contents/MacOS/VibarrLauncher"
+else
+  cat > "$app_dir/Contents/MacOS/VibarrLauncher" <<'EOF'
 #!/bin/sh
 set -eu
 
@@ -110,24 +122,24 @@ if [ -f "$LOG_FILE" ] && [ "$(wc -c < "$LOG_FILE" 2>/dev/null || echo 0)" -gt 10
   mv -f "$LOG_FILE" "${LOG_FILE}.1" 2>/dev/null || true
 fi
 
-# Open the browser once Vibarr answers, while exec keeps vibarr as the main .app process so
-# macOS LaunchServices does not terminate the server when the launcher script exits.
-(
-  i=0
-  while [ "$i" -lt 60 ]; do
-    if curl -fsS "${URL}/api/v1/health" >/dev/null 2>&1; then
-      open_vibarr
-      exit 0
-    fi
-    sleep 0.25
-    i=$((i + 1))
-  done
-  open "$URL"
-) >/dev/null 2>&1 </dev/null &
+# Start Vibarr detached, wait until it responds, open the browser, and exit 0 so macOS
+# never bounces a Dock icon and clicking Vibarr.app again always reopens the browser.
+nohup "$DIR/vibarr" --no-browser >>"$LOG_FILE" 2>&1 </dev/null &
 
-exec "$DIR/vibarr" --no-browser >>"$LOG_FILE" 2>&1
+i=0
+while [ "$i" -lt 60 ]; do
+  if curl -fsS "${URL}/api/v1/health" >/dev/null 2>&1; then
+    open_vibarr
+    exit 0
+  fi
+  sleep 0.25
+  i=$((i + 1))
+done
+open "$URL"
+exit 0
 EOF
-chmod 0755 "$app_dir/Contents/MacOS/VibarrLauncher"
+  chmod 0755 "$app_dir/Contents/MacOS/VibarrLauncher"
+fi
 
 icon_key=""
 logo_png="$root/frontend/public/logo/256.png"
@@ -145,6 +157,7 @@ if [ -f "$logo_png" ] && command -v sips >/dev/null 2>&1 && command -v iconutil 
     icon_key="  <key>CFBundleIconFile</key>
   <string>Vibarr</string>"
   fi
+  sips -z 36 36 "$logo_png" --out "$app_dir/Contents/Resources/MenuBarIcon.png" >/dev/null 2>&1 || true
 fi
 
 cat > "$app_dir/Contents/Info.plist" <<EOF
@@ -168,7 +181,11 @@ cat > "$app_dir/Contents/Info.plist" <<EOF
   <string>VibarrLauncher</string>
 ${icon_key}
   <key>LSMinimumSystemVersion</key>
-  <string>12.0</string>
+  <string>13.0</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Vibarr connects to local network media servers, download clients, and NAS shares you configure.</string>
   <key>NSHighResolutionCapable</key>
   <true/>
 </dict>
@@ -203,7 +220,8 @@ if [ -n "${APPLE_DEVELOPER_ID_APP:-}" ]; then
   codesign --force --options runtime --timestamp --sign "$APPLE_DEVELOPER_ID_APP" "$app_dir/Contents/MacOS/VibarrLauncher"
   codesign --force --options runtime --timestamp --sign "$APPLE_DEVELOPER_ID_APP" "$app_dir"
 else
-  echo "skipping Developer ID app codesigning (APPLE_DEVELOPER_ID_APP not set)"
+  echo "ad-hoc signing Vibarr.app (APPLE_DEVELOPER_ID_APP not set)"
+  codesign --force --deep --sign - "$app_dir" >/dev/null 2>&1 || true
 fi
 
 out_pkg="$out_dir/vibarr-${version}-${arch_name}.pkg"
@@ -251,11 +269,16 @@ if [ -n "${APPLE_NOTARY_KEY_ID:-}" ] && [ -n "${APPLE_NOTARY_ISSUER_ID:-}" ] && 
     printf '%s\n' "$APPLE_NOTARY_PRIVATE_KEY" > "$notary_key"
     chmod 0600 "$notary_key"
   fi
-  echo "submitting $(basename "$out_pkg") and $(basename "$out_dmg") for Apple notarization"
-  xcrun notarytool submit "$out_pkg" --key "$notary_key" --key-id "$APPLE_NOTARY_KEY_ID" --issuer "$APPLE_NOTARY_ISSUER_ID" --wait
-  xcrun stapler staple "$out_pkg"
-  xcrun notarytool submit "$out_dmg" --key "$notary_key" --key-id "$APPLE_NOTARY_KEY_ID" --issuer "$APPLE_NOTARY_ISSUER_ID" --wait
-  xcrun stapler staple "$out_dmg"
+  if [ -n "${APPLE_DEVELOPER_ID_INSTALLER:-}" ]; then
+    echo "submitting $(basename "$out_pkg") for Apple notarization"
+    xcrun notarytool submit "$out_pkg" --key "$notary_key" --key-id "$APPLE_NOTARY_KEY_ID" --issuer "$APPLE_NOTARY_ISSUER_ID" --wait
+    xcrun stapler staple "$out_pkg"
+  fi
+  if [ -n "${APPLE_DEVELOPER_ID_APP:-}" ]; then
+    echo "submitting $(basename "$out_dmg") for Apple notarization"
+    xcrun notarytool submit "$out_dmg" --key "$notary_key" --key-id "$APPLE_NOTARY_KEY_ID" --issuer "$APPLE_NOTARY_ISSUER_ID" --wait
+    xcrun stapler staple "$out_dmg"
+  fi
 else
   echo "skipping Apple notarization (APPLE_NOTARY_KEY_ID / APPLE_NOTARY_ISSUER_ID / APPLE_NOTARY_PRIVATE_KEY not set)"
 fi

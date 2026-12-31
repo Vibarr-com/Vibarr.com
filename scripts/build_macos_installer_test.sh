@@ -52,6 +52,13 @@ fi
 launch chosen VIBARR_CONFIG_DIR="$tmp/my folder"
 grep -qF "folder from environment: $tmp/my folder" "$tmp/chosen.out" || fail "a settings folder set by the owner is not passed on"
 
+grep -q '<key>LSUIElement</key>' "$here/build_macos_installer.sh" || fail "Info.plist is missing LSUIElement (causes infinite bouncing Dock icon on macOS)"
+
+if [ "$(uname -s)" = "Darwin" ] && command -v swiftc >/dev/null 2>&1; then
+  swiftc -O -swift-version 5 -framework AppKit "$here/macos/VibarrMenuBar.swift" -o "$tmp/VibarrMenuBar" \
+    || fail "VibarrMenuBar.swift failed to compile"
+fi
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures test(s) failed" >&2
   exit 1

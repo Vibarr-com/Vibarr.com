@@ -184,9 +184,10 @@ def make_tar_gz(dirs, files) -> bytes:
 total_bytes = sum(len(payload) for _, _, payload in data_files)
 installed_kib = max(1, (total_bytes + 1023) // 1024)
 
+deb_version = version.replace("-", "~", 1)
 control_text = (
     f"Package: vibarr\n"
-    f"Version: {version}\n"
+    f"Version: {deb_version}\n"
     f"Section: net\n"
     f"Priority: optional\n"
     f"Architecture: {arch}\n"

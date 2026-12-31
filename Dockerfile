@@ -36,7 +36,7 @@ ARG TARGETARCH
 RUN --mount=type=bind,source=internal/unpack/testdata/single/stored4.rar,target=/tmp/unar-probe.rar \
     apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      ca-certificates tzdata ffmpeg gosu curl libva2 libva-drm2 mesa-va-drivers \
+      ca-certificates tzdata tini ffmpeg gosu curl libva2 libva-drm2 mesa-va-drivers \
       7zip par2 \
       libicu76 libobjc4 libwavpack1 libxslt1.1 libxml2 libffi8 libgnutls30t64 libavahi-client3 \
       libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
@@ -83,4 +83,4 @@ EXPOSE 9705
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["sh", "-c", "curl -fsS \"http://127.0.0.1:${VIBARR_PORT:-9705}/api/v1/health\""]
 
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/entrypoint.sh"]
